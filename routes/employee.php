@@ -28,7 +28,7 @@ use App\Http\Controllers\Shared\ParticipantQuestionController;
 use App\Http\Controllers\Employee\WorkshopController as EmployeeWorkshopController;
 
 
-Route::middleware(['member.auth'])
+Route::middleware(['member.auth:employee'])
     ->name('employee.')
     ->group(function () {
 

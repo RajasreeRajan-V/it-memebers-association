@@ -26,7 +26,7 @@ use App\Http\Controllers\Student\ArticleController as StudentArticleController;
 use App\Http\Controllers\Student\WorkshopController as StudentWorkshopController;
 use App\Http\Controllers\Student\Studentprojectcontroller;
 
-Route::middleware(['member.auth'])
+Route::middleware(['member.auth:student'])
     ->name('student.')
     ->group(function () {
 
@@ -489,7 +489,7 @@ Route::prefix('jobs')
         |--------------------------------------------------------------------------
         */
 
-        Route::prefix('resume-review')
+        Route::prefix('resume-reviews')
             ->name('resume-review.')
             ->group(function () {
 

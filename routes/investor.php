@@ -15,7 +15,7 @@ use App\Http\Controllers\Investment\InvestorPitchController;
 use App\Http\Controllers\PortalEventController;
 
 
-Route::middleware(['member.auth'])
+Route::middleware(['member.auth:investor'])
     // prefix('investor') removed (already applied in bootstrap/app.php)
     ->name('investor.')
     ->group(function () {

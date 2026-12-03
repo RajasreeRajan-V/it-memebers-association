@@ -20,7 +20,7 @@ use App\Http\Controllers\Mentor\WebinarFeedbackController as MentorWebinarFeedba
 use App\Http\Controllers\Mentor\NotificationController;
 use App\Http\Controllers\PortalEventController;
 use App\Http\Controllers\Shared\WorkshopQuestionController;
-Route::middleware(['member.auth'])
+Route::middleware(['member.auth:mentor'])
     ->name('mentor.')
     ->group(function () {
 

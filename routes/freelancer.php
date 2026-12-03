@@ -16,7 +16,7 @@ use App\Http\Controllers\Freelancer\ArticleController as FreelancerArticleContro
 use App\Http\Controllers\Freelancer\FreelancerNotificationController;
 use App\Http\Controllers\PortalEventController;
 
-Route::middleware(['member.auth'])
+Route::middleware(['member.auth:freelancer'])
     ->name('freelancer.')
     ->group(function () {
 

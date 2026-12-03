@@ -34,7 +34,7 @@ use App\Http\Controllers\Employer\FreelancerMarketPlaceController;
 |
 */
 
-Route::middleware(['member.auth'])->group(function () {
+Route::middleware(['member.auth:employer'])->group(function () {
 
     Route::get('/dashboard', [
         EmployerDashboardController::class,
@@ -56,7 +56,7 @@ Route::middleware(['member.auth'])->group(function () {
 | Route name prefix: employer.
 |
 */
-Route::middleware(['member.auth'])
+Route::middleware(['member.auth:employer'])
     ->name('employer.')
     ->group(function () {
 
