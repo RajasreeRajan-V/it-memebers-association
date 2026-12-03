@@ -628,7 +628,7 @@ $characterLimits = [
                 <div class="rg-box rg-submit" id="terms-section">
                     <div class="rg-group rg-terms">
                         <label class="rg-check {{ $errors->registration->has('terms') ? 'is-invalid' : '' }}">
-                            <input type="checkbox" name="terms" value="1" {{ old('terms') ? 'checked' : '' }}>
+                            <input type="checkbox" name="terms" value="1" required {{ old('terms') ? 'checked' : '' }}>
                             <span class="rg-tick"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
                             <span class="rg-ctext">
                                 I agree to the <a href="{{ route('terms.conditions') }}">Terms of Service</a> and <a href="{{ route('privacy.policy') }}">Privacy Policy</a>.

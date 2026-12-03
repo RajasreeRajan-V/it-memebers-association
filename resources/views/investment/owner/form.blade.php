@@ -1585,6 +1585,7 @@
                                    name="ownership_confirmed"
                                    value="1"
                                    class="if-checkbox @error('ownership_confirmed') is-invalid @enderror"
+                                   required
                                    @checked(old('ownership_confirmed', $opportunity->ownership_confirmed))>
 
                             <span>{{ $ownershipText }}</span>
