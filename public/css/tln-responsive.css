@@ -142,3 +142,32 @@ select.form-select {
 .ih-notification {
     flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Phase 6: Responsive & Tap-Target Hardening (320px - 1280px)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+    .btn,
+    button[type="submit"],
+    .nav-toggle {
+        min-height: 44px;
+    }
+
+    .container,
+    .container-fluid,
+    main {
+        max-width: 100%;
+        overflow-x: clip;
+    }
+}
+
+@media (max-width: 414px) {
+    h1 {
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+
+    .tln-form-page {
+        padding: 20px 12px 44px;
+    }
+}
