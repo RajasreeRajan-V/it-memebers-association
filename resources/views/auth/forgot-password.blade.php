@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forgot Password · Tech Leaders Network</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/tln-responsive.css') }}">
     <style>
         /* ----- global reset & variables ----- */
         * {
@@ -277,7 +278,7 @@
             }
             .input-wrapper .form-control {
                 padding: 12px 12px 12px 10px;
-                font-size: 0.9rem;
+                font-size: 16px;
             }
             .input-wrapper .input-icon {
                 padding-left: 12px;

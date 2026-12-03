@@ -25,11 +25,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('locationFields');
 
 
-    const hasLocationErrors = {
-        {
-            $hasLocationErrors ? 'true' : 'false'
-        }
-    };
+    const hasLocationErrors = {{ $hasLocationErrors ? 'true' : 'false' }};
 
 
 

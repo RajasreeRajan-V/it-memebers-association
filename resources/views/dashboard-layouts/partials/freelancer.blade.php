@@ -1,1422 +1,795 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        // Inline icon paths (Feather-style, 24x24, stroke).
+        $icons = [
+            'bookmark' => '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+            'send' => '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+            'file' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>',
+            'mic' => '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+            'archive' => '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
+            'clock' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+            'check' => '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+            'pen' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+            'report' => '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+            'tool' => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+            'plus' => '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+            'message' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+            'news' => '<path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><line x1="10" y1="6" x2="16" y2="6"/><line x1="10" y1="10" x2="16" y2="10"/><line x1="10" y1="14" x2="16" y2="14"/>',
+            'edit' => '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+            'bolt' => '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+            // categories
+            'monitor' => '<rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/>',
+            'phone' => '<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>',
+            'design' => '<circle cx="8" cy="8" r="5"/><circle cx="16" cy="16" r="5"/>',
+            'wp' => '<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
+            'star' => '<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',
+            'megaphone' => '<path d="M3 11l18-7-7 18-2-8-9-3z"/>',
+            'doc' => '<path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/>',
+            'video' => '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4"/>',
+            // how it works
+            'user-plus' => '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/>',
+            'search' => '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+            'briefcase' => '<rect x="2" y="7" width="20" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+            'shield' => '<path d="M12 2l7 4v6c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-4z"/><polyline points="9 12 11 14 15 10"/>',
+        ];
+
+        // Quick actions: [label, route, icon, stats key (null = no count), tint]
+        $quick = [
+            ['My services', route('freelancer.services.index'), 'tool', 'services', 'blue'],
+            ['Add service', route('freelancer.services.create'), 'plus', null, 'green'],
+            ['Service inquiries', route('freelancer.inquiries.index'), 'message', 'inquiries', 'purple'],
+            ['My proposals', route('freelancer.proposals'), 'file', 'applied', 'orange'],
+            ['Applied jobs', route('freelancer.applied'), 'send', 'applied', 'blue'],
+            ['Saved jobs', route('freelancer.saved-jobs'), 'bookmark', 'saved', 'pink'],
+            ['Interviews', route('freelancer.interviews'), 'mic', 'interviews', 'purple'],
+            ['Hired', route('freelancer.hired'), 'check', 'hired', 'green'],
+            ['In progress', route('freelancer.in-progress'), 'clock', 'in_progress', 'orange'],
+            ['Work reports', route('freelancer.work-reports.index'), 'report', null, 'blue'],
+        ];
+
+        // Workspace: [label, route, icon, stats key (null = link only)]
+        $workspace = [
+            [
+                'title' => 'Jobs & proposals',
+                'hint' => 'Track what you saved and applied to',
+                'icon' => 'briefcase',
+                'items' => [
+                    ['Saved jobs', route('freelancer.saved-jobs'), 'bookmark', 'saved'],
+                    ['Applied jobs', route('freelancer.applied'), 'send', 'applied'],
+                    ['My proposals', route('freelancer.proposals'), 'file', 'applied'],
+                    ['Interviews', route('freelancer.interviews'), 'mic', 'interviews'],
+                    ['Archived', route('freelancer.archived'), 'archive', null],
+                ],
+            ],
+            [
+                'title' => 'Active work',
+                'hint' => 'Contracts and delivery in progress',
+                'icon' => 'clock',
+                'items' => [
+                    ['In progress', route('freelancer.in-progress'), 'clock', 'in_progress'],
+                    ['Hired', route('freelancer.hired'), 'check', 'hired'],
+                    ['My signed jobs', route('freelancer.signed-jobs'), 'pen', 'hired'],
+                    ['Work reports', route('freelancer.work-reports.index'), 'report', null],
+                ],
+            ],
+            [
+                'title' => 'Services & content',
+                'hint' => 'Sell services and publish articles',
+                'icon' => 'tool',
+                'items' => [
+                    ['My services', route('freelancer.services.index'), 'tool', 'services'],
+                    ['Add service', route('freelancer.services.create'), 'plus', null],
+                    ['Service inquiries', route('freelancer.inquiries.index'), 'message', 'inquiries'],
+                    ['Articles', route('freelancer.articles.index'), 'news', null],
+                    ['Write article', route('freelancer.articles.create'), 'edit', null],
+                ],
+            ],
+        ];
+
+        $categories = [
+            ['Web Development', 'Web Development', 'monitor'],
+            ['Mobile Development', 'Mobile Development', 'phone'],
+            ['UI/UX Design', 'UI/UX Design', 'design'],
+            ['WordPress', 'WordPress', 'wp'],
+            ['Graphics & Design', 'Graphics', 'star'],
+            ['Digital Marketing', 'Digital Marketing', 'megaphone'],
+            ['Writing & Translation', 'Writing', 'doc'],
+            ['Video & Animation', 'Video', 'video'],
+        ];
+
+        $steps = [
+            ['Create account', 'Sign up and build your professional freelancer profile.', 'user-plus'],
+            ['Find opportunities', 'Browse jobs that match your skills and experience.', 'search'],
+            ['Work and deliver', 'Work with clients and deliver quality results on time.', 'send'],
+            ['Get paid', 'Receive payments and build your reputation.', 'briefcase'],
+        ];
+
+        $features = [
+            ['Secure payments', 'Safe and trusted transactions for every project you complete.', 'shield', 'blue'],
+            ['Verified clients', 'Work with genuine, verified employers you can rely on.', 'check', 'green'],
+            ['Flexible work', 'Set your own schedule and pick the projects you love.', 'clock', 'orange'],
+            ['Career growth', 'Build your profile, reputation and earnings over time.', 'star', 'purple'],
+        ];
+    @endphp
+
     <style>
-        :root {
-            --blue: #2563eb;
-            --blue-dark: #1d4ed8;
-            --navy: #0f172a;
-            --text: #1e2430;
-            --muted: #64748b;
-            --border: #e6e9ef;
-            --bg-soft: #f6f8fc;
-            --green: #16a34a;
-            --amber: #f59e0b;
-            --radius: 12px;
-        }
+        .tl-page {
+            --blue: #3C76F8;
+            --blue-dark: #2F63D8;
+            --blue-soft: #EAF1FF;
+            --ink: #0F1B3D;
+            --text: #2a3447;
+            --muted: #64708A;
+            --line: #E6EAF4;
+            --soft: #F3F6FC;
+            --green: #16A34A;
+            --amber: #e8a317;
+            --radius: 18px;
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        .wrap {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        button {
+            /* inherit the site's font */
             font-family: inherit;
-            cursor: pointer;
-            border: none;
+            font-size: 14px;
+            color: var(--text);
+            background: #F7F9FD;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .tl-page *,
+        .tl-page *::before,
+        .tl-page *::after { box-sizing: border-box; font-family: inherit; }
+
+        .tl-page a { color: inherit; text-decoration: none; }
+        /* keep button / link colours (the rule above would otherwise override them) */
+        .tl-page a.tl-btn-primary { color: #fff; }
+        .tl-page a.tl-btn-ghost,
+        .tl-page a.tl-link { color: var(--blue); }
+        .tl-page ul { list-style: none; margin: 0; padding: 0; }
+        .tl-page h1, .tl-page h2, .tl-page h3, .tl-page h4, .tl-page p, .tl-page figure { margin: 0; }
+
+        .tl-page :focus-visible { outline: 3px solid rgba(60, 118, 248, .45); outline-offset: 2px; }
+
+        .tl-wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+        .tl-section { padding: 56px 0 0; }
+
+        .tl-ico {
+            width: 18px; height: 18px;
+            fill: none; stroke: currentColor; stroke-width: 1.8;
+            stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
         }
 
         /* ---------- Buttons ---------- */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 11px 22px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 14.5px;
-            transition: .15s;
+        .tl-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 22px; border-radius: 12px;
+            font-weight: 600; font-size: 13.5px; line-height: 1;
+            border: 1.5px solid transparent;
+            transition: transform .15s, box-shadow .15s, background-color .15s, border-color .15s;
         }
-
-        .btn-primary {
-            background: var(--blue);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            background: var(--blue-dark);
-        }
-
-        .btn-outline {
-            background: #fff;
-            color: var(--blue);
-            border: 1.5px solid var(--blue);
-        }
-
-        .btn-outline:hover {
-            background: #eff4ff;
-        }
-
-        .btn-sm {
-            padding: 7px 16px;
-            font-size: 13px;
-            border-radius: 6px;
-        }
+        .tl-btn:hover { transform: translateY(-1px); }
+        .tl-btn-primary { background: var(--blue); color: #fff; box-shadow: 0 10px 22px -10px rgba(60, 118, 248, .75); }
+        .tl-btn-primary:hover { background: var(--blue-dark); }
+        .tl-btn-ghost { background: #fff; color: var(--blue); border-color: rgba(60, 118, 248, .3); }
+        .tl-btn-ghost:hover { background: var(--blue-soft); border-color: var(--blue); }
 
         /* ---------- Hero ---------- */
-        .hero {
+        .tl-hero-outer { padding: 24px 0 0; }
+
+        .tl-hero {
             position: relative;
             overflow: hidden;
-            padding: 64px 0 48px;
-            background: linear-gradient(180deg, #fbfcff 0%, #fff 60%);
-        }
-
-        .hero-grid {
+            border-radius: 30px;
+            background:
+                radial-gradient(620px 320px at 90% 10%, rgba(147, 180, 255, .5), transparent 62%),
+                radial-gradient(420px 240px at 0% 100%, rgba(60, 118, 248, .1), transparent 60%),
+                linear-gradient(135deg, #EEF3FF 0%, #F6F8FF 55%, #E9F0FF 100%);
+            border: 1px solid rgba(15, 27, 61, .05);
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 40px;
             align-items: center;
+            gap: 16px;
+            padding: 44px 48px 0 56px;
+            min-height: 400px;
         }
 
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #eaf1ff;
+        .tl-hero::after {
+            /* dotted pattern */
+            content: '';
+            position: absolute; left: 44%; top: 26px;
+            width: 110px; height: 110px;
+            background-image: radial-gradient(rgba(60, 118, 248, .35) 1.6px, transparent 1.6px);
+            background-size: 14px 14px;
+            opacity: .6; pointer-events: none;
+        }
+
+        .tl-hero-copy { position: relative; z-index: 2; padding-bottom: 44px; }
+
+        .tl-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #fff; color: var(--blue);
+            font-size: 12px; font-weight: 600;
+            padding: 6px 13px; border-radius: 999px; margin-bottom: 18px;
+            box-shadow: 0 6px 16px -10px rgba(15, 27, 61, .25);
+        }
+        .tl-pill i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+
+        .tl-hero h1 {
+            font-size: 40px; line-height: 1.12; font-weight: 700;
+            letter-spacing: -1px; color: var(--ink);
+        }
+        .tl-hero h1 span {
             color: var(--blue);
-            font-size: 12.5px;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 20px;
-            margin-bottom: 18px;
+            background: linear-gradient(transparent 70%, rgba(60, 118, 248, .18) 70%);
         }
 
-        .hero h1 {
-            font-size: 46px;
-            line-height: 1.12;
-            font-weight: 800;
-            color: var(--navy);
-            letter-spacing: -1px;
+        .tl-hero-copy p {
+            color: var(--muted); font-size: 14.5px;
+            margin: 16px 0 26px; max-width: 430px;
         }
 
-        .hero h1 .accent {
-            color: var(--blue);
+        .tl-hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .tl-hero-art {
+            position: relative; z-index: 1;
+            align-self: end;
+            display: flex; justify-content: center; align-items: flex-end;
+            min-height: 360px;
         }
 
-        .hero p {
-            color: var(--muted);
-            font-size: 16px;
-            margin: 18px 0 28px;
-            max-width: 480px;
-        }
-
-        .hero-ctas {
-            display: flex;
-            gap: 14px;
-            margin-bottom: 40px;
-            flex-wrap: wrap;
-        }
-
-        .stats {
-            display: flex;
-            gap: 38px;
-            flex-wrap: wrap;
-        }
-
-        .stat {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .stat-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
-            background: #eaf1ff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--blue);
-            flex-shrink: 0;
-        }
-
-        .stat b {
-            display: block;
-            font-size: 18px;
-            color: var(--navy);
-        }
-
-        .stat span {
-            font-size: 12.5px;
-            color: var(--muted);
-        }
-
-        .hero-art {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 500px;
-        }
-
-        .hero-image {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 650px;
-            /* Increase or decrease as needed */
-            height: auto;
-            object-fit: contain;
-        }
-
-        .hero-blob {
-            position: absolute;
-            width: 650px;
-            height: 650px;
+        .tl-blob {
+            position: absolute; bottom: -90px; left: 50%;
+            width: 400px; height: 400px; margin-left: -200px;
             border-radius: 50%;
-            background: radial-gradient(circle, #eaf2ff 0%, transparent 70%);
-            z-index: 1;
+            background: linear-gradient(160deg, #CFE0FF 0%, #A8C4FF 100%);
+            opacity: .75;
+        }
+        .tl-blob::after {
+            content: '';
+            position: absolute; inset: 34px; border-radius: 50%;
+            background: rgba(255, 255, 255, .45);
         }
 
-        .hero-person {
-            position: absolute;
-            bottom: 0;
-            right: 60px;
-            width: 340px;
-            height: 400px;
-            z-index: 2;
+        {{-- your own image goes here --}}
+        .tl-hero-art img {
+            position: relative; z-index: 2;
+            width: 100%; max-width: 440px; max-height: 380px;
+            height: auto; object-fit: contain; object-position: bottom;
         }
 
-        .float-card {
-            position: absolute;
+        .tl-float {
+            position: absolute; z-index: 3;
+            background: #fff; color: var(--ink);
+            border-radius: 14px; padding: 11px 14px;
+            box-shadow: 0 16px 34px -16px rgba(15, 27, 61, .3);
+            border: 1px solid rgba(15, 27, 61, .04);
+        }
+        .tl-float-a { top: 36px; right: 4px; width: 172px; }
+        .tl-float-b { bottom: 40px; left: 0; width: 190px; }
+        .tl-float small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+        .tl-float strong { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.3px; margin: 1px 0; }
+        .tl-float .up { font-size: 11px; font-weight: 600; color: var(--green); }
+
+        .tl-faces { display: flex; margin: 6px 0 5px; }
+        .tl-faces span {
+            width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; margin-left: -7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 9px; font-weight: 700; color: #fff;
+        }
+        .tl-faces span:first-child { margin-left: 0; }
+        .tl-rating { font-size: 11px; color: var(--muted); font-weight: 500; }
+        .tl-rating b { color: var(--amber); letter-spacing: 1px; font-weight: 400; }
+
+        /* ---------- Stats strip ---------- */
+        .tl-stats {
+            position: relative; z-index: 3;
+            margin: -28px 36px 0;
             background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 16px;
-            box-shadow: 0 12px 28px rgba(20, 30, 60, .09);
-            z-index: 3;
-        }
-
-        .fc-1 {
-            top: 100px;
-            left: 0;
-            width: 150px;
-        }
-
-        .fc-2 {
-            top: 70px;
-            right: 0;
-            width: 158px;
-        }
-
-        .fc-3 {
-            bottom: 30px;
-            right: 10px;
-            width: 190px;
-        }
-
-        .fc-label {
-            font-size: 11.5px;
-            color: var(--muted);
-            margin-bottom: 2px;
-        }
-
-        .fc-value {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--navy);
-        }
-
-        .fc-sub {
-            font-size: 11px;
-            color: var(--green);
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        .fc-avatars {
-            display: flex;
-            margin-bottom: 8px;
-        }
-
-        .fc-avatars .av {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            border: 2px solid #fff;
-            margin-left: -8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 9px;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        .fc-avatars .av:first-child {
-            margin-left: 0;
-        }
-
-        .fc-rating {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        /* ---------- Sections generic ---------- */
-        section {
-            padding: 56px 0;
-        }
-
-        .section-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 26px;
-        }
-
-        .section-head h2 {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--navy);
-        }
-
-        .view-all {
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--blue);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        /* ---------- Categories ---------- */
-        .cat-grid {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            gap: 14px;
-        }
-
-        .cat-card {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 18px 10px;
-            text-align: center;
-            transition: .15s;
-        }
-
-        .cat-card:hover {
-            border-color: var(--blue);
-            box-shadow: 0 6px 18px rgba(37, 99, 235, .08);
-            transform: translateY(-2px);
-        }
-
-        .cat-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 9px;
-            background: #eaf1ff;
-            color: var(--blue);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 10px;
-        }
-
-        .cat-card span {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #374151;
-        }
-
-        /* ---------- Jobs + sidebar ---------- */
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1.7fr 1fr;
-            gap: 26px;
-            align-items: start;
-        }
-
-        .card {
-            border: 1px solid var(--border);
+            border: 1px solid var(--line);
             border-radius: var(--radius);
+            box-shadow: 0 16px 36px -20px rgba(15, 27, 60, .22);
+            display: grid; grid-template-columns: repeat(4, 1fr);
         }
-
-        .jobs-card {
-            padding: 22px;
+        .tl-stat { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-left: 1px solid var(--line); }
+        .tl-stat:first-child { border-left: none; }
+        .tl-stat-ico {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--blue-soft); color: var(--blue);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
+        .tl-stat b { display: block; font-size: 18px; line-height: 1.15; font-weight: 700; color: var(--ink); letter-spacing: -.3px; }
+        .tl-stat span { font-size: 12px; color: var(--muted); }
 
-        .job-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border);
-        }
+        /* ---------- Section heads ---------- */
+        .tl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+        .tl-eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+        .tl-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -.4px; color: var(--ink); }
+        .tl-head p { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+        .tl-link { font-size: 13px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+        .tl-link:hover { text-decoration: underline; }
 
-        .job-row:last-of-type {
-            border-bottom: none;
-        }
+        /* ---------- Quick actions ---------- */
+        .tl-qa { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
 
-        .job-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            flex-shrink: 0;
-        }
-
-        .job-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--navy);
-        }
-
-        .job-meta {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 3px;
-        }
-
-        .job-right {
-            margin-left: auto;
-            text-align: right;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .job-pay {
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--navy);
-        }
-
-        .job-tag {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 20px;
-            margin-top: 5px;
-        }
-
-        .tag-full {
-            background: #e8f0ff;
-            color: var(--blue);
-        }
-
-        .tag-fixed {
-            background: #e7f8ee;
-            color: var(--green);
-        }
-
-        .tag-hourly {
-            background: #fdf1e0;
-            color: #b4780f;
-        }
-
-        .bookmark {
-            width: 16px;
-            height: 16px;
-            color: #c7cdd7;
-            flex-shrink: 0;
-        }
-
-        .browse-all {
-            display: block;
-            text-align: center;
-            margin-top: 16px;
-            padding: 12px;
-            border: 1.5px solid var(--blue);
-            color: var(--blue);
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 13.5px;
-        }
-
-        .browse-all:hover {
-            background: #eff4ff;
-        }
-
-        .side-col {
-            display: flex;
-            flex-direction: column;
-            gap: 22px;
-        }
-
-        .profile-promo {
-            background: var(--bg-soft);
-            border-radius: var(--radius);
-            padding: 24px;
+        .tl-qa-item {
             position: relative;
-        }
-
-        .promo-badge {
-            display: inline-block;
-            background: #e8f0ff;
-            color: var(--blue);
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 5px 11px;
-            border-radius: 20px;
-            margin-bottom: 12px;
-        }
-
-        .profile-promo h3 {
-            font-size: 19px;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 12px;
-            line-height: 1.3;
-        }
-
-        .profile-promo p {
-            font-size: 13.5px;
-            color: var(--muted);
-            margin-bottom: 16px;
-        }
-
-        .checklist {
-            margin-bottom: 20px;
-        }
-
-        .checklist li {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            font-size: 13.5px;
-            color: #374151;
-            margin-bottom: 9px;
-        }
-
-        .check {
-            width: 17px;
-            height: 17px;
-            border-radius: 50%;
-            background: var(--blue);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            flex-shrink: 0;
-        }
-
-        .profile-card {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
             background: #fff;
-            border: 1px solid var(--border);
+            border: 1px solid var(--line);
             border-radius: var(--radius);
             padding: 18px;
-            box-shadow: 0 14px 30px rgba(20, 30, 60, .07);
-            position: relative;
-            z-index: 2;
-            margin: 20px 0 0 0;
+            box-shadow: 0 1px 2px rgba(15, 27, 61, .03);
+            transition: transform .18s, box-shadow .18s, border-color .18s;
+        }
+        .tl-qa-item:hover {
+            transform: translateY(-3px);
+            border-color: rgba(60, 118, 248, .4);
+            box-shadow: 0 18px 30px -18px rgba(60, 118, 248, .45);
         }
 
-        .pc-top {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            margin-bottom: 14px;
+        .tl-qa-ico {
+            width: 42px; height: 42px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
         }
+        .tl-qa-ico .tl-ico { width: 20px; height: 20px; }
 
-        .pc-avatar {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #93c5fd, #2563eb);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-weight: 800;
-            font-size: 16px;
-            flex-shrink: 0;
+        .tl-tint-blue   { background: #EAF1FF; color: #3C76F8; }
+        .tl-tint-green  { background: #E3F7EC; color: #16A34A; }
+        .tl-tint-purple { background: #F0E9FF; color: #7C3AED; }
+        .tl-tint-orange { background: #FFF1E0; color: #EA7A0C; }
+        .tl-tint-pink   { background: #FFE9F1; color: #DB2777; }
+
+        .tl-qa-label { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+
+        .tl-qa-count {
+            position: absolute; top: 16px; right: 16px;
+            min-width: 24px; height: 22px; padding: 0 7px;
+            border-radius: 999px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 800;
+            background: var(--soft); color: var(--muted);
         }
+        .tl-qa-count.has { background: var(--blue); color: #fff; }
 
-        .pc-name {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--navy);
-        }
+        /* ---------- Workspace ---------- */
+        .tl-ws { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
 
-        .pc-role {
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        .pc-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            font-size: 10.5px;
-            font-weight: 700;
-            color: var(--blue);
-            background: #eaf1ff;
-            padding: 2px 8px;
-            border-radius: 20px;
-            margin-top: 4px;
-        }
-
-        .pc-bar-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: var(--muted);
-            margin-bottom: 6px;
-        }
-
-        .pc-bar {
-            height: 6px;
-            background: #eef1f6;
-            border-radius: 20px;
-            overflow: hidden;
-            margin-bottom: 16px;
-        }
-
-        .pc-bar-fill {
-            height: 100%;
-            width: 85%;
-            background: var(--green);
-            border-radius: 20px;
-        }
-
-        .pc-skills {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-
-        .pc-skill {
-            font-size: 11px;
-            font-weight: 600;
-            background: #eaf1ff;
-            color: var(--blue);
-            padding: 4px 10px;
-            border-radius: 20px;
-        }
-
-        .pc-stats {
-            display: flex;
-            justify-content: space-between;
-            border-top: 1px solid var(--border);
-            padding-top: 14px;
-        }
-
-        .pc-stats div span {
-            display: block;
-            font-size: 11.5px;
-            color: var(--muted);
-        }
-
-        .pc-stats div b {
-            font-size: 15px;
-            color: var(--navy);
-        }
-
-        .pro-banner {
-            background: var(--navy);
+        .tl-panel {
+            display: flex; flex-direction: column;
+            background: #fff;
+            border: 1px solid var(--line);
             border-radius: var(--radius);
-            padding: 22px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            color: #fff;
-            flex-wrap: wrap;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(15, 27, 61, .04), 0 12px 28px -18px rgba(15, 27, 61, .14);
         }
+        .tl-panel-head {
+            display: flex; align-items: center; gap: 12px;
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(135deg, #F2F6FF, #fff);
+        }
+        .tl-panel-ico {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: var(--blue); color: #fff;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            box-shadow: 0 10px 18px -10px rgba(60, 118, 248, .8);
+        }
+        .tl-panel-head h3 { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .tl-panel-head p { font-size: 12px; color: var(--muted); margin-top: 1px; }
 
-        .pro-banner h4 {
-            font-size: 15px;
-            font-weight: 800;
-            margin-bottom: 4px;
-        }
+        /* equal-height cards: rows stretch to fill the panel */
+        .tl-panel ul { flex: 1; display: flex; flex-direction: column; }
+        .tl-panel li { flex: 1; display: flex; }
 
-        .pro-banner p {
-            font-size: 12.5px;
-            color: #b9c2d4;
+        .tl-row {
+            flex: 1;
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 20px; border-bottom: 1px solid var(--line);
+            transition: background-color .15s;
         }
+        .tl-panel li:last-child .tl-row { border-bottom: none; }
+        .tl-row:hover { background: #F8FAFF; }
 
-        .crown {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #1e293b;
-            border: 2px solid var(--amber);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--amber);
-            flex-shrink: 0;
+        .tl-row-ico {
+            width: 32px; height: 32px; border-radius: 9px;
+            background: var(--blue-soft); color: var(--blue);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
+        .tl-row-ico .tl-ico { width: 16px; height: 16px; }
+        .tl-row-label { font-size: 13.5px; font-weight: 600; color: var(--ink); flex: 1; }
+
+        .tl-count {
+            min-width: 28px; text-align: center;
+            font-size: 12px; font-weight: 800; color: var(--ink);
+            background: var(--soft); border: 1px solid var(--line);
+            border-radius: 999px; padding: 1px 9px;
+        }
+        .tl-count.has { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+        .tl-chev {
+            width: 15px; height: 15px; color: #a2acbd;
+            fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+            transition: transform .15s, color .15s;
+        }
+        .tl-row:hover .tl-chev { color: var(--blue); transform: translateX(2px); }
+
+        /* ---------- Categories ---------- */
+        .tl-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .tl-cat {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px;
+            background: #fff;
+            transition: transform .15s, border-color .15s, box-shadow .15s;
+        }
+        .tl-cat:hover { transform: translateY(-2px); border-color: var(--blue); box-shadow: 0 14px 24px -16px rgba(60, 118, 248, .45); }
+        .tl-cat-ico {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--blue-soft); color: var(--blue);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .tl-cat span { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
 
         /* ---------- How it works ---------- */
-        .how-section {
-            background: var(--bg-soft);
+        .tl-how-wrap {
+            background: linear-gradient(180deg, #EEF3FF, #F5F8FF);
+            margin-top: 56px; padding: 56px 0;
         }
-
-        .how-section .section-head {
-            justify-content: center;
-            margin-bottom: 44px;
+        .tl-how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+        .tl-step {
+            position: relative; background: #fff;
+            border: 1px solid var(--line); border-radius: var(--radius);
+            padding: 24px 20px 22px;
+            box-shadow: 0 12px 28px -20px rgba(15, 27, 61, .18);
         }
-
-        .how-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0;
-            position: relative;
-        }
-
-        .how-step {
-            text-align: center;
-            padding: 0 18px;
-            position: relative;
-        }
-
-        .how-step::after {
-            content: "";
-            position: absolute;
-            top: 32px;
-            left: calc(50% + 40px);
-            width: calc(100% - 80px);
-            border-top: 2px dashed #c9d3e3;
-        }
-
-        .how-step:last-child::after {
-            display: none;
-        }
-
-        .how-icon {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: #fff;
-            border: 1px solid var(--border);
-            color: var(--blue);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 16px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .how-step h4 {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--navy);
-            margin-bottom: 6px;
-        }
-
-        .how-step p {
-            font-size: 12.5px;
-            color: var(--muted);
-            max-width: 200px;
-            margin: 0 auto;
-        }
-
-        /* ---------- Testimonials ---------- */
-        .testi-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-        }
-
-        .testi-card {
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
-        }
-
-        .quote-mark {
-            color: var(--blue);
-            font-size: 26px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .testi-card p {
-            font-size: 13.5px;
-            color: #374151;
+        .tl-step-ico {
+            width: 44px; height: 44px; border-radius: 14px;
+            background: var(--blue); color: #fff;
+            display: flex; align-items: center; justify-content: center;
             margin-bottom: 16px;
-            min-height: 66px;
+            box-shadow: 0 10px 20px -10px rgba(60, 118, 248, .75);
         }
-
-        .stars {
-            color: var(--amber);
-            font-size: 13px;
-            margin-bottom: 12px;
-            letter-spacing: 2px;
+        .tl-step::after {
+            counter-increment: step; content: counter(step);
+            position: absolute; top: 18px; right: 20px;
+            font-size: 26px; font-weight: 800; color: #DCE5F7; line-height: 1;
         }
+        .tl-step h4 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+        .tl-step p { font-size: 13px; color: var(--muted); }
 
-        .testi-person {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .testi-person .av {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-weight: 700;
-            font-size: 13px;
-        }
-
-        .testi-person b {
-            display: block;
-            font-size: 13.5px;
-            color: var(--navy);
-        }
-
-        .testi-person span {
-            font-size: 11.5px;
-            color: var(--muted);
-        }
-
-        .dots {
-            display: flex;
-            justify-content: center;
-            gap: 7px;
-            margin-top: 28px;
-        }
-
-        .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #d7dee8;
-        }
-
-        .dot.active {
-            background: var(--blue);
-            width: 20px;
-            border-radius: 20px;
-        }
-
-        /* ---------- Newsletter ---------- */
-        .newsletter {
-            background: #eef3ff;
-            border-radius: 16px;
-            margin: 0 auto 0;
-            padding: 30px 34px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .nl-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .nl-icon {
-            width: 46px;
-            height: 46px;
+        /* ---------- Why choose us ---------- */
+        .tl-feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+        .tl-feat-card {
+            position: relative; overflow: hidden;
             background: #fff;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--blue);
-            flex-shrink: 0;
+            border: 1px solid var(--line); border-radius: var(--radius);
+            padding: 24px 22px;
+            box-shadow: 0 12px 28px -20px rgba(15, 27, 61, .18);
+            transition: transform .18s, box-shadow .18s, border-color .18s;
+        }
+        .tl-feat-card::before {
+            content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+            background: linear-gradient(90deg, var(--blue), #93B4FF);
+            opacity: 0; transition: opacity .18s;
+        }
+        .tl-feat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(60, 118, 248, .35);
+            box-shadow: 0 20px 34px -20px rgba(60, 118, 248, .4);
+        }
+        .tl-feat-card:hover::before { opacity: 1; }
+        .tl-feat-ico {
+            width: 46px; height: 46px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px;
+        }
+        .tl-feat-ico .tl-ico { width: 22px; height: 22px; }
+        .tl-feat-card h4 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+        .tl-feat-card p { font-size: 13px; color: var(--muted); }
+
+        /* ---------- Closing CTA ---------- */
+        .tl-cta-wrap { padding: 56px 0 64px; }
+        .tl-cta {
+            position: relative; overflow: hidden;
+            background:
+                radial-gradient(520px 240px at 100% 0%, rgba(147, 180, 255, .55), transparent 60%),
+                linear-gradient(135deg, #EEF3FF 0%, #E1EBFF 100%);
+            border: 1px solid rgba(60, 118, 248, .12);
+            border-radius: 24px; padding: 34px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 20px; flex-wrap: wrap;
+        }
+        .tl-cta h3 { font-size: 21px; font-weight: 600; color: var(--ink); letter-spacing: -.3px; }
+        .tl-cta p { color: var(--muted); font-size: 14px; margin-top: 5px; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1100px) {
+            .tl-hero { padding: 40px 32px 0 36px; }
+            .tl-hero h1 { font-size: 36px; }
+            .tl-cats { grid-template-columns: repeat(3, 1fr); }
+            .tl-qa { grid-template-columns: repeat(3, 1fr); }
         }
 
-        .nl-left h4 {
-            font-size: 15.5px;
-            font-weight: 700;
-            color: var(--navy);
+        @media (max-width: 1024px) {
+            .tl-hero { grid-template-columns: 1fr; padding-bottom: 36px; min-height: 0; }
+            .tl-hero-art { display: none; }
+            .tl-hero-copy { padding-bottom: 0; }
+            .tl-hero::after { display: none; }
+            .tl-stats { margin: 22px 0 0; grid-template-columns: repeat(2, 1fr); }
+            .tl-stat:nth-child(3) { border-left: none; }
+            .tl-stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+            .tl-ws { grid-template-columns: 1fr 1fr; }
+            .tl-how { grid-template-columns: 1fr 1fr; }
+            .tl-feat { grid-template-columns: 1fr 1fr; }
         }
 
-        .nl-left p {
-            font-size: 12.5px;
-            color: var(--muted);
+        @media (max-width: 768px) {
+            .tl-section { padding-top: 44px; }
+            .tl-hero { padding: 30px 22px; border-radius: 22px; }
+            .tl-hero h1 { font-size: 32px; }
+            .tl-qa { grid-template-columns: 1fr 1fr; }
+            .tl-ws { grid-template-columns: 1fr; }
+            .tl-cats { grid-template-columns: 1fr 1fr; }
+            .tl-cta { padding: 28px 22px; }
+            .tl-how-wrap { margin-top: 44px; padding: 44px 0; }
         }
 
-        .nl-form {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
+        @media (max-width: 520px) {
+            .tl-wrap { padding: 0 16px; }
+            .tl-hero h1 { font-size: 28px; }
+            .tl-stat { padding: 14px; gap: 10px; }
+            .tl-stat-ico { display: none; }
+            .tl-cats, .tl-how, .tl-feat { grid-template-columns: 1fr; }
+            .tl-qa { grid-template-columns: 1fr; }
+            .tl-head { flex-direction: column; align-items: flex-start; }
+            .tl-hero-ctas .tl-btn, .tl-cta .tl-btn { width: 100%; }
         }
 
-        .nl-form input {
-            padding: 12px 16px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            font-size: 13.5px;
-            width: 230px;
-            outline: none;
-        }
-
-        .nl-form .btn {
-            width: auto;
-        }
-
-        /* ---------- Enhanced Responsive Queries ---------- */
-        @media (max-width:1200px) {
-            .cat-grid {
-                grid-template-columns: repeat(6, 1fr);
-            }
-        }
-
-        @media (max-width:1024px) {
-            .hero-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero-art {
-                display: none;
-            }
-
-            .main-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .profile-card {
-                margin: 20px 0 0 0;
-            }
-
-            .how-grid {
-                grid-template-columns: 1fr 1fr;
-                row-gap: 36px;
-            }
-
-            .how-step::after {
-                display: none;
-            }
-        }
-
-        @media (max-width:768px) {
-            .cat-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-
-            .job-row {
-                flex-wrap: wrap;
-                gap: 8px;
-            }
-
-            .job-right {
-                margin-left: 0;
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .pc-top {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .testi-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .nl-form input {
-                width: 100%;
-            }
-
-            .nl-form .btn {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .pro-banner {
-                flex-direction: column;
-                text-align: center;
-            }
-        }
-
-        @media (max-width:480px) {
-            .hero h1 {
-                font-size: 32px;
-            }
-
-            .stats {
-                gap: 20px;
-            }
-
-            .stat {
-                width: calc(50% - 10px);
-            }
-
-            .cat-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .section-head {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-
-            .section-head h2 {
-                font-size: 20px;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            .tl-page * { transition: none !important; }
         }
     </style>
 
-    <!-- Main Content -->
-    <div class="bg-white text-slate-800 antialiased font-sans">
+    <div class="tl-page">
 
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="wrap hero-grid">
-                <div>
-                    <span class="badge">◆ #1 Platform for Freelancers</span>
-                    <h1>Work Freely.<br><span class="accent">Earn Globally.</span></h1>
-                    <p>Tech Leaders Network helps freelancers find amazing projects, build their professional profile, and grow
-                        their career worldwide.</p>
-                    <div class="hero-ctas">
-                        <a class="btn btn-primary" href="#projects">Find Projects →</a>
-                        <a class="btn btn-outline" href="#join">Join as Freelancer</a>
+        <!-- Hero -->
+        <div class="tl-hero-outer">
+            <div class="tl-wrap">
+                <section class="tl-hero">
+                    <div class="tl-hero-copy">
+                        <span class="tl-pill"><i></i> The platform for freelancers worldwide</span>
+                        <h1>Work freely.<br><span>Earn globally.</span></h1>
+                        <p>Tech Leaders Network helps you find great projects, build a professional profile, and grow your
+                            career with clients around the world.</p>
+                        <div class="tl-hero-ctas">
+                            <a class="tl-btn tl-btn-primary" href="{{ route('freelancer.job') }}">Find jobs</a>
+                            <a class="tl-btn tl-btn-ghost" href="{{ route('freelancer.services.index') }}">Your services</a>
+                        </div>
                     </div>
-                    <div class="stats">
-                        <div class="stat">
-                            <div class="stat-icon">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="3" y="7" width="18" height="13" rx="2" />
-                                    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
-                                </svg>
-                            </div>
-                            <div><b>25K+</b><span>Projects Posted</span></div>
+
+                    <div class="tl-hero-art">
+                        <div class="tl-blob"></div>
+
+                        {{-- Replace this path with your own image --}}
+                        <img src="{{ asset('assets/img/ve.webp') }}" alt="Freelancer working on a laptop"
+                            onerror="this.style.display='none'">
+
+                        @php
+                            $monthlyEarnings = (float) ($stats['monthly_earnings'] ?? 0);
+                            $hiredCount = (int) ($stats['hired'] ?? 0);
+                            $servicesCount = (int) ($stats['services'] ?? 0);
+                            $appliedCount = (int) ($stats['applied'] ?? 0);
+                        @endphp
+                        <div class="tl-float tl-float-a">
+                            <small>Earnings this month</small>
+                            <strong>&#8377;{{ number_format($monthlyEarnings, 0) }}</strong>
+                            <span>{{ $monthlyEarnings > 0 ? ($hiredCount . ' active ' . \Illuminate\Support\Str::plural('contract', $hiredCount)) : 'No earnings yet this month' }}</span>
                         </div>
-                        <div class="stat">
-                            <div class="stat-icon">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                                    <circle cx="9" cy="7" r="4" />
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                                </svg>
+                        <div class="tl-float tl-float-b">
+                            <small>Your activity</small>
+                            <div class="tl-rating">
+                                @if ($appliedCount > 0 || $servicesCount > 0)
+                                    {{ $appliedCount }} {{ \Illuminate\Support\Str::plural('proposal', $appliedCount) }} &middot; {{ $servicesCount }} {{ \Illuminate\Support\Str::plural('service', $servicesCount) }}
+                                @else
+                                    No reviews yet
+                                @endif
                             </div>
-                            <div><b>18K+</b><span>Freelancers</span></div>
                         </div>
-                        <div class="stat">
-                            <div class="stat-icon">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M12 2l7 4v6c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-4z" />
-                                </svg>
-                            </div>
-                            <div><b>98%</b><span>Success Rate</span></div>
+                    </div>
+                </section>
+
+                <!-- Stats -->
+                <div class="tl-stats">
+                    <div class="tl-stat">
+                        <div class="tl-stat-ico"><svg class="tl-ico" viewBox="0 0 24 24">{!! $icons['briefcase'] !!}</svg></div>
+                        <div><b>500+</b><span>Projects posted</span></div>
+                    </div>
+                    <div class="tl-stat">
+                        <div class="tl-stat-ico">
+                            <svg class="tl-ico" viewBox="0 0 24 24">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
                         </div>
-                        <div class="stat">
-                            <div class="stat-icon">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <line x1="2" y1="12" x2="22" y2="12" />
-                                    <path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20" />
-                                </svg>
-                            </div>
-                            <div><b>150+</b><span>Countries</span></div>
+                        <div><b>200+</b><span>Freelancers</span></div>
+                    </div>
+                    <div class="tl-stat">
+                        <div class="tl-stat-ico">
+                            <svg class="tl-ico" viewBox="0 0 24 24">
+                                <path d="M12 2l7 4v6c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-4z"/>
+                            </svg>
                         </div>
+                        <div><b>98%</b><span>Success rate</span></div>
+                    </div>
+                    <div class="tl-stat">
+                        <div class="tl-stat-ico">
+                            <svg class="tl-ico" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+                                <path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>
+                            </svg>
+                        </div>
+                        <div><b>5+</b><span>Countries</span></div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <div class="hero-art">
-                    <div class="hero-blob"></div>
-                    <img src="{{ asset('img/freelancer/freelancer-bg-rem.png') }}" alt="Freelancer" class="hero-image">
+        <!-- Quick actions -->
+        <section class="tl-section">
+            <div class="tl-wrap">
+                <div class="tl-head">
+                    <div>
+                        <span class="tl-eyebrow">Shortcuts</span>
+                        <h2>Quick actions</h2>
+                        <p>Jump straight to the things you use most.</p>
+                    </div>
+                </div>
+                <div class="tl-qa">
+                    @foreach ($quick as [$label, $url, $icon, $key, $tint])
+                        @php $qcount = $key ? (int) ($stats[$key] ?? 0) : null; @endphp
+                        <a class="tl-qa-item" href="{{ $url }}">
+                            <span class="tl-qa-ico tl-tint-{{ $tint }}">
+                                <svg class="tl-ico" viewBox="0 0 24 24">{!! $icons[$icon] !!}</svg>
+                            </span>
+                            <span class="tl-qa-label">{{ $label }}</span>
+                            @if ($qcount !== null)
+                                <span class="tl-qa-count {{ $qcount > 0 ? 'has' : '' }}">{{ $qcount }}</span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
 
-                    <div class="float-card fc-1">
-                        <div class="fc-label">UI/UX Design</div>
-                        <div class="fc-label" style="margin-bottom:8px">Budget<br><b
-                                style="color:#0f172a;font-size:13px">$1,250 - $2,500</b></div>
-                        <svg width="100%" height="34" viewBox="0 0 120 34">
-                            <polyline points="0,30 20,22 40,26 60,14 80,18 100,6 120,10" fill="none" stroke="#16a34a"
-                                stroke-width="2.5" />
-                        </svg>
+        <!-- My Workspace -->
+        <section class="tl-section">
+            <div class="tl-wrap">
+                <div class="tl-head">
+                    <div>
+                        <span class="tl-eyebrow">Dashboard</span>
+                        <h2>My workspace</h2>
+                        <p>Everything you're working on, in one place.</p>
                     </div>
-                    <div class="float-card fc-2">
-                        <div class="fc-label">Earnings This Month</div>
-                        <div class="fc-value">$4,250</div>
-                        <div class="fc-sub">▲ 18.6% from last month</div>
-                        <svg width="100%" height="30" viewBox="0 0 130 30" style="margin-top:6px">
-                            <polyline points="0,26 18,20 36,24 54,12 72,16 90,8 108,14 130,4" fill="none"
-                                stroke="#2563eb" stroke-width="2.5" />
-                        </svg>
-                    </div>
-                    <div class="float-card fc-3">
-                        <div class="fc-label" style="margin-bottom:10px">Top Rated Freelancer</div>
-                        <div class="fc-avatars">
-                            <div class="av" style="background:#f87171">A</div>
-                            <div class="av" style="background:#60a5fa">B</div>
-                            <div class="av" style="background:#34d399">C</div>
+                    <a class="tl-link" href="{{ route('freelancer.job') }}">Find new jobs</a>
+                </div>
+
+                <div class="tl-ws">
+                    @foreach ($workspace as $group)
+                        <div class="tl-panel">
+                            <div class="tl-panel-head">
+                                <span class="tl-panel-ico">
+                                    <svg class="tl-ico" viewBox="0 0 24 24">{!! $icons[$group['icon']] !!}</svg>
+                                </span>
+                                <div>
+                                    <h3>{{ $group['title'] }}</h3>
+                                    <p>{{ $group['hint'] }}</p>
+                                </div>
+                            </div>
+                            <ul>
+                                @foreach ($group['items'] as [$label, $url, $icon, $key])
+                                    @php $count = $key ? (int) ($stats[$key] ?? 0) : null; @endphp
+                                    <li>
+                                        <a class="tl-row" href="{{ $url }}">
+                                            <span class="tl-row-ico">
+                                                <svg class="tl-ico" viewBox="0 0 24 24">{!! $icons[$icon] !!}</svg>
+                                            </span>
+                                            <span class="tl-row-label">{{ $label }}</span>
+                                            @if ($count !== null)
+                                                <span class="tl-count {{ $count > 0 ? 'has' : '' }}">{{ $count }}</span>
+                                            @else
+                                                <svg class="tl-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                                            @endif
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
-                        <div class="fc-rating">★★★★☆ 4.9 (120 reviews)</div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </section>
 
         <!-- Popular Categories -->
-        <section id="jobs">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2>Popular Categories</h2>
-                    <a class="view-all" href="#">View all categories →</a>
+        <section class="tl-section" id="jobs">
+            <div class="tl-wrap">
+                <div class="tl-head">
+                    <div>
+                        <span class="tl-eyebrow">Browse</span>
+                        <h2>Popular categories</h2>
+                        <p>Jump straight to the kind of work you do best.</p>
+                    </div>
+                    <a class="tl-link" href="{{ route('freelancer.job') }}">View all categories</a>
                 </div>
-                <div class="cat-grid">
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="4" width="20" height="14" rx="2" />
-                                <line x1="8" y1="21" x2="16" y2="21" />
-                                <line x1="12" y1="18" x2="12" y2="21" />
-                            </svg></div><span>Web Development</span>
-                    </a>
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <rect x="7" y="2" width="10" height="20" rx="2" />
-                                <line x1="11" y1="18" x2="13" y2="18" />
-                            </svg></div><span>Mobile Development</span>
-                    </a>
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <circle cx="8" cy="8" r="5" />
-                                <circle cx="16" cy="16" r="5" />
-                            </svg></div><span>UI/UX Design</span>
-                    </a>
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10" />
-                                <path d="M8 12h8M12 8v8" />
-                            </svg></div><span>WordPress</span>
-                    </a>
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" />
-                            </svg></div><span>Graphics &amp; Design</span>
-                    </a>
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <path d="M3 11l18-7-7 18-2-8-9-3z" />
-                            </svg></div><span>Digital Marketing</span>
-                    </a>
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
-                                <path d="M14 3v6h6" />
-                            </svg></div><span>Writing &amp; Translation</span>
-                    </a>
-                    <a class="cat-card" href="#">
-                        <div class="cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="6" width="14" height="12" rx="2" />
-                                <path d="M16 10l6-4v12l-6-4" />
-                            </svg></div><span>Video &amp; Animation</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Latest Jobs & Sidebar -->
-        <section>
-            <div class="wrap main-grid">
-                <div class="jobs-card card">
-                    <div class="section-head" style="margin-bottom:6px">
-                        <h2 style="font-size:19px">Latest Freelance Jobs</h2>
-                        <a class="view-all" href="#">View all jobs →</a>
-                    </div>
-
-                    <div class="job-row">
-                        <div class="job-icon" style="background:#2563eb"><svg width="18" height="18"
-                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
-                                <rect x="3" y="4" width="18" height="14" rx="2" />
-                            </svg></div>
-                        <div>
-                            <div class="job-title">Build a Responsive Website</div>
-                            <div class="job-meta">🏢 TechVision Inc. &nbsp; 🌐 Web Development</div>
-                        </div>
-                        <div class="job-right">
-                            <div>
-                                <div class="job-pay">$1,500 - $2,300</div><span class="job-tag tag-full">Full Time</span>
-                            </div>
-                            <svg class="bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M6 3h12v18l-6-4-6 4z" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="job-row">
-                        <div class="job-icon" style="background:#16a34a"><svg width="18" height="18"
-                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
-                                <circle cx="8" cy="8" r="5" />
-                                <circle cx="16" cy="16" r="5" />
-                            </svg></div>
-                        <div>
-                            <div class="job-title">Mobile App UI/UX Design</div>
-                            <div class="job-meta">🏢 Creative Studio &nbsp; 🎨 UI/UX Design</div>
-                        </div>
-                        <div class="job-right">
-                            <div>
-                                <div class="job-pay">$800 - $1,500</div><span class="job-tag tag-fixed">Fixed Price</span>
-                            </div>
-                            <svg class="bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M6 3h12v18l-6-4-6 4z" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="job-row">
-                        <div class="job-icon" style="background:#f97316"><svg width="18" height="18"
-                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="M8 12h8M12 8v8" />
-                            </svg></div>
-                        <div>
-                            <div class="job-title">WordPress Website Development</div>
-                            <div class="job-meta">🏢 BizGrowth &nbsp; 🌐 WordPress</div>
-                        </div>
-                        <div class="job-right">
-                            <div>
-                                <div class="job-pay">$1,000 - $1,800</div><span class="job-tag tag-full">Full Time</span>
-                            </div>
-                            <svg class="bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M6 3h12v18l-6-4-6 4z" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="job-row">
-                        <div class="job-icon" style="background:#7c3aed"><svg width="18" height="18"
-                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
-                                <circle cx="11" cy="11" r="7" />
-                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                            </svg></div>
-                        <div>
-                            <div class="job-title">SEO Specialist Needed</div>
-                            <div class="job-meta">🏢 RankBoost &nbsp; 📈 Digital Marketing</div>
-                        </div>
-                        <div class="job-right">
-                            <div>
-                                <div class="job-pay">$600 - $1,200</div><span class="job-tag tag-hourly">Hourly</span>
-                            </div>
-                            <svg class="bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M6 3h12v18l-6-4-6 4z" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="job-row">
-                        <div class="job-icon" style="background:#ec4899"><svg width="18" height="18"
-                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
-                                <path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
-                            </svg></div>
-                        <div>
-                            <div class="job-title">Content Writer for Tech Blog</div>
-                            <div class="job-meta">🏢 Tech Insider &nbsp; ✍️ Writing</div>
-                        </div>
-                        <div class="job-right">
-                            <div>
-                                <div class="job-pay">$150 - $300</div><span class="job-tag tag-fixed">Fixed Price</span>
-                            </div>
-                            <svg class="bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M6 3h12v18l-6-4-6 4z" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <a class="browse-all" href="#">Browse All Jobs</a>
-                </div>
-
-                <div class="side-col">
-                    <div class="profile-promo">
-                        <span class="promo-badge">Grow Your Career</span>
-                        <h3>Create Your Profile &amp; Get Hired Fast</h3>
-                        <p>Join thousands of freelancers who are building successful careers on Tech Leaders Network.</p>
-                        <ul class="checklist">
-                            <li><span class="check">✓</span> Create a professional profile</li>
-                            <li><span class="check">✓</span> Showcase your skills &amp; experience</li>
-                            <li><span class="check">✓</span> Get matched with top clients</li>
-                            <li><span class="check">✓</span> Secure jobs and grow your earnings</li>
-                        </ul>
-                        <a class="btn btn-primary" href="#" style="width:100%;justify-content:center">Create Your
-                            Profile</a>
-
-                        <div class="profile-card">
-                            <div class="pc-top">
-                                <div class="pc-avatar">SW</div>
-                                <div>
-                                    <div class="pc-name">Sophia Williams</div>
-                                    <div class="pc-role">UI/UX Designer</div>
-                                    <span class="pc-badge">★ Top Rated</span>
-                                </div>
-                            </div>
-                            <div class="pc-bar-row"><span>Profile Strength</span><span>85%</span></div>
-                            <div class="pc-bar">
-                                <div class="pc-bar-fill"></div>
-                            </div>
-                            <div class="pc-skills">
-                                <span class="pc-skill">Figma</span>
-                                <span class="pc-skill">UI Design</span>
-                                <span class="pc-skill">Prototyping</span>
-                            </div>
-                            <div class="pc-stats">
-                                <div><span>Earnings</span><b>$24,500</b></div>
-                                <div><span>Projects Completed</span><b>48</b></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pro-banner">
-                        <div>
-                            <h4>Become a Pro Member</h4>
-                            <p>Unlock premium features and get exclusive benefits.</p>
-                        </div>
-                        <a class="btn btn-primary btn-sm" href="#" style="background:#2563eb">Upgrade Now</a>
-                        <div class="crown">♛</div>
-                    </div>
+                <div class="tl-cats">
+                    @foreach ($categories as [$label, $query, $icon])
+                        <a class="tl-cat" href="{{ route('freelancer.job', ['q' => $query]) }}">
+                            <span class="tl-cat-ico">
+                                <svg class="tl-ico" viewBox="0 0 24 24">{!! $icons[$icon] !!}</svg>
+                            </span>
+                            <span>{{ $label }}</span>
+                        </a>
+                    @endforeach
                 </div>
             </div>
         </section>
 
         <!-- How It Works -->
-        <section class="how-section">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2>How Tech Leaders Network Works?</h2>
+        <section class="tl-how-wrap">
+            <div class="tl-wrap">
+                <div class="tl-head">
+                    <div>
+                        <span class="tl-eyebrow">Getting started</span>
+                        <h2>How Tech Leaders Network works</h2>
+                        <p>From sign-up to payment in four steps.</p>
+                    </div>
                 </div>
-                <div class="how-grid">
-                    <div class="how-step">
-                        <div class="how-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <circle cx="9" cy="8" r="4" />
-                                <path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1" />
-                                <line x1="19" y1="8" x2="19" y2="14" />
-                                <line x1="16" y1="11" x2="22" y2="11" />
-                            </svg></div>
-                        <h4>1. Create Account</h4>
-                        <p>Sign up and create your professional freelancer profile.</p>
-                    </div>
-                    <div class="how-step">
-                        <div class="how-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <circle cx="11" cy="11" r="7" />
-                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                            </svg></div>
-                        <h4>2. Find Opportunities</h4>
-                        <p>Browse jobs that match your skills and experience.</p>
-                    </div>
-                    <div class="how-step">
-                        <div class="how-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <line x1="22" y1="2" x2="11" y2="13" />
-                                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                            </svg></div>
-                        <h4>3. Work &amp; Deliver</h4>
-                        <p>Work with clients and deliver quality results on time.</p>
-                    </div>
-                    <div class="how-step">
-                        <div class="how-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="7" width="20" height="13" rx="2" />
-                                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                            </svg></div>
-                        <h4>4. Get Paid</h4>
-                        <p>Receive payments and build your reputation.</p>
-                    </div>
+                <div class="tl-how">
+                    @foreach ($steps as [$title, $text, $icon])
+                        <div class="tl-step">
+                            <div class="tl-step-ico">
+                                <svg class="tl-ico" viewBox="0 0 24 24">{!! $icons[$icon] !!}</svg>
+                            </div>
+                            <h4>{{ $title }}</h4>
+                            <p>{{ $text }}</p>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </section>
 
-        <!-- Testimonials -->
-        <section>
-            <div class="wrap">
-                <div class="section-head" style="justify-content:center;position:relative">
-                    <h2>What Freelancers Say</h2>
-                    <a class="view-all" href="#" style="position:absolute;right:0">View all reviews →</a>
-                </div>
-                <div class="testi-grid">
-                    <div class="testi-card">
-                        <div class="quote-mark">“</div>
-                        <p>Tech Leaders Network helped me find amazing clients and scale my freelance career. Highly recommended!
-                        </p>
-                        <div class="stars">★★★★★</div>
-                        <div class="testi-person">
-                            <div class="av" style="background:#3b82f6">DS</div>
-                            <div><b>Daniel Smith</b><span>Web Developer</span></div>
-                        </div>
-                    </div>
-                    <div class="testi-card">
-                        <div class="quote-mark">“</div>
-                        <p>I've been able to work on exciting projects and increase my income. The platform is excellent!
-                        </p>
-                        <div class="stars">★★★★★</div>
-                        <div class="testi-person">
-                            <div class="av" style="background:#ec4899">JB</div>
-                            <div><b>Jessica Brown</b><span>UI/UX Designer</span></div>
-                        </div>
-                    </div>
-                    <div class="testi-card">
-                        <div class="quote-mark">“</div>
-                        <p>The best freelance platform I've used so far. Smooth experience and great support!</p>
-                        <div class="stars">★★★★★</div>
-                        <div class="testi-person">
-                            <div class="av" style="background:#16a34a">MJ</div>
-                            <div><b>Michael Johnson</b><span>Digital Marketer</span></div>
-                        </div>
+        <!-- Why choose us -->
+        <section class="tl-section">
+            <div class="tl-wrap">
+                <div class="tl-head">
+                    <div>
+                        <span class="tl-eyebrow">Why us</span>
+                        <h2>Why freelancers choose us</h2>
+                        <p>Everything you need to work with confidence.</p>
                     </div>
                 </div>
-                <div class="dots"><span class="dot active"></span><span class="dot"></span><span
-                        class="dot"></span><span class="dot"></span></div>
+                <div class="tl-feat">
+                    @foreach ($features as [$title, $text, $icon, $tint])
+                        <div class="tl-feat-card">
+                            <span class="tl-feat-ico tl-tint-{{ $tint }}">
+                                <svg class="tl-ico" viewBox="0 0 24 24">{!! $icons[$icon] !!}</svg>
+                            </span>
+                            <h4>{{ $title }}</h4>
+                            <p>{{ $text }}</p>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </section>
 
-        <!-- Newsletter -->
-        <section style="padding-top:0">
-            <div class="wrap">
-                <div class="newsletter">
-                    <div class="nl-left">
-                        <div class="nl-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="4" width="20" height="16" rx="2" />
-                                <path d="M2 6l10 7 10-7" />
-                            </svg></div>
-                        <div>
-                            <h4>Get the best freelance opportunities straight to your inbox.</h4>
-                            <p>Join our newsletter and never miss an update.</p>
-                        </div>
+        <!-- Closing CTA -->
+        <section class="tl-cta-wrap">
+            <div class="tl-wrap">
+                <div class="tl-cta">
+                    <div>
+                        <h3>Ready for your next project?</h3>
+                        <p>Browse open jobs or list a service so clients can find you.</p>
                     </div>
-                    <form class="nl-form" onsubmit="return false">
-                        <input type="email" placeholder="Enter your email">
-                        <button class="btn btn-primary" type="submit">Subscribe</button>
-                    </form>
+                    <a class="tl-btn tl-btn-primary" href="{{ route('freelancer.job') }}">Browse jobs</a>
                 </div>
             </div>
         </section>

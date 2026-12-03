@@ -1,264 +1,479 @@
 @php
     $job = $job ?? null;
 
-    $jobSkills = old('skills', $job->skills ?? '');
+    /*
+    |--------------------------------------------------------------------------
+    | Normalize Employment Type
+    |--------------------------------------------------------------------------
+    | Supports old database values:
+    | full_time  -> full-time
+    | part_time  -> part-time
+    | Full Time  -> full-time
+    | Part Time  -> part-time
+    |--------------------------------------------------------------------------
+    */
 
+    $employmentType = old(
+        'employment_type',
+        $job?->employment_type ?? ''
+    );
+
+    $employmentType = strtolower(trim((string) $employmentType));
+
+    $employmentType = str_replace('_', '-', $employmentType);
+
+    $employmentType = match ($employmentType) {
+
+        'full time',
+        'fulltime' => 'full-time',
+
+        'part time',
+        'parttime' => 'part-time',
+
+        'contract' => 'contract',
+
+        'internship' => 'internship',
+
+        'freelance' => 'freelance',
+
+        default => $employmentType,
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Prepare Skills
+    |--------------------------------------------------------------------------
+    */
+
+    $jobSkills = old(
+        'skills',
+        $job?->skills ?? ''
+    );
+
+
+    // If skills are stored as an array
     if (is_array($jobSkills)) {
+
         $jobSkills = implode(', ', $jobSkills);
+
     }
 
-    $jobSkills = is_string($jobSkills) ? $jobSkills : '';
+
+    // If skills are stored as JSON
+    if (is_string($jobSkills)) {
+
+        $decodedSkills = json_decode(
+            $jobSkills,
+            true
+        );
+
+        if (
+            json_last_error() === JSON_ERROR_NONE &&
+            is_array($decodedSkills)
+        ) {
+
+            $jobSkills = implode(
+                ', ',
+                $decodedSkills
+            );
+
+        }
+
+    }
+
+
+    $jobSkills = is_string($jobSkills)
+        ? $jobSkills
+        : '';
 @endphp
 
-{{-- ============================================================
-    STEP 1 — BASIC INFORMATION
-============================================================ --}}
+
+{{-- =========================================================
+    STEP 1: BASIC INFORMATION
+========================================================= --}}
+
 <div class="job-wizard-step" data-step="1">
 
-    <div class="job-form-card">
+    <div class="job-step-heading">
 
-        <div class="job-form-card-head">
-            <div class="job-form-card-icon">
-                <i class="bi bi-briefcase"></i>
-            </div>
+        <span class="job-step-number">
+            1
+        </span>
 
-            <div>
-                <h2>Basic Information</h2>
-                <p>Start with the basic details of your job opening.</p>
-            </div>
+        <div>
+
+            <h2>
+                Basic Information
+            </h2>
+
+            <p>
+                Start with the basic details of the job.
+            </p>
+
         </div>
 
-        <div class="job-form-tip">
-            <i class="bi bi-lightbulb"></i>
-            <div>
-                <strong>Tip</strong>
-                <span>
-                    Use a clear and specific job title so candidates can easily understand the role.
+    </div>
+
+
+    <div class="job-form-grid">
+
+
+        {{-- =================================================
+            JOB TITLE
+        ================================================== --}}
+
+        <div class="job-form-field job-form-field-full">
+
+            <label for="title">
+
+                Job Title
+
+                <span class="required-mark">
+                    *
                 </span>
+
+            </label>
+
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                value="{{ old('title', $job?->title ?? '') }}"
+                placeholder="e.g. Laravel Developer"
+                maxlength="120"
+                required
+            >
+
+
+            <div class="job-input-meta">
+
+                <span>
+                    Enter a clear and specific job title.
+                </span>
+
+                <span>
+                    <span id="titleCounter">0</span>/120
+                </span>
+
             </div>
+
+
+            @error('title')
+
+                <div class="job-field-error">
+                    {{ $message }}
+                </div>
+
+            @enderror
+
         </div>
 
-        <div class="job-form-row">
 
-            {{-- Job Title --}}
-            <div class="job-form-field job-field-full">
-                <label for="title">
-                    Job Title
-                    <span class="job-required">*</span>
-                </label>
 
-                <input
-                    type="text"
-                    name="title"
-                    id="title"
-                    maxlength="120"
-                    required
-                    value="{{ old('title', $job->title ?? '') }}"
-                    placeholder="e.g. Senior Backend Developer"
+        {{-- =================================================
+            EMPLOYMENT TYPE
+        ================================================== --}}
+
+        <div class="job-form-field">
+
+            <label for="employment_type">
+
+                Employment Type
+
+                <span class="required-mark">
+                    *
+                </span>
+
+            </label>
+
+
+            <select
+                id="employment_type"
+                name="employment_type"
+                required
+            >
+
+                <option value="">
+                    Select employment type
+                </option>
+
+
+                {{-- FULL TIME --}}
+
+                <option
+                    value="full-time"
+                    {{ $employmentType === 'full-time' ? 'selected' : '' }}
                 >
+                    Full Time
+                </option>
 
-                <div class="job-field-bottom">
-                    <small>Choose a title that clearly describes the position.</small>
-                    <span class="job-counter">
-                        <span id="titleCounter">0</span>/120
-                    </span>
+
+                {{-- PART TIME --}}
+
+                <option
+                    value="part-time"
+                    {{ $employmentType === 'part-time' ? 'selected' : '' }}
+                >
+                    Part Time
+                </option>
+
+
+                {{-- CONTRACT --}}
+
+                <option
+                    value="contract"
+                    {{ $employmentType === 'contract' ? 'selected' : '' }}
+                >
+                    Contract
+                </option>
+
+
+                {{-- INTERNSHIP --}}
+
+                <option
+                    value="internship"
+                    {{ $employmentType === 'internship' ? 'selected' : '' }}
+                >
+                    Internship
+                </option>
+
+
+                {{-- FREELANCE --}}
+
+                <option
+                    value="freelance"
+                    {{ $employmentType === 'freelance' ? 'selected' : '' }}
+                >
+                    Freelance
+                </option>
+
+            </select>
+
+
+            @error('employment_type')
+
+                <div class="job-field-error">
+                    {{ $message }}
                 </div>
 
-                @error('title')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
+            @enderror
+
+        </div>
+
+
+
+        {{-- =================================================
+            WORK MODE
+        ================================================== --}}
+
+        <div class="job-form-field">
+
+            <label for="work_mode">
+
+                Work Mode
+
+                <span class="required-mark">
+                    *
+                </span>
+
+            </label>
+
+
+            <select
+                id="work_mode"
+                name="work_mode"
+                required
+            >
+
+                <option value="">
+                    Select work mode
+                </option>
+
+
+                {{-- REMOTE --}}
+
+                <option
+                    value="remote"
+                    {{ old('work_mode', $job?->work_mode ?? '') === 'remote' ? 'selected' : '' }}
+                >
+                    Remote
+                </option>
+
+
+                {{-- HYBRID --}}
+
+                <option
+                    value="hybrid"
+                    {{ old('work_mode', $job?->work_mode ?? '') === 'hybrid' ? 'selected' : '' }}
+                >
+                    Hybrid
+                </option>
+
+
+                {{-- ON-SITE --}}
+
+                <option
+                    value="onsite"
+                    {{ old('work_mode', $job?->work_mode ?? '') === 'onsite' ? 'selected' : '' }}
+                >
+                    On-site
+                </option>
+
+            </select>
+
+
+            <div class="job-input-hint">
+
+                Remote jobs do not require a physical location.
+
             </div>
 
 
-            {{-- Employment Type --}}
-            <div class="job-form-field">
+            @error('work_mode')
 
-                <label for="employment_type">
-                    Employment Type
-                    <span class="job-required">*</span>
-                </label>
-
-                <div class="job-select-wrap">
-                    <select name="employment_type" id="employment_type" required>
-                        <option value="">Select employment type</option>
-
-                        <option value="full-time"
-                            {{ old('employment_type', $job->employment_type ?? '') === 'full-time' ? 'selected' : '' }}>
-                            Full Time
-                        </option>
-
-                        <option value="part-time"
-                            {{ old('employment_type', $job->employment_type ?? '') === 'part-time' ? 'selected' : '' }}>
-                            Part Time
-                        </option>
-
-                        <option value="contract"
-                            {{ old('employment_type', $job->employment_type ?? '') === 'contract' ? 'selected' : '' }}>
-                            Contract
-                        </option>
-
-                        <option value="freelance"
-                            {{ old('employment_type', $job->employment_type ?? '') === 'freelance' ? 'selected' : '' }}>
-                            Freelance
-                        </option>
-                    </select>
-
-                    <i class="bi bi-chevron-down"></i>
+                <div class="job-field-error">
+                    {{ $message }}
                 </div>
 
-                @error('employment_type')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
+            @enderror
 
-            </div>
+        </div>
 
 
-            {{-- Work Mode --}}
-            <div class="job-form-field">
 
-                <label for="work_mode">
-                    Work Mode
-                    <span class="job-required">*</span>
-                </label>
+        {{-- =================================================
+            EXPERIENCE
+        ================================================== --}}
 
-                <div class="job-select-wrap">
-                    <select name="work_mode" id="work_mode" required>
-                        <option value="">Select work mode</option>
+        <div class="job-form-field">
 
-                        <option value="onsite"
-                            {{ old('work_mode', $job->work_mode ?? '') === 'onsite' ? 'selected' : '' }}>
-                            On-site
-                        </option>
+            <label for="experience">
+                Experience
+            </label>
 
-                        <option value="hybrid"
-                            {{ old('work_mode', $job->work_mode ?? '') === 'hybrid' ? 'selected' : '' }}>
-                            Hybrid
-                        </option>
 
-                        <option value="remote"
-                            {{ old('work_mode', $job->work_mode ?? '') === 'remote' ? 'selected' : '' }}>
-                            Remote
-                        </option>
-                    </select>
+            <input
+                type="text"
+                id="experience"
+                name="experience"
+                value="{{ old('experience', $job?->experience ?? '') }}"
+                placeholder="e.g. 2-4 years"
+            >
 
-                    <i class="bi bi-chevron-down"></i>
+
+            @error('experience')
+
+                <div class="job-field-error">
+                    {{ $message }}
                 </div>
 
-                @error('work_mode')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
+            @enderror
 
-            </div>
+        </div>
 
 
-            {{-- Experience --}}
-            <div class="job-form-field">
 
-                <label for="experience">
-                    Experience
-                </label>
+        {{-- =================================================
+            SALARY
+        ================================================== --}}
 
-                <input
-                    type="text"
-                    name="experience"
-                    id="experience"
-                    maxlength="80"
-                    value="{{ old('experience', $job->experience ?? '') }}"
-                    placeholder="e.g. 2–4 years"
-                >
+        <div class="job-form-field">
 
-                <small class="job-field-help">
-                    Mention the preferred experience level.
-                </small>
-
-                @error('experience')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
-
-            </div>
+            <label for="salary">
+                Salary
+            </label>
 
 
-            {{-- Salary --}}
-            <div class="job-form-field">
-
-                <label for="salary">
-                    Salary
-                </label>
-
-                <input
-                    type="text"
-                    name="salary"
-                    id="salary"
-                    maxlength="80"
-                    value="{{ old('salary', $job->salary ?? '') }}"
-                    placeholder="e.g. ₹4 LPA – ₹8 LPA"
-                >
-
-                <small class="job-field-help">
-                    Add a salary range or compensation details.
-                </small>
-
-                @error('salary')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
-
-            </div>
+            <input
+                type="text"
+                id="salary"
+                name="salary"
+                value="{{ old('salary', $job?->salary ?? '') }}"
+                placeholder="e.g. ₹25,000 - ₹40,000 / month"
+            >
 
 
-            {{-- Qualification --}}
-            <div class="job-form-field job-field-full">
+            @error('salary')
 
-                <label for="qualification">
-                    Qualification
-                </label>
-
-                <input
-                    type="text"
-                    name="qualification"
-                    id="qualification"
-                    maxlength="150"
-                    value="{{ old('qualification', $job->qualification ?? '') }}"
-                    placeholder="e.g. BCA, B.Tech, MCA or equivalent"
-                >
-
-                <small class="job-field-help">
-                    Mention the required educational qualification.
-                </small>
-
-                @error('qualification')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
-
-            </div>
-
-
-            {{-- Skills --}}
-            <div class="job-form-field job-field-full">
-
-                <label for="skills">
-                    Skills
-                </label>
-
-                <input
-                    type="text"
-                    name="skills"
-                    id="skills"
-                    maxlength="300"
-                    value="{{ $jobSkills }}"
-                    placeholder="e.g. Laravel, PHP, MySQL, REST API, Git"
-                >
-
-                <div class="job-field-bottom">
-                    <small>
-                        Separate multiple skills using commas.
-                    </small>
+                <div class="job-field-error">
+                    {{ $message }}
                 </div>
 
-                @error('skills')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
+            @enderror
+
+        </div>
+
+
+
+        {{-- =================================================
+            QUALIFICATION
+        ================================================== --}}
+
+        <div class="job-form-field">
+
+            <label for="qualification">
+                Qualification
+            </label>
+
+
+            <input
+                type="text"
+                id="qualification"
+                name="qualification"
+                value="{{ old('qualification', $job?->qualification ?? '') }}"
+                placeholder="e.g. BCA, B.Tech, MCA"
+            >
+
+
+            @error('qualification')
+
+                <div class="job-field-error">
+                    {{ $message }}
+                </div>
+
+            @enderror
+
+        </div>
+
+
+
+        {{-- =================================================
+            SKILLS
+        ================================================== --}}
+
+        <div class="job-form-field job-form-field-full">
+
+            <label for="skills">
+                Skills
+            </label>
+
+
+            <input
+                type="text"
+                id="skills"
+                name="skills"
+                value="{{ $jobSkills }}"
+                placeholder="e.g. Laravel, PHP, MySQL, REST API, JavaScript"
+            >
+
+
+            <div class="job-input-hint">
+
+                Separate multiple skills using commas.
 
             </div>
+
+
+            @error('skills')
+
+                <div class="job-field-error">
+                    {{ $message }}
+                </div>
+
+            @enderror
 
         </div>
 
@@ -267,67 +482,115 @@
 </div>
 
 
-{{-- ============================================================
-    STEP 2 — JOB DESCRIPTION
-============================================================ --}}
+
+{{-- =========================================================
+    STEP 2: JOB DESCRIPTION
+========================================================= --}}
+
 <div class="job-wizard-step" data-step="2">
 
-    <div class="job-form-card">
+    <div class="job-step-heading">
 
-        <div class="job-form-card-head">
-            <div class="job-form-card-icon job-icon-purple">
-                <i class="bi bi-file-earmark-text"></i>
-            </div>
+        <span class="job-step-number">
+            2
+        </span>
 
-            <div>
-                <h2>Job Description</h2>
-                <p>Tell candidates what the role is about.</p>
-            </div>
+        <div>
+
+            <h2>
+                Job Description
+            </h2>
+
+            <p>
+                Describe the role, responsibilities and requirements.
+            </p>
+
         </div>
 
-        <div class="job-form-tip">
-            <i class="bi bi-lightbulb"></i>
-            <div>
-                <strong>Tip</strong>
-                <span>
-                    Include responsibilities, expectations and what makes this opportunity valuable.
-                </span>
-            </div>
+    </div>
+
+
+    <div class="job-form-field">
+
+        <label for="description">
+
+            Job Description
+
+            <span class="required-mark">
+                *
+            </span>
+
+        </label>
+
+
+        <textarea
+            id="description"
+            name="description"
+            rows="12"
+            maxlength="5000"
+            placeholder="Describe the responsibilities, requirements, skills and other important details..."
+            required
+        >{{ old('description', $job?->description ?? '') }}</textarea>
+
+
+        <div class="job-input-meta">
+
+            <span>
+                Give candidates enough information to understand the role.
+            </span>
+
+            <span>
+                <span id="descriptionCounter">0</span>/5000
+            </span>
+
         </div>
 
-        <div class="job-form-row">
 
-            <div class="job-form-field job-field-full">
+        @error('description')
 
-                <label for="description">
-                    Job Description
-                    <span class="job-required">*</span>
-                </label>
-
-                <textarea
-                    name="description"
-                    id="description"
-                    rows="12"
-                    maxlength="5000"
-                    required
-                    placeholder="Describe the role, responsibilities, expectations, team and other important details..."
-                >{{ old('description', $job->description ?? '') }}</textarea>
-
-                <div class="job-field-bottom">
-                    <small>
-                        Write a clear description that helps candidates understand the position.
-                    </small>
-
-                    <span class="job-counter">
-                        <span id="descriptionCounter">0</span>/5000
-                    </span>
-                </div>
-
-                @error('description')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
-
+            <div class="job-field-error">
+                {{ $message }}
             </div>
+
+        @enderror
+
+    </div>
+
+
+
+    {{-- DESCRIPTION TIPS --}}
+
+    <div class="job-description-tips">
+
+        <div class="job-description-tip">
+
+            <i class="bi bi-check-circle"></i>
+
+            <span>
+                Mention the main responsibilities.
+            </span>
+
+        </div>
+
+
+        <div class="job-description-tip">
+
+            <i class="bi bi-check-circle"></i>
+
+            <span>
+                Include important technical requirements.
+            </span>
+
+        </div>
+
+
+        <div class="job-description-tip">
+
+            <i class="bi bi-check-circle"></i>
+
+            <span>
+                Clearly mention what candidates should know.
+            </span>
 
         </div>
 
@@ -336,149 +599,243 @@
 </div>
 
 
-{{-- ============================================================
-    STEP 3 — JOB LOCATION
-============================================================ --}}
+
+{{-- =========================================================
+    STEP 3: JOB LOCATION
+========================================================= --}}
+
 <div class="job-wizard-step" data-step="3">
 
-    <div class="job-form-card">
+    <div class="job-step-heading">
 
-        <div class="job-form-card-head">
-            <div class="job-form-card-icon job-icon-green">
-                <i class="bi bi-geo-alt"></i>
-            </div>
+        <span class="job-step-number">
+            3
+        </span>
 
-            <div>
-                <h2>Job Location</h2>
-                <p>Tell candidates where this opportunity is based.</p>
-            </div>
+        <div>
+
+            <h2>
+                Job Location
+            </h2>
+
+            <p>
+                Tell candidates where this job is based.
+            </p>
+
         </div>
 
-        <div class="job-form-tip">
+    </div>
+
+
+
+    {{-- LOCATION INFORMATION --}}
+
+    <div class="job-location-mode-info">
+
+        <div class="job-location-mode-icon">
+
             <i class="bi bi-info-circle"></i>
-            <div>
-                <strong>Location Details</strong>
-                <span>
-                    Provide an accurate location so candidates can understand where they will work.
-                </span>
-            </div>
+
         </div>
 
-        <div class="job-form-row">
 
-            {{-- Country --}}
-            <div class="job-form-field">
+        <div>
 
-                <label for="country">
-                    Country
-                </label>
+            <strong>
+                Location requirements depend on Work Mode
+            </strong>
 
-                <input
-                    type="text"
-                    name="country"
-                    id="country"
-                    maxlength="100"
-                    value="{{ old('country', $job->country ?? '') }}"
-                    placeholder="e.g. India"
-                >
+            <p>
+                Remote jobs do not require location details.
+                For Hybrid and On-site jobs, State, District and City are required.
+                Country is always optional.
+            </p>
 
-                @error('country')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
+        </div>
 
-            </div>
+    </div>
 
 
-            {{-- State --}}
-            <div class="job-form-field">
 
-                <label for="state">
-                    State
-                    <span class="job-required">*</span>
-                </label>
-
-                <input
-                    type="text"
-                    name="state"
-                    id="state"
-                    maxlength="100"
-                    required
-                    value="{{ old('state', $job->state ?? '') }}"
-                    placeholder="e.g. Kerala"
-                >
-
-                @error('state')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
-
-            </div>
+    <div class="job-form-grid">
 
 
-            {{-- District --}}
-            <div class="job-form-field">
+        {{-- =================================================
+            COUNTRY
+        ================================================== --}}
 
-                <label for="district">
-                    District
-                    <span class="job-required">*</span>
-                </label>
+        <div class="job-form-field">
 
-                <input
-                    type="text"
-                    name="district"
-                    id="district"
-                    maxlength="100"
-                    required
-                    value="{{ old('district', $job->district ?? '') }}"
-                    placeholder="e.g. Kasaragod"
-                >
+            <label for="country">
 
-                @error('district')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
+                Country
 
-            </div>
+                <span class="optional-label">
+                    (Optional)
+                </span>
+
+            </label>
 
 
-            {{-- City --}}
-            <div class="job-form-field">
-
-                <label for="city">
-                    City
-                    <span class="job-required">*</span>
-                </label>
-
-                <input
-                    type="text"
-                    name="city"
-                    id="city"
-                    maxlength="100"
-                    required
-                    value="{{ old('city', $job->city ?? '') }}"
-                    placeholder="e.g. Kanhangad"
-                >
-
-                @error('city')
-                    <p class="job-field-error">{{ $message }}</p>
-                @enderror
-
-            </div>
+            <input
+                type="text"
+                id="country"
+                name="country"
+                value="{{ old('country', $job?->country ?? '') }}"
+                placeholder="e.g. India"
+            >
 
 
-            {{-- Location summary --}}
-            <div class="job-location-preview job-field-full">
+            @error('country')
 
-                <div class="job-location-preview-icon">
-                    <i class="bi bi-pin-map"></i>
+                <div class="job-field-error">
+                    {{ $message }}
                 </div>
 
-                <div>
-                    <strong>Job location</strong>
-                    <span id="locationPreview">
-                        Enter the location details above.
-                    </span>
+            @enderror
+
+        </div>
+
+
+
+        {{-- =================================================
+            STATE
+        ================================================== --}}
+
+        <div class="job-form-field">
+
+            <label for="state">
+
+                State
+
+                <span class="required-mark state-required">
+                    *
+                </span>
+
+            </label>
+
+
+            <input
+                type="text"
+                id="state"
+                name="state"
+                value="{{ old('state', $job?->state ?? '') }}"
+                placeholder="e.g. Kerala"
+            >
+
+
+            @error('state')
+
+                <div class="job-field-error">
+                    {{ $message }}
                 </div>
 
-            </div>
+            @enderror
+
+        </div>
+
+
+
+        {{-- =================================================
+            DISTRICT
+        ================================================== --}}
+
+        <div class="job-form-field">
+
+            <label for="district">
+
+                District
+
+                <span class="required-mark district-required">
+                    *
+                </span>
+
+            </label>
+
+
+            <input
+                type="text"
+                id="district"
+                name="district"
+                value="{{ old('district', $job?->district ?? '') }}"
+                placeholder="e.g. Kasaragod"
+            >
+
+
+            @error('district')
+
+                <div class="job-field-error">
+                    {{ $message }}
+                </div>
+
+            @enderror
+
+        </div>
+
+
+
+        {{-- =================================================
+            CITY
+        ================================================== --}}
+
+        <div class="job-form-field">
+
+            <label for="city">
+
+                City
+
+                <span class="required-mark city-required">
+                    *
+                </span>
+
+            </label>
+
+
+            <input
+                type="text"
+                id="city"
+                name="city"
+                value="{{ old('city', $job?->city ?? '') }}"
+                placeholder="e.g. Kanhangad"
+            >
+
+
+            @error('city')
+
+                <div class="job-field-error">
+                    {{ $message }}
+                </div>
+
+            @enderror
+
+        </div>
+
+    </div>
+
+
+
+    {{-- =================================================
+        LOCATION PREVIEW
+    ================================================== --}}
+
+    <div class="job-location-preview">
+
+        <div class="job-location-icon">
+
+            <i class="bi bi-geo-alt"></i>
+
+        </div>
+
+
+        <div>
+
+            <strong>
+                Location Preview
+            </strong>
+
+            <p id="locationPreview">
+                Location will appear here
+            </p>
 
         </div>
 

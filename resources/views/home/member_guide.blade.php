@@ -1,1619 +1,1245 @@
 @extends('layouts.app')
 
+@section('title', 'How to Be a Member | Tech Leaders Network')
+
 @section('content')
 
-<!-- Contact Hero with Role-Based CTAs -->
-<section class="hero" id="contact">
-    <div class="container hero-inner">
-        <div class="hero-copy">
-            <p class="eyebrow">Connect With Us</p>
-            <h1>
-                Join Our <span class="accent-text">Professional Community</span>
-            </h1>
-            <p class="hero-sub">
-                Whether you're a student, employee, employer, freelancer, investor, or mentor — 
-                we're here to support your journey. Choose your role below to get the right assistance.
-            </p>
-        </div>
-
-        <div class="hero-membership">
-            <div class="membership-card">
-                <span class="membership-glow"></span>
-                <div class="membership-badge">
-                    <svg viewBox="0 0 24 24" width="28" height="28">
-                        <path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"
-                              stroke="white" stroke-width="1.5" fill="rgba(255,255,255,0.15)"/>
-                    </svg>
-                </div>
-                <h3>Unlock Full Access</h3>
-                <p>Join as a member and get verified opportunities, mentorship, and tools built for your role.</p>
-                <a href="{{ route('registration') }}" class="btn btn-membership">
-                    <span>Take Membership</span>
-                    <svg viewBox="0 0 24 24" width="16" height="16">
-                        <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/>
-                    </svg>
-                </a>
-                <p class="membership-note">Plans starting at just ₹500/year</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- Support Categories -->
-<section class="portals">
-    <div class="container">
-        <div class="section-head">
-            <h2>How Can We Help You?</h2>
-            <p>Select your role to get started with the right support channel.</p>
-        </div>
-
-        <!-- Student Support -->
-        <div id="student-support" class="role-support-section">
-            <div class="role-header">
-                <svg class="role-header-icon" viewBox="0 0 24 24" width="32" height="32">
-                    <path d="M12 3L1 9l11 6 11-6-11-6z" stroke="#4A90D9" stroke-width="2" fill="#4A90D9" opacity="0.2"/>
-                    <path d="M1 9l11 6 11-6" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                    <path d="M1 9v6" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                    <path d="M12 15v6" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                    <path d="M23 9v6" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                </svg>
-                <h3>Student Support</h3>
-                <p>Need help with job applications, course enrollments, or mentorship?</p>
-            </div>
-            
-            <!-- Student Benefits -->
-            <div class="benefits-section">
-                <h4>
-                    <svg class="section-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                    </svg>
-                    Key Benefits for Students
-                </h4>
-                <div class="benefits-grid">
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Career Launchpad</strong>
-                            <p>Access to 500+ internships and entry-level jobs with verified employers</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Skill Development</strong>
-                            <p>Free access to 50+ courses, training programs, and hackathons</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Mentorship Network</strong>
-                            <p>1-on-1 guidance from industry experts and experienced professionals</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Resume Building</strong>
-                            <p>Professional resume review and feedback from certified mentors</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Networking Events</strong>
-                            <p>Exclusive access to webinars, workshops, and industry networking events</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#4A90D9" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Affordable Membership</strong>
-                            <p>Just ₹500/year - includes all premium features and resources</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            
-            
-            <!-- Student Workflow -->
-            <div class="workflow-info">
-                <details>
-                    <summary>
-                        <svg class="summary-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M16 13H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M16 17H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M10 9h4" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        View Student Journey
-                    </summary>
-                    <div class="workflow-steps">
-                        <div class="step">1. Register & Pay ₹500</div>
-                        <div class="step">2. Admin Verification (College ID)</div>
-                        <div class="step">3. Access Dashboard</div>
-                        <div class="step">4. Apply for Jobs/Internships</div>
-                        <div class="step">5. Enroll in Courses & Training</div>
-                        <div class="step">6. Request Resume Review</div>
-                        <div class="step">7. Attend Events & Webinars</div>
-                        <div class="step">8. Get Mentorship & Career Guidance</div>
-                    </div>
-                </details>
-            </div>
-        </div>
-
-        <!-- Employee Support -->
-        <div id="employee-support" class="role-support-section">
-            <div class="role-header">
-                <svg class="role-header-icon" viewBox="0 0 24 24" width="32" height="32">
-                    <rect x="2" y="7" width="20" height="14" rx="2" stroke="#2ECC71" stroke-width="2" fill="#2ECC71" opacity="0.2"/>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" stroke="#2ECC71" stroke-width="2" fill="none"/>
-                </svg>
-                <h3>Employee Support</h3>
-                <p>Assistance with job switches, side projects, and professional development.</p>
-            </div>
-            
-            <!-- Employee Benefits -->
-            <div class="benefits-section">
-                <h4>
-                    <svg class="section-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                    </svg>
-                    Key Benefits for Employees
-                </h4>
-                <div class="benefits-grid">
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Career Advancement</strong>
-                            <p>Access to 1000+ premium job opportunities for career switches</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Side Projects</strong>
-                            <p>Earn extra income through freelance projects and consulting work</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Knowledge Sharing</strong>
-                            <p>Publish technical articles and build your professional brand</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Legal Support</strong>
-                            <p>Professional legal assistance for workplace issues and contracts</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Continuous Learning</strong>
-                            <p>Access to advanced training, workshops, and certification programs</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#2ECC71" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Premium Membership</strong>
-                            <p>₹1000/year - includes all career development resources</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            
-            
-            <!-- Employee Workflow -->
-            <div class="workflow-info">
-                <details>
-                    <summary>
-                        <svg class="summary-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M16 13H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M16 17H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M10 9h4" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        View Employee Journey
-                    </summary>
-                    <div class="workflow-steps">
-                        <div class="step">1. Register & Pay ₹1000</div>
-                        <div class="step">2. Admin Verification (Experience Proof)</div>
-                        <div class="step">3. Access Employee Dashboard</div>
-                        <div class="step">4. Apply for Job Switches</div>
-                        <div class="step">5. Explore Side Projects</div>
-                        <div class="step">6. Publish Technical Articles</div>
-                        <div class="step">7. Request Legal Help</div>
-                        <div class="step">8. Attend Training Programs</div>
-                    </div>
-                </details>
-            </div>
-        </div>
-
-        <!-- Employer Support -->
-        <div id="employer-support" class="role-support-section">
-            <div class="role-header">
-                <svg class="role-header-icon" viewBox="0 0 24 24" width="32" height="32">
-                    <rect x="2" y="7" width="20" height="14" rx="2" stroke="#F39C12" stroke-width="2" fill="#F39C12" opacity="0.2"/>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" stroke="#F39C12" stroke-width="2" fill="none"/>
-                    <path d="M8 12h8" stroke="#F39C12" stroke-width="2"/>
-                    <path d="M8 16h6" stroke="#F39C12" stroke-width="2"/>
-                </svg>
-                <h3>Employer Support</h3>
-                <p>Help with job postings, candidate management, and talent acquisition.</p>
-            </div>
-            
-            <!-- Employer Benefits -->
-            <div class="benefits-section">
-                <h4>
-                    <svg class="section-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                    </svg>
-                    Key Benefits for Employers
-                </h4>
-                <div class="benefits-grid">
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#F39C12" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Talent Pool Access</strong>
-                            <p>Connect with 10,000+ verified professionals across all experience levels</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#F39C12" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Zero Cost Hiring</strong>
-                            <p>Post unlimited jobs and internships with no placement fees</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#F39C12" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Outsourcing Solutions</strong>
-                            <p>Access to 200+ verified freelancers for project outsourcing</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#F39C12" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Investment Opportunities</strong>
-                            <p>Connect with 50+ investors through startup profiles and pitch nights</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#F39C12" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Brand Visibility</strong>
-                            <p>Showcase your company to 15,000+ community members</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#F39C12" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Business Membership</strong>
-                            <p>₹5000/year - complete recruitment and branding suite</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            
-            <!-- Employer Workflow -->
-            <div class="workflow-info">
-                <details>
-                    <summary>
-                        <svg class="summary-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M16 13H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M16 17H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M10 9h4" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        View Employer Journey
-                    </summary>
-                    <div class="workflow-steps">
-                        <div class="step">1. Register & Pay ₹5000</div>
-                        <div class="step">2. Admin Verification (GST/PAN)</div>
-                        <div class="step">3. Access Employer Dashboard</div>
-                        <div class="step">4. Post Jobs/Internships/Projects</div>
-                        <div class="step">5. Review Applications & Bids</div>
-                        <div class="step">6. Hire Talent & Freelancers</div>
-                        <div class="step">7. Post Startup Profile (Optional)</div>
-                        <div class="step">8. Connect with Investors</div>
-                    </div>
-                </details>
-            </div>
-        </div>
-
-        <!-- Freelancer Support -->
-        <div id="freelancer-support" class="role-support-section">
-            <div class="role-header">
-                <svg class="role-header-icon" viewBox="0 0 24 24" width="32" height="32">
-                    <rect x="4" y="4" width="16" height="16" rx="2" stroke="#9B59B6" stroke-width="2" fill="#9B59B6" opacity="0.2"/>
-                    <path d="M9 8h6" stroke="#9B59B6" stroke-width="2"/>
-                    <path d="M9 12h4" stroke="#9B59B6" stroke-width="2"/>
-                    <path d="M9 16h6" stroke="#9B59B6" stroke-width="2"/>
-                </svg>
-                <h3>Freelancer Support</h3>
-                <p>Assistance with projects, bids, payments, and portfolio management.</p>
-            </div>
-            
-            <!-- Freelancer Benefits -->
-            <div class="benefits-section">
-                <h4>
-                    <svg class="section-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                    </svg>
-                    Key Benefits for Freelancers
-                </h4>
-                <div class="benefits-grid">
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#9B59B6" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Project Access</strong>
-                            <p>Bid on 100+ premium projects from verified employers</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#9B59B6" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Secure Payments</strong>
-                            <p>Escrow protection and guaranteed payment release on completion</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#9B59B6" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Portfolio Showcase</strong>
-                            <p>Showcase your work to 200+ potential clients</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#9B59B6" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Service Promotion</strong>
-                            <p>List your services and get discovered by businesses</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#9B59B6" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Community Support</strong>
-                            <p>Network with other freelancers and share best practices</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#9B59B6" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Professional Membership</strong>
-                            <p>₹1500/year - includes premium project access and features</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Freelancer Workflow -->
-            <div class="workflow-info">
-                <details>
-                    <summary>
-                        <svg class="summary-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M16 13H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M16 17H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M10 9h4" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        View Freelancer Journey
-                    </summary>
-                    <div class="workflow-steps">
-                        <div class="step">1. Register & Pay ₹1500</div>
-                        <div class="step">2. Admin Verification (Portfolio)</div>
-                        <div class="step">3. Access Freelancer Dashboard</div>
-                        <div class="step">4. View & Bid on Projects</div>
-                        <div class="step">5. Post Services</div>
-                        <div class="step">6. Upload Portfolio Pieces</div>
-                        <div class="step">7. Work & Request Payment</div>
-                        <div class="step">8. Get Paid & Build Reputation</div>
-                    </div>
-                </details>
-            </div>
-        </div>
-
-        <!-- Investor Support -->
-        <div id="investor-support" class="role-support-section">
-            <div class="role-header">
-                <svg class="role-header-icon" viewBox="0 0 24 24" width="32" height="32">
-                    <path d="M12 2v4" stroke="#E74C3C" stroke-width="2"/>
-                    <path d="M12 18v4" stroke="#E74C3C" stroke-width="2"/>
-                    <path d="M4 12H2" stroke="#E74C3C" stroke-width="2"/>
-                    <path d="M22 12h-2" stroke="#E74C3C" stroke-width="2"/>
-                    <circle cx="12" cy="12" r="3" stroke="#E74C3C" stroke-width="2" fill="#E74C3C" opacity="0.2"/>
-                </svg>
-                <h3>Investor Support</h3>
-                <p>Help with startup discovery, pitch deck access, and founder connections.</p>
-            </div>
-            
-            <!-- Investor Benefits -->
-            <div class="benefits-section">
-                <h4>
-                    <svg class="section-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                    </svg>
-                    Key Benefits for Investors
-                </h4>
-                <div class="benefits-grid">
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#E74C3C" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Exclusive Access</strong>
-                            <p>View 50+ vetted startup profiles and investment opportunities</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#E74C3C" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Pitch Deck Access</strong>
-                            <p>Request and receive full pitch decks from promising startups</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#E74C3C" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Direct Connections</strong>
-                            <p>Connect directly with founders for investment discussions</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#E74C3C" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Pitch Nights</strong>
-                            <p>Attend exclusive pitch events and meet top founders</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#E74C3C" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Deal Flow</strong>
-                            <p>Receive curated investment opportunities matching your criteria</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#E74C3C" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Premium Membership</strong>
-                            <p>₹10,000/year - complete investment discovery and networking suite</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Investor Workflow -->
-            <div class="workflow-info">
-                <details>
-                    <summary>
-                        <svg class="summary-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M16 13H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M16 17H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M10 9h4" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        View Investor Journey
-                    </summary>
-                    <div class="workflow-steps">
-                        <div class="step">1. Register & Pay ₹10,000</div>
-                        <div class="step">2. Admin Verification (Credentials)</div>
-                        <div class="step">3. Access Investor Dashboard</div>
-                        <div class="step">4. View Startup Profiles</div>
-                        <div class="step">5. Request Pitch Deck Access</div>
-                        <div class="step">6. Connect with Founders</div>
-                        <div class="step">7. Express Investment Interest</div>
-                        <div class="step">8. Attend Pitch Nights & Deal Closure</div>
-                    </div>
-                </details>
-            </div>
-        </div>
-
-        <!-- Mentor Support -->
-        <div id="mentor-support" class="role-support-section">
-            <div class="role-header">
-                <svg class="role-header-icon" viewBox="0 0 24 24" width="32" height="32">
-                    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" stroke="#3498DB" stroke-width="2" fill="#3498DB" opacity="0.2"/>
-                    <path d="M12 6v6l4 2" stroke="#3498DB" stroke-width="2"/>
-                </svg>
-                <h3>Mentor Support</h3>
-                <p>Assistance with mentorship sessions, webinars, and content creation.</p>
-            </div>
-            
-            <!-- Mentor Benefits -->
-            <div class="benefits-section">
-                <h4>
-                    <svg class="section-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                        <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
-                    </svg>
-                    Key Benefits for Mentors
-                </h4>
-                <div class="benefits-grid">
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#3498DB" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Free Membership</strong>
-                            <p>₹0 registration - full access to all mentor features</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#3498DB" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Impact & Recognition</strong>
-                            <p>Guide the next generation of professionals and get recognized</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#3498DB" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Thought Leadership</strong>
-                            <p>Host webinars, workshops, and share your expertise</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#3498DB" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Network Growth</strong>
-                            <p>Connect with other mentors, industry leaders, and professionals</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#3498DB" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Flexible Commitment</strong>
-                            <p>Choose your availability and mentoring style</p>
-                        </div>
-                    </div>
-                    <div class="benefit-item">
-                        <svg class="benefit-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M20 6L9 17l-5-5" stroke="#3498DB" stroke-width="2" fill="none"/>
-                        </svg>
-                        <div>
-                            <strong>Giving Back</strong>
-                            <p>Make a meaningful difference in someone's career journey</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Mentor Workflow -->
-            <div class="workflow-info">
-                <details>
-                    <summary>
-                        <svg class="summary-icon" viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/>
-                            <path d="M16 13H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M16 17H8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M10 9h4" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        View Mentor Journey
-                    </summary>
-                    <div class="workflow-steps">
-                        <div class="step">1. Register for FREE</div>
-                        <div class="step">2. Admin Verification (Experience)</div>
-                        <div class="step">3. Access Mentor Dashboard</div>
-                        <div class="step">4. View Mentorship Requests</div>
-                        <div class="step">5. Accept Mentees & Review Resumes</div>
-                        <div class="step">6. Host Webinars & Workshops</div>
-                        <div class="step">7. Upload Training Materials</div>
-                        <div class="step">8. Conduct Mock Interviews & Give Feedback</div>
-                    </div>
-                </details>
-            </div>
-        </div>
-
-        <!-- Role Upgrade Information -->
-        <div class="role-upgrade-section">
-            <h3>
-                <svg class="section-icon" viewBox="0 0 24 24" width="24" height="24">
-                    <path d="M4 4h16v16H4V4z" stroke="currentColor" stroke-width="2" fill="none"/>
-                    <path d="M4 6l8 7 8-7" stroke="currentColor" stroke-width="2"/>
-                    <path d="M4 12l8 7 8-7" stroke="currentColor" stroke-width="2"/>
-                </svg>
-                Upgrade Your Membership
-            </h3>
-            <p>As your career grows, upgrade your role to access more features and opportunities.</p>
-            <div class="upgrade-grid">
-                <div class="upgrade-card">
-                    <h4>Student → Employee</h4>
-                    <p>Current: ₹500 | Upgrade: +₹500</p>
-                    <ul>
-                        <li>Access to job switch opportunities</li>
-                        <li>Side project listings</li>
-                        <li>Legal help support</li>
-                    </ul>
-                    <button class="btn btn-primary" onclick="alert('Upgrade process initiated. Pay difference ₹500.')">Upgrade Now</button>
-                </div>
-                <div class="upgrade-card">
-                    <h4>Employee → Freelancer</h4>
-                    <p>Current: ₹1000 | Upgrade: +₹500</p>
-                    <ul>
-                        <li>Bid on projects</li>
-                        <li>Post services</li>
-                        <li>Portfolio showcase</li>
-                    </ul>
-                    <button class="btn btn-primary" onclick="alert('Upgrade process initiated. Pay difference ₹500.')">Upgrade Now</button>
-                </div>
-                <div class="upgrade-card">
-                    <h4>Student → Freelancer</h4>
-                    <p>Current: ₹500 | Upgrade: +₹1000</p>
-                    <ul>
-                        <li>Access to projects</li>
-                        <li>Service posting</li>
-                        <li>Payment protection</li>
-                    </ul>
-                    <button class="btn btn-primary" onclick="alert('Upgrade process initiated. Pay difference ₹1000.')">Upgrade Now</button>
-                </div>
-                <div class="upgrade-card">
-                    <h4>Student → Investor</h4>
-                    <p>Current: ₹500 | Upgrade: +₹9500</p>
-                    <ul>
-                        <li>Startup profiles access</li>
-                        <li>Pitch deck viewing</li>
-                        <li>Founder connections</li>
-                    </ul>
-                    <button class="btn btn-primary" onclick="alert('Upgrade process initiated. Pay difference ₹9500.')">Upgrade Now</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Admin Contact for Urgent Issues -->
-        <!-- <div class="admin-contact">
-            <div class="admin-contact-inner">
-                <svg class="admin-icon" viewBox="0 0 24 24" width="48" height="48">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="white" stroke-width="2" fill="none"/>
-                    <path d="M2 17l10 5 10-5" stroke="white" stroke-width="2" fill="none"/>
-                    <path d="M2 12l10 5 10-5" stroke="white" stroke-width="2" fill="none"/>
-                </svg>
-                <h3>Urgent Admin Support</h3>
-                <p>For verification issues, payment disputes, or urgent approval matters</p>
-                <div class="admin-contact-options">
-                    <a href="mailto:admin@Tech Leaders Network.com" class="btn btn-primary">Email Admin</a>
-                    <a href="#" class="btn btn-secondary" onclick="openEscalation()">Escalate Issue</a>
-                </div>
-            </div>
-        </div> -->
-
-        <!-- Status Tracking -->
-        <!-- <div class="status-tracking">
-            <h3>
-                <svg class="section-icon" viewBox="0 0 24 24" width="24" height="24">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/>
-                    <path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/>
-                    <path d="M12 18v-4" stroke="currentColor" stroke-width="2"/>
-                    <path d="M12 9v.01" stroke="currentColor" stroke-width="2"/>
-                </svg>
-                Track Your Request Status
-            </h3>
-            <p>Enter your application/reference ID to check status</p>
-            <div class="status-form">
-                <input type="text" placeholder="Enter Application ID (e.g., APP-2026-001)" class="status-input">
-                <button class="btn btn-primary" onclick="trackStatus()">Track Status</button>
-            </div>
-        </div>
-    </div> -->
-</section>
-
-<!-- Quick Support Modal -->
-<div id="supportModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <span class="close" onclick="closeModal()">&times;</span>
-        <div id="modalBody">
-            <h2>Quick Support Chat</h2>
-            <p>Select your issue type:</p>
-            <div class="quick-issues">
-                <button class="issue-btn" onclick="startChat('application')">Application Status</button>
-                <button class="issue-btn" onclick="startChat('payment')">Payment Issue</button>
-                <button class="issue-btn" onclick="startChat('verification')">Verification Help</button>
-                <button class="issue-btn" onclick="startChat('technical')">Technical Issue</button>
-                <button class="issue-btn" onclick="startChat('other')">Other</button>
-            </div>
-            <div id="chatArea">
-                <textarea placeholder="Describe your issue..." rows="4"></textarea>
-                <button class="btn btn-primary" onclick="sendMessage()">Send</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <style>
-    .hero-inner {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    align-items: center;
-    gap: 50px;
-}
+/* =====================================================
+   TECH LEADERS NETWORK — HOW TO BE A MEMBER PAGE
+   Executive SaaS Onboarding & Role Guide
+   All styles isolated to .cs-page
+===================================================== */
 
-.hero-membership {
-    display: flex;
-    justify-content: center;
-}
+.cs-page {
+    --cs-primary: #2563eb;
+    --cs-primary-dark: #1d4ed8;
+    --cs-primary-soft: #eff6ff;
+    --cs-navy: #0b1c3d;
+    --cs-ink: #1e293b;
+    --cs-muted: #475569;
+    --cs-subtle: #64748b;
+    --cs-line: #e2e8f0;
+    --cs-surface: #f7faff;
 
-.membership-card {
-    position: relative;
     width: 100%;
-    max-width: 340px;
-    padding: 36px 28px;
-    border-radius: 24px;
-    text-align: center;
-    color: white;
-    background: linear-gradient(135deg, var(--accent-color, #4A90D9), var(--primary-color, #2d3748));
-    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-    overflow: hidden;
-    animation: floatCard 4s ease-in-out infinite;
-}
-
-.membership-glow {
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 60%);
-    animation: rotateGlow 8s linear infinite;
-    pointer-events: none;
-}
-
-.membership-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.3);
-    margin-bottom: 18px;
-    animation: pulseBadge 2.2s ease-in-out infinite;
-}
-
-.membership-card h3 {
-    position: relative;
-    margin: 0 0 10px 0;
-    font-size: 22px;
-}
-
-.membership-card p {
-    position: relative;
-    margin: 0 0 22px 0;
-    opacity: 0.9;
+    overflow: clip;
+    isolation: isolate;
+    background: #ffffff;
+    color: var(--cs-ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
 }
 
-.btn-membership {
+.cs-page *,
+.cs-page *::before,
+.cs-page *::after {
+    box-sizing: border-box;
+}
+
+.cs-page h1,
+.cs-page h2,
+.cs-page h3,
+.cs-page h4,
+.cs-page p {
+    margin-top: 0;
+}
+
+.cs-page a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.cs-page .cs-wrap {
+    width: min(100% - 40px, 1180px);
+    margin: 0 auto;
+}
+
+/* =====================================================
+   1. LIGHT EXECUTIVE HERO WITH PASTEL BLOBS
+===================================================== */
+
+.cs-page .cs-hero {
     position: relative;
+    isolation: isolate;
+    padding: clamp(46px, 5vw, 68px) 0 clamp(48px, 5.2vw, 72px);
+    background: linear-gradient(180deg, #eff5ff 0%, #f8fbff 58%, #ffffff 100%);
+    border-bottom: 1px solid var(--cs-line);
+    overflow: clip;
+}
+
+.cs-page .cs-hero-decor {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: clip;
+}
+
+.cs-page .cs-hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 30%, transparent 92%);
+    mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 30%, transparent 92%);
+}
+
+.cs-page .cs-hero-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(48px);
+}
+
+.cs-page .cs-hero-blob--blue {
+    top: -115px;
+    left: -80px;
+    width: 440px;
+    height: 440px;
+    background: radial-gradient(circle, rgba(147, 197, 253, 0.42) 0%, rgba(191, 219, 254, 0.16) 62%, transparent 82%);
+}
+
+.cs-page .cs-hero-blob--lavender {
+    bottom: -140px;
+    left: 34%;
+    width: 420px;
+    height: 360px;
+    background: radial-gradient(circle, rgba(196, 181, 253, 0.36) 0%, rgba(221, 214, 254, 0.14) 62%, transparent 82%);
+}
+
+.cs-page .cs-hero-blob--aqua {
+    top: 4%;
+    right: -60px;
+    width: 390px;
+    height: 390px;
+    background: radial-gradient(circle, rgba(165, 243, 252, 0.36) 0%, rgba(186, 230, 253, 0.14) 62%, transparent 82%);
+}
+
+.cs-page .cs-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+    align-items: center;
+    gap: clamp(30px, 4.5vw, 56px);
+}
+
+.cs-page .cs-hero-content {
+    min-width: 0;
+}
+
+.cs-page .cs-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 26px;
-    background: white;
-    color: var(--primary-color, #2d3748);
-    font-weight: 600;
-    border-radius: 50px;
-    text-decoration: none;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    gap: 9px;
+    margin-bottom: 16px;
+    padding: 6px 15px;
+    border: 1px solid rgba(37, 99, 235, 0.22);
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.08);
+    color: var(--cs-primary-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
 }
 
-.btn-membership svg {
-    transition: transform 0.25s ease;
-}
-
-.btn-membership:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-}
-
-.btn-membership:hover svg {
-    transform: translateX(4px);
-}
-
-.membership-note {
-    position: relative;
-    margin-top: 16px !important;
-    font-size: 12px !important;
-    opacity: 0.75;
-}
-
-@keyframes floatCard {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-}
-
-@keyframes rotateGlow {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-@keyframes pulseBadge {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
-    50% { box-shadow: 0 0 0 12px rgba(255,255,255,0); }
-}
-
-@media (max-width: 768px) {
-    .hero-inner {
-        grid-template-columns: 1fr;
-        text-align: center;
-    }
-
-    .membership-card {
-        max-width: 100%;
-    }
-}
-/* Role Badges */
-.role-quick-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 30px;
-    justify-content: center;
-}
-
-.role-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.1);
-    backdrop-filter: blur(10px);
-    padding: 10px 20px;
-    border-radius: 50px;
-    color: white;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    border: 1px solid rgba(255,255,255,0.2);
-    font-weight: 500;
-}
-
-.role-badge .role-icon {
+.cs-page .cs-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cs-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
     flex-shrink: 0;
 }
 
-.role-badge:hover {
-    background: var(--accent-color);
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+.cs-page .cs-hero h1 {
+    margin: 0 0 14px;
+    color: var(--cs-navy);
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: clamp(30px, 3.4vw, 44px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.028em;
 }
 
-/* Role Support Sections */
-.role-support-section {
-    margin-bottom: 50px;
-    padding: 30px;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+.cs-page .cs-hero h1 span {
+    display: block;
+    background: linear-gradient(120deg, #2563eb 0%, #4f46e5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
-.role-header {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 25px;
-    border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 15px;
+.cs-page .cs-sub {
+    max-width: 56ch;
+    margin: 0 0 22px;
+    color: var(--cs-muted);
+    font-size: 15.5px;
+    line-height: 1.72;
 }
 
-.role-header .role-header-icon {
-    margin-bottom: 10px;
+.cs-page .cs-roles-label {
+    margin: 0 0 10px;
+    color: var(--cs-subtle);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
-.role-header h3 {
-    margin: 0 0 5px 0;
-    font-size: 24px;
+.cs-page .cs-roles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 540px;
 }
 
-.role-header p {
-    color: #6c757d;
-    margin: 0;
-}
-
-/* Benefits Section */
-.benefits-section {
-    background: linear-gradient(135deg, #f0f4ff 0%, #e8edf5 100%);
-    padding: 20px 25px;
-    border-radius: 12px;
-    margin-bottom: 25px;
-}
-
-.benefits-section h4 {
+.cs-page .cs-role {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 0 0 15px 0;
-    color: #2d3748;
-    font-size: 18px;
+    gap: 9px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 7px 11px;
+    border: 1px solid #d8e2f3;
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--cs-navy);
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.035);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.benefits-grid {
+.cs-page .cs-role:hover {
+    border-color: rgba(37, 99, 235, 0.45);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.12);
+    color: var(--cs-primary-dark);
+    transform: translateY(-2px);
+}
+
+.cs-page .cs-role-icon {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    place-items: center;
+    border-radius: 8px;
+    font-size: 12.5px;
+}
+
+.cs-page .cs-role-label {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* HERO EXECUTIVE ACTION CARD */
+.cs-page .cs-hero-right {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.cs-page .cs-unlock {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px;
+    overflow: hidden;
+    border: 1px solid rgba(59, 130, 246, 0.26);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.28) 0%, transparent 50%),
+        linear-gradient(145deg, #07193a 0%, #0f2e6b 65%, #164096 100%);
+    box-shadow: 0 28px 56px -18px rgba(11, 28, 61, 0.34);
+    color: #ffffff;
+}
+
+.cs-page .cs-unlock-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.cs-page .cs-star {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 17px;
+}
+
+.cs-page .cs-unlock-tag {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: rgba(255, 255, 255, 0.10);
+    color: #dbeafe;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cs-page .cs-unlock h3 {
+    margin: 0 0 8px;
+    color: #ffffff;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.cs-page .cs-unlock p {
+    margin: 0 0 18px;
+    color: #cbd5e1;
+    font-size: 13.5px;
+    line-height: 1.65;
+}
+
+.cs-page .cs-unlock-list {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+}
+
+.cs-page .cs-unlock-list li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.cs-page .cs-unlock-list i {
+    color: #34d399;
+    font-size: 12px;
+}
+
+.cs-page .cs-btn-w {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--cs-navy) !important;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(7, 25, 58, 0.24);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.cs-page .cs-btn-w:hover {
+    background: #eff6ff;
+    color: var(--cs-primary-dark) !important;
+    transform: translateY(-2px);
+}
+
+/* =====================================================
+   2. HOW TO JOIN — 4-STEP ONBOARDING PATHWAY
+===================================================== */
+
+.cs-page .cs-steps-section {
+    padding: 58px 0;
+    background: #ffffff;
+    border-bottom: 1px solid #eef2f8;
+}
+
+.cs-page .cs-steps-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.cs-page .cs-step-card {
+    position: relative;
+    padding: 22px 20px;
+    border: 1px solid var(--cs-line);
+    border-radius: 16px;
+    background: #fafcff;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.cs-page .cs-step-card:hover {
+    border-color: rgba(37, 99, 235, 0.35);
+    background: #ffffff;
+    box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.12);
+    transform: translateY(-2px);
+}
+
+.cs-page .cs-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.cs-page .cs-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--cs-primary);
+    color: #ffffff;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
+}
+
+.cs-page .cs-step-icon {
+    color: var(--cs-primary);
+    font-size: 16px;
+    opacity: 0.78;
+}
+
+.cs-page .cs-step-card h3 {
+    margin: 0 0 6px;
+    color: var(--cs-navy);
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.cs-page .cs-step-card p {
+    margin: 0;
+    color: var(--cs-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   3. ROLE SUPPORT CARDS (6 CANONICAL ROLES)
+===================================================== */
+
+.cs-page .cs-support {
+    padding: 64px 0 72px;
+    background: var(--cs-surface);
+}
+
+.cs-page .cs-section-heading {
+    max-width: 680px;
+    margin: 0 auto 38px;
+    text-align: center;
+}
+
+.cs-page .cs-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 5px 14px;
+    border: 1px solid rgba(37, 99, 235, 0.20);
+    border-radius: 999px;
+    background: #eef4ff;
+    color: var(--cs-primary-dark);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.cs-page .cs-support h2,
+.cs-page .cs-steps-section h2 {
+    margin: 0 0 10px;
+    color: var(--cs-navy);
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+}
+
+.cs-page .cs-lead {
+    max-width: 560px;
+    margin: 0 auto;
+    color: var(--cs-muted);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.cs-page .cs-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.cs-page .cs-card {
+    --cs-card-color: #2563eb;
+    --cs-card-tint: #eff6ff;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px;
+    overflow: hidden;
+    border: 1px solid var(--cs-line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.035);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    scroll-margin-top: 100px;
+}
+
+.cs-page .cs-card::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3.5px;
+    background: var(--cs-card-color);
+    content: "";
+}
+
+.cs-page .cs-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 18px 36px -10px rgba(15, 23, 42, 0.10);
+    transform: translateY(-4px);
+}
+
+.cs-page .cs-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.cs-page .cs-ico {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    place-items: center;
+    border-radius: 13px;
+    font-size: 19px;
+}
+
+.cs-page .cs-card-head > div:last-child {
+    min-width: 0;
+    flex: 1;
+}
+
+.cs-page .cs-card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cs-page .cs-card-step {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cs-card-color);
+    opacity: 0.85;
+}
+
+.cs-page .cs-card-head h4 {
+    margin: 0 0 4px;
+    color: var(--cs-navy);
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.cs-page .cs-card-head p {
+    margin: 0;
+    color: var(--cs-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.cs-page .cs-kb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 9px 12px;
+    border: 1px solid #edf2f9;
+    border-radius: 10px;
+    background: #f8faff;
+    color: var(--cs-navy);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cs-page .cs-kb-icon {
+    color: var(--cs-card-color);
+    font-size: 12px;
+}
+
+.cs-page .cs-card ul {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    flex: 1 1 auto;
+}
+
+.cs-page .cs-card li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: var(--cs-subtle);
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.cs-page .cs-benefit-check {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin-top: 2px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cs-card-tint);
+    color: var(--cs-card-color);
+    font-size: 9px;
+}
+
+.cs-page .cs-card li b {
+    color: var(--cs-ink);
+    font-weight: 600;
+}
+
+.cs-page .cs-card-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--cs-card-color);
+    border-radius: 11px;
+    background: var(--cs-card-tint);
+    color: var(--cs-card-color) !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cs-page .cs-card-cta i {
+    color: var(--cs-card-color);
+    font-size: 12px;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.cs-page .cs-card-cta:hover,
+.cs-page .cs-card-cta:focus-visible {
+    border-color: var(--cs-card-color);
+    background: var(--cs-card-color);
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.22);
+    transform: translateY(-1px);
+}
+
+.cs-page .cs-card-cta:hover i,
+.cs-page .cs-card-cta:focus-visible i {
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+/* =====================================================
+   4. EXECUTIVE NEXT-STEP CTA BANNER
+===================================================== */
+
+.cs-page .cs-upgrade {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 40px;
+    padding: 36px 40px;
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 86% 20%, rgba(59, 130, 246, 0.28) 0%, transparent 45%),
+        linear-gradient(135deg, #061838 0%, #0f2f6b 65%, #19459c 100%);
+    color: #ffffff;
+    box-shadow: 0 22px 48px -14px rgba(11, 28, 61, 0.28);
+}
+
+.cs-page .cs-upgrade-copy {
+    max-width: 580px;
+}
+
+.cs-page .cs-upgrade-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    color: #dbeafe;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.cs-page .cs-upgrade h4 {
+    margin: 0 0 8px;
+    color: #ffffff;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: clamp(22px, 2.4vw, 27px);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.cs-page .cs-upgrade p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 14.5px;
+    line-height: 1.65;
+}
+
+.cs-page .cs-upgrade-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
 }
 
-.benefit-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 8px 12px;
-    background: rgba(255,255,255,0.7);
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-.benefit-item:hover {
-    background: white;
-    transform: translateX(5px);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-}
-
-.benefit-icon {
-    flex-shrink: 0;
-    margin-top: 2px;
-}
-
-.benefit-item strong {
-    display: block;
-    font-size: 14px;
-    color: #2d3748;
-}
-
-.benefit-item p {
-    margin: 0;
-    font-size: 13px;
-    color: #4a5568;
-}
-
-/* Workflow Info */
-.workflow-info {
-    margin-top: 20px;
-    padding: 15px 20px;
-    background: #f8f9fa;
-    border-radius: 10px;
-}
-
-.workflow-info details {
-    cursor: pointer;
-}
-
-.workflow-info summary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    color: #2d3748;
-    padding: 5px 0;
-}
-
-.summary-icon {
-    flex-shrink: 0;
-}
-
-.workflow-steps {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 15px 0 5px;
-}
-
-.workflow-steps .step {
-    padding: 6px 12px;
-    background: white;
-    border-radius: 6px;
-    border-left: 3px solid var(--accent-color);
-    font-size: 14px;
-    color: #4a5568;
-}
-
-/* Upgrade Section */
-.role-upgrade-section {
-    margin: 40px 0;
-    padding: 30px;
-    background: linear-gradient(135deg, #b2c0d3 0%, #5591D1 100%);
-    border-radius: 20px;
-}
-
-.role-upgrade-section h3 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 10px 0;
-    color: #2d3748;
-}
-
-.role-upgrade-section > p {
-    color: #4a5568;
-    margin-bottom: 20px;
-}
-
-.upgrade-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-}
-
-.upgrade-card {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    transition: all 0.3s ease;
-}
-
-.upgrade-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-}
-
-.upgrade-card h4 {
-    margin: 0 0 5px 0;
-    color: #2d3748;
-}
-
-.upgrade-card p {
-    margin: 0 0 10px 0;
-    color: #6c757d;
-    font-weight: 500;
-}
-
-.upgrade-card ul {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 15px 0;
-}
-
-.upgrade-card ul li {
-    padding: 3px 0;
-    font-size: 14px;
-    color: #4a5568;
-}
-
-.upgrade-card ul li::before {
-    content: "✓ ";
-    color: var(--accent-color);
-    font-weight: 600;
-}
-
-.support-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.support-card {
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 12px;
-    transition: all 0.3s ease;
-}
-
-.support-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-}
-
-.support-card h4 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
-    color: var(--primary-color);
-}
-
-.support-card .card-icon {
-    flex-shrink: 0;
-}
-
-.support-card ul {
-    list-style: none;
-    padding: 0;
-    margin-bottom: 15px;
-}
-
-.support-card ul li {
-    padding: 5px 0;
-    padding-left: 5px;
-    border-bottom: 1px solid #e9ecef;
-    color: #495057;
-}
-
-.support-link {
+.cs-page .cs-btn-b {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    color: var(--accent-color);
-    text-decoration: none;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 22px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff !important;
+    font-size: 13.5px;
     font-weight: 600;
-    transition: color 0.3s ease;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.34);
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.support-link .link-icon {
-    flex-shrink: 0;
+.cs-page .cs-btn-b:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
 }
 
-.support-link:hover {
-    color: var(--primary-color);
+.cs-page .cs-btn-ghost {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
 }
 
-/* General Contact */
-.general-contact {
-    margin: 40px 0;
-    padding: 30px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border-radius: 20px;
+.cs-page .cs-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.16);
 }
 
-.general-contact h3 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
-}
+/* =====================================================
+   RESPONSIVE BREAKPOINTS
+===================================================== */
 
-.contact-info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 25px;
-    margin-top: 20px;
-}
-
-.contact-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-}
-
-.contact-item .contact-icon {
-    flex-shrink: 0;
-    color: var(--accent-color);
-}
-
-.contact-item h4 {
-    margin: 0 0 3px 0;
-    font-size: 16px;
-    color: #2d3748;
-}
-
-.contact-item p {
-    margin: 0;
-    color: #4a5568;
-    font-weight: 500;
-}
-
-.contact-item small {
-    color: #6c757d;
-    display: block;
-    margin-top: 5px;
-    font-size: 13px;
-}
-
-/* Admin Contact */
-.admin-contact {
-    margin: 40px 0;
-    padding: 30px;
-    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-    border-radius: 20px;
-    color: white;
-}
-
-.admin-contact-inner {
-    text-align: center;
-}
-
-.admin-icon {
-    margin-bottom: 15px;
-}
-
-.admin-contact-inner h3 {
-    margin: 0 0 10px 0;
-    font-size: 28px;
-}
-
-.admin-contact-inner p {
-    margin: 0 0 20px 0;
-    opacity: 0.9;
-}
-
-.admin-contact-options {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    margin-top: 20px;
-}
-
-.admin-contact-options .btn-secondary {
-    background: rgba(255,255,255,0.2);
-    color: white;
-    border: 1px solid rgba(255,255,255,0.3);
-}
-
-.admin-contact-options .btn-secondary:hover {
-    background: rgba(255,255,255,0.3);
-}
-
-/* Status Tracking */
-.status-tracking {
-    margin: 40px 0;
-    padding: 30px;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
-    text-align: center;
-}
-
-.status-tracking h3 {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-
-.status-tracking p {
-    color: #6c757d;
-    margin-bottom: 20px;
-}
-
-.status-form {
-    display: flex;
-    gap: 15px;
-    max-width: 500px;
-    margin: 20px auto 0;
-}
-
-.status-input {
-    flex: 1;
-    padding: 12px 20px;
-    border: 2px solid #e9ecef;
-    border-radius: 10px;
-    font-size: 16px;
-    transition: border-color 0.3s ease;
-}
-
-.status-input:focus {
-    border-color: var(--accent-color);
-    outline: none;
-}
-
-/* Modal Styles */
-.modal {
-    position: fixed;
-    z-index: 999;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.modal-content {
-    background: white;
-    padding: 30px;
-    border-radius: 20px;
-    max-width: 500px;
-    width: 90%;
-    position: relative;
-}
-
-.close {
-    position: absolute;
-    right: 20px;
-    top: 15px;
-    font-size: 28px;
-    cursor: pointer;
-    color: #6c757d;
-    transition: color 0.3s ease;
-}
-
-.close:hover {
-    color: #dc3545;
-}
-
-.quick-issues {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 20px 0;
-}
-
-.issue-btn {
-    padding: 8px 16px;
-    border: 2px solid #e9ecef;
-    border-radius: 20px;
-    background: white;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-weight: 500;
-}
-
-.issue-btn:hover {
-    border-color: var(--accent-color);
-    background: var(--accent-color);
-    color: white;
-}
-
-#chatArea {
-    margin-top: 20px;
-}
-
-#chatArea textarea {
-    width: 100%;
-    padding: 10px;
-    border: 2px solid #e9ecef;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 14px;
-    transition: border-color 0.3s ease;
-    resize: vertical;
-}
-
-#chatArea textarea:focus {
-    border-color: var(--accent-color);
-    outline: none;
-}
-
-.section-icon {
-    flex-shrink: 0;
-    color: var(--accent-color);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .support-grid {
+@media (max-width: 1023.98px) {
+    .cs-page .cs-hero-grid {
         grid-template-columns: 1fr;
+        gap: 30px;
     }
-    
-    .benefits-grid {
-        grid-template-columns: 1fr;
+
+    .cs-page .cs-hero-right {
+        justify-content: flex-start;
     }
-    
-    .workflow-steps {
-        grid-template-columns: 1fr;
+
+    .cs-page .cs-unlock {
+        max-width: 100%;
     }
-    
-    .status-form {
-        flex-direction: column;
+
+    .cs-page .cs-steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
-    
-    .admin-contact-options {
-        flex-direction: column;
-        align-items: center;
+
+    .cs-page .cs-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    
-    .role-quick-links {
+}
+
+@media (max-width: 600px) {
+    .cs-page .cs-wrap {
+        width: calc(100% - 28px);
+    }
+
+    .cs-page .cs-hero {
+        padding: 34px 0 38px;
+    }
+
+    .cs-page .cs-hero h1 {
+        font-size: 28px;
+    }
+
+    .cs-page .cs-sub {
+        font-size: 14px;
+        margin-bottom: 18px;
+    }
+
+    .cs-page .cs-roles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
     }
-    
-    .role-badge {
-        padding: 8px 15px;
-        font-size: 14px;
+
+    .cs-page .cs-role {
+        padding: 7px 9px;
+        font-size: 12px;
     }
-    
-    .contact-info-grid {
+
+    .cs-page .cs-unlock {
+        padding: 22px 20px;
+        border-radius: 18px;
+    }
+
+    .cs-page .cs-steps-section {
+        padding: 42px 0;
+    }
+
+    .cs-page .cs-steps-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
-    
-    .role-header h3 {
-        font-size: 20px;
+
+    .cs-page .cs-support {
+        padding: 44px 0 52px;
     }
-    
-    .upgrade-grid {
+
+    .cs-page .cs-cards {
         grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .cs-page .cs-card {
+        padding: 20px;
+    }
+
+    .cs-page .cs-upgrade {
+        margin-top: 28px;
+        padding: 24px 18px;
+        border-radius: 18px;
+    }
+
+    .cs-page .cs-upgrade-actions,
+    .cs-page .cs-btn-b {
+        width: 100%;
     }
 }
 
-@media (max-width: 480px) {
-    .role-badge {
-        font-size: 12px;
-        padding: 6px 12px;
-    }
-    
-    .role-badge .role-icon {
-        width: 16px;
-        height: 16px;
-    }
-    
-    .support-card {
-        padding: 15px;
-    }
-    
-    .modal-content {
-        padding: 20px;
+@media (prefers-reduced-motion: reduce) {
+    .cs-page *,
+    .cs-page *::before,
+    .cs-page *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
     }
 }
 </style>
 
+<div class="cs-page">
+
+    {{-- 1. EXECUTIVE HERO --}}
+    <section class="cs-hero">
+        <div class="cs-hero-decor" aria-hidden="true">
+            <div class="cs-hero-grid-bg"></div>
+            <div class="cs-hero-blob cs-hero-blob--blue"></div>
+            <div class="cs-hero-blob cs-hero-blob--lavender"></div>
+            <div class="cs-hero-blob cs-hero-blob--aqua"></div>
+        </div>
+
+        <div class="cs-wrap cs-hero-grid">
+
+            <div class="cs-hero-content">
+                <span class="cs-pill">
+                    <span class="cs-pill-dot" aria-hidden="true"></span>
+                    Membership &amp; Onboarding Guide
+                </span>
+
+                <h1>
+                    How to Be a Member of
+                    <span>Tech Leaders Network</span>
+                </h1>
+
+                <p class="cs-sub">
+                    Whether you're a student, employee, freelancer, mentor, employer,
+                    or investor — pick your role below to review tailored member
+                    benefits and get started on the right portal.
+                </p>
+
+                <div class="cs-roles-label">Jump to Role Benefits</div>
+                <div class="cs-roles" id="cs-roles">
+                    {{-- Role links injected cleanly in canonical 6-role order --}}
+                </div>
+            </div>
+
+            <div class="cs-hero-right">
+                <div class="cs-unlock">
+                    <div class="cs-unlock-top">
+                        <div class="cs-star" aria-hidden="true">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <span class="cs-unlock-tag">6 Dedicated Portals</span>
+                    </div>
+
+                    <h3>Unlock Full Member Access</h3>
+
+                    <p>
+                        Register in your dedicated portal to explore verified
+                        opportunities, mentorship clinics, projects, and hiring tools.
+                    </p>
+
+                    <ul class="cs-unlock-list">
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Role-specific dashboard &amp; tools</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verified community directory access</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Transparent onboarding &amp; approval</li>
+                    </ul>
+
+                    <a class="cs-btn-w" href="{{ route('registration') }}">
+                        <span>Take Membership</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    {{-- 2. 4-STEP HOW-TO-JOIN PROCESS --}}
+    <section class="cs-steps-section">
+        <div class="cs-wrap">
+            <header class="cs-section-heading">
+                <span class="cs-section-label">Simple Onboarding</span>
+                <h2>Become a Member in 4 Simple Steps</h2>
+                <p class="cs-lead">
+                    Join the ecosystem in minutes with a streamlined path tailored to your career or business role.
+                </p>
+            </header>
+
+            <div class="cs-steps-grid">
+                <article class="cs-step-card">
+                    <div class="cs-step-top">
+                        <span class="cs-step-num">01</span>
+                        <i class="fa-solid fa-compass cs-step-icon" aria-hidden="true"></i>
+                    </div>
+                    <h3>Choose Your Portal</h3>
+                    <p>Select your primary role from Student, Employee, Freelancer, Mentor, Employer, or Investor.</p>
+                </article>
+
+                <article class="cs-step-card">
+                    <div class="cs-step-top">
+                        <span class="cs-step-num">02</span>
+                        <i class="fa-solid fa-id-card cs-step-icon" aria-hidden="true"></i>
+                    </div>
+                    <h3>Complete Registration</h3>
+                    <p>Fill out your profile details, professional background, and review any applicable role fee.</p>
+                </article>
+
+                <article class="cs-step-card">
+                    <div class="cs-step-top">
+                        <span class="cs-step-num">03</span>
+                        <i class="fa-solid fa-shield-halved cs-step-icon" aria-hidden="true"></i>
+                    </div>
+                    <h3>Quick Verification</h3>
+                    <p>Your account undergoes quick platform verification so community listings remain trusted.</p>
+                </article>
+
+                <article class="cs-step-card">
+                    <div class="cs-step-top">
+                        <span class="cs-step-num">04</span>
+                        <i class="fa-solid fa-rocket cs-step-icon" aria-hidden="true"></i>
+                    </div>
+                    <h3>Access Your Ecosystem</h3>
+                    <p>Sign in to apply for roles, host sessions, publish projects, or connect with founders.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    {{-- 3. DETAILED ROLE SUPPORT CARDS --}}
+    <section class="cs-support">
+        <div class="cs-wrap">
+
+            <header class="cs-section-heading">
+                <span class="cs-section-label">Role Benefits</span>
+                <h2>How Can We Support Your Journey?</h2>
+                <p class="cs-lead">
+                    Compare benefits across all six portals and start registration directly under your role.
+                </p>
+            </header>
+
+            <div class="cs-cards" id="cs-cards">
+                {{-- Support cards generated in canonical order: Student, Employee, Freelancer, Mentor, Employer, Investor --}}
+            </div>
+
+            {{-- EXECUTIVE BOTTOM CTA --}}
+            <div class="cs-upgrade">
+                <div class="cs-upgrade-copy">
+                    <span class="cs-upgrade-badge">
+                        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                        Get Started Today
+                    </span>
+                    <h4>Ready to Take the Next Step?</h4>
+                    <p>
+                        Explore membership plans or begin onboarding in your chosen portal to unlock every TLN tool and community resource.
+                    </p>
+                </div>
+
+                <div class="cs-upgrade-actions">
+                    <a class="cs-btn-b" href="{{ route('registration') }}">
+                        <span>Take Membership</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a class="cs-btn-b cs-btn-ghost" href="{{ route('FAQs') }}">
+                        <span>Read FAQs</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
 <script>
-// Quick support chat
-function openSupportChat(role) {
-    const modal = document.getElementById('supportModal');
-    modal.style.display = 'flex';
-    document.getElementById('modalBody').innerHTML = `
-        <h2>${getRoleIcon(role)} ${capitalize(role)} Support</h2>
-        <p>How can we help you today?</p>
-        <div class="quick-issues">
-            <button class="issue-btn" onclick="startChat('application')">Application Status</button>
-            <button class="issue-btn" onclick="startChat('payment')">Payment Issue</button>
-            <button class="issue-btn" onclick="startChat('verification')">Verification Help</button>
-            <button class="issue-btn" onclick="startChat('technical')">Technical Issue</button>
-            <button class="issue-btn" onclick="startChat('other')">Other</button>
-        </div>
-        <div id="chatArea">
-            <textarea placeholder="Describe your issue..." rows="4"></textarea>
-            <button class="btn btn-primary" onclick="sendMessage()">Send</button>
-        </div>
-    `;
-}
+(function () {
+    'use strict';
 
-function getRoleIcon(role) {
-    const icons = {
-        student: '🎓',
-        employee: '💼',
-        employer: '🏢',
-        freelancer: '💻',
-        investor: '💰',
-        mentor: '🧠'
-    };
-    return icons[role] || '📞';
-}
-
-function capitalize(str) {
-    return str.charAt(0).toUpperCase() + str.slice(1);
-}
-
-function closeModal() {
-    document.getElementById('supportModal').style.display = 'none';
-}
-
-function startChat(type) {
-    const chatArea = document.getElementById('chatArea');
-    const types = {
-        application: 'I need help with my application status. My ID is: ',
-        payment: 'I have a payment issue. My transaction ID is: ',
-        verification: 'I need help with verification. My details are: ',
-        technical: 'I\'m facing a technical issue: ',
-        other: 'I need help with: '
-    };
-    chatArea.innerHTML = `
-        <textarea placeholder="${types[type]}" rows="4"></textarea>
-        <button class="btn btn-primary" onclick="sendMessage()">Send</button>
-    `;
-}
-
-function sendMessage() {
-    const textarea = document.querySelector('#chatArea textarea');
-    if (textarea && textarea.value.trim()) {
-        alert('✅ Your message has been sent! Our team will respond within 24 hours.');
-        closeModal();
-    } else {
-        alert('Please enter your message.');
+    const page = document.querySelector('.cs-page');
+    if (!page || page.dataset.csInitialized === 'true') {
+        return;
     }
-}
+    page.dataset.csInitialized = 'true';
 
-function trackStatus() {
-    const input = document.querySelector('.status-input');
-    if (input && input.value.trim()) {
-        alert(`🔍 Checking status for: ${input.value}\n\nStatus: Under Review\nLast Updated: ${new Date().toLocaleDateString()}\n\nOur team is processing your request. You'll receive an update within 48 hours.`);
-    } else {
-        alert('Please enter your Application ID to track status.');
+    const regBaseUrl = @json(route('registration'));
+
+    // Canonical 6-role order: Student, Employee, Freelancer, Mentor, Employer, Investor
+    const roles = [
+        {
+            k: 'Student',
+            slug: 'student',
+            num: '01',
+            i: 'fa-user-graduate',
+            c: '#2563eb',
+            bg: '#eff6ff',
+            t: 'Student Portal',
+            d: 'Start your career, develop practical skills, and discover verified internships.',
+            items: [
+                ['Career Launchpad', 'Jobs and internships'],
+                ['Skill Development', 'Courses and training'],
+                ['Mentorship Network', 'Guidance from industry experts'],
+                ['Resume Building', 'Professional portfolio reviews'],
+                ['Networking Events', 'Webinars and hands-on workshops']
+            ]
+        },
+        {
+            k: 'Employee',
+            slug: 'employee',
+            num: '02',
+            i: 'fa-briefcase',
+            c: '#059669',
+            bg: '#ecfdf5',
+            t: 'Employee Portal',
+            d: 'Advance your tech career, switch roles, and expand your executive network.',
+            items: [
+                ['Career Advancement', 'Curated tech job openings'],
+                ['Side Projects', 'Freelance and consulting gigs'],
+                ['Knowledge Sharing', 'Publish industry articles'],
+                ['Career Support', 'Guidance and peer insights'],
+                ['Continuous Learning', 'Training and workshops']
+            ]
+        },
+        {
+            k: 'Freelancer',
+            slug: 'freelancer',
+            num: '03',
+            i: 'fa-laptop-code',
+            c: '#7c3aed',
+            bg: '#f5f3ff',
+            t: 'Freelancer Portal',
+            d: 'Showcase your portfolio and win client projects that match your expertise.',
+            items: [
+                ['Project Opportunities', 'Discover verified freelance work'],
+                ['Portfolio Showcase', 'Highlight completed builds'],
+                ['Service Visibility', 'Present your core skills'],
+                ['Client Networking', 'Connect directly with teams'],
+                ['Skill Growth', 'Learn emerging workflows']
+            ]
+        },
+        {
+            k: 'Mentor',
+            slug: 'mentor',
+            num: '04',
+            i: 'fa-chalkboard-user',
+            c: '#0284c7',
+            bg: '#f0f9ff',
+            t: 'Mentor Portal',
+            d: 'Share real-world engineering insights, lead trainings, and mentor emerging talent.',
+            items: [
+                ['Mentorship Sessions', 'Guide students and professionals'],
+                ['Trainings & Workshops', 'Host live learning sessions'],
+                ['Live Webinars', 'Lead community talks'],
+                ['Resume Reviews', 'Share actionable feedback'],
+                ['Leader Network', 'Collaborate with peers']
+            ]
+        },
+        {
+            k: 'Employer',
+            slug: 'employer',
+            num: '05',
+            i: 'fa-building',
+            c: '#ea580c',
+            bg: '#fff7ed',
+            t: 'Employer Portal',
+            d: 'Post jobs and internships, screen applicants, and build high-performing teams.',
+            items: [
+                ['Job & Internship Posts', 'Reach skilled IT candidates'],
+                ['Applicant Screening', 'Shortlist and track talent'],
+                ['Freelance Hiring', 'Find specialized contractors'],
+                ['Startup Connections', 'Partner with innovators'],
+                ['Employer Branding', 'Showcase company culture']
+            ]
+        },
+        {
+            k: 'Investor',
+            slug: 'investor',
+            num: '06',
+            i: 'fa-chart-line',
+            c: '#dc2626',
+            bg: '#fef2f2',
+            t: 'Investor Portal',
+            d: 'Discover promising technology startups, meet founders, and back high-growth ventures.',
+            items: [
+                ['Startup Discovery', 'Explore vetted tech ventures'],
+                ['Founder Access', 'Connect directly with builders'],
+                ['Venture Insights', 'Review pitch highlights'],
+                ['Co-Investor Network', 'Meet strategic partners'],
+                ['Deal Exploration', 'Identify early opportunities']
+            ]
+        }
+    ];
+
+    const rolesContainer = page.querySelector('#cs-roles');
+    const cardsContainer = page.querySelector('#cs-cards');
+    if (!rolesContainer || !cardsContainer) {
+        return;
     }
-}
 
-function openEscalation() {
-    const modal = document.getElementById('supportModal');
-    modal.style.display = 'flex';
-    document.getElementById('modalBody').innerHTML = `
-        <h2>🚨 Urgent Escalation</h2>
-        <p>This will be sent directly to the Admin team.</p>
-        <div id="chatArea">
-            <textarea placeholder="Describe your urgent issue..." rows="4"></textarea>
-            <button class="btn btn-primary" onclick="sendMessage()">Escalate Now</button>
-        </div>
-    `;
-}
-
-// Close modal on click outside
-window.onclick = function(event) {
-    const modal = document.getElementById('supportModal');
-    if (event.target === modal) {
-        modal.style.display = 'none';
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[character];
+        });
     }
-}
+
+    rolesContainer.innerHTML = roles.map(function (role) {
+        const roleName = escapeHtml(role.k);
+        const iconName = escapeHtml(role.i);
+        return `
+            <a class="cs-role" href="#cs-${roleName}">
+                <span class="cs-role-icon" style="background:${role.bg};color:${role.c}" aria-hidden="true">
+                    <i class="fa-solid ${iconName}"></i>
+                </span>
+                <span class="cs-role-label">${roleName}</span>
+            </a>
+        `;
+    }).join('');
+
+    cardsContainer.innerHTML = roles.map(function (role) {
+        const benefits = role.items.map(function (item) {
+            return `
+                <li>
+                    <span class="cs-benefit-check" aria-hidden="true">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <span>
+                        <b>${escapeHtml(item[0])}</b> — ${escapeHtml(item[1])}
+                    </span>
+                </li>
+            `;
+        }).join('');
+
+        const roleName = escapeHtml(role.k);
+        const iconName = escapeHtml(role.i);
+        const regHref = `${regBaseUrl}?role=${encodeURIComponent(role.slug)}`;
+
+        return `
+            <article class="cs-card" id="cs-${roleName}" style="--cs-card-color:${role.c};--cs-card-tint:${role.bg}">
+                <div class="cs-card-head">
+                    <div class="cs-ico" style="background:${role.bg};color:${role.c}" aria-hidden="true">
+                        <i class="fa-solid ${iconName}"></i>
+                    </div>
+                    <div>
+                        <div class="cs-card-title-row">
+                            <h4>${escapeHtml(role.t)}</h4>
+                            <span class="cs-card-step">${escapeHtml(role.num)}</span>
+                        </div>
+                        <p>${escapeHtml(role.d)}</p>
+                    </div>
+                </div>
+
+                <div class="cs-kb">
+                    <i class="fa-solid fa-star cs-kb-icon" aria-hidden="true"></i>
+                    <span>Key Benefits for ${roleName}s</span>
+                </div>
+
+                <ul>${benefits}</ul>
+
+                <a class="cs-card-cta" href="${escapeHtml(regHref)}">
+                    <span>Register as ${roleName}</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </article>
+        `;
+    }).join('');
+
+    rolesContainer.querySelectorAll('a[href^="#cs-"]').forEach(function (link) {
+        link.addEventListener('click', function (event) {
+            const targetId = link.getAttribute('href');
+            const target = page.querySelector(targetId);
+            if (target) {
+                event.preventDefault();
+                target.scrollIntoView({
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+})();
 </script>
 
 @endsection

@@ -8,31 +8,36 @@ use App\Models\MentorshipRequest;
 use App\Models\MentorshipSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class MenteeController extends Controller
 {
+    /** Rows per page for each paginated section on the dashboard. */
+    private const REQUESTS_PER_PAGE  = 3;
+    private const MENTEES_PER_PAGE   = 5;
+    private const SESSIONS_PER_PAGE  = 5;
+    private const COMPLETED_PER_PAGE = 3;
+
     /**
      * GET /mentor/mentees
      *
-     * Mentor "My Mentees" dashboard
+     * Mentor "My Mentees" dashboard:
+     * statistics, pending requests, active mentees,
+     * upcoming sessions and completed mentorships.
      *
-     * Includes:
-     * - Statistics
-     * - Pending mentorship requests
-     * - Active mentees
-     * - Upcoming sessions
-     * - Completed mentorships
+     * Every list is paginated with its OWN page key, so changing the page in
+     * one section does not reset the others:
+     *   ?requests_page=2&mentees_page=2&sessions_page=3&completed_page=1
+     *
+     * "All Mentorship Requests" also accepts filters (kept in the pagination links):
+     *   ?type=Technical&level=Student&availability=Weekend&q=laravel&sort=az
      */
-    public function index()
+    public function index(Request $request)
     {
         $mentorId = Auth::id();
 
-        /*
-        |--------------------------------------------------------------------------
-        | STATISTICS
-        |--------------------------------------------------------------------------
-        */
+        /* ------------------------------ STATISTICS ------------------------------ */
 
         $stats = [
             'active_count' => Mentorship::where('mentor_id', $mentorId)
@@ -54,169 +59,154 @@ class MenteeController extends Controller
                             ->where('status', 'active');
                     }
                 )
-                ->where(function ($query) {
-
-                    $query->where('starts_at', '>=', now());
-
-                })
+                ->where('starts_at', '>=', now())
                 ->count(),
         ];
 
+        /* ------------------- LATEST PENDING REQUESTS (hero panel) ------------------- */
 
-        /*
-        |--------------------------------------------------------------------------
-        | PENDING MENTORSHIP REQUESTS
-        |--------------------------------------------------------------------------
-        */
-
-        $pendingRequests = MentorshipRequest::where(
-                'mentor_id',
-                $mentorId
-            )
+        $latestRequests = MentorshipRequest::where('mentor_id', $mentorId)
             ->where('status', 'pending')
-            ->with('student.studentRegistration')
+            ->with('student')
             ->latest()
+            ->take(3)
             ->get();
 
+        /* ------------------ ALL MENTORSHIP REQUESTS (paginated + filters) ------------------ */
 
-        /*
-        |--------------------------------------------------------------------------
-        | ACTIVE MENTEES
-        |--------------------------------------------------------------------------
-        */
+        $hasColumn = fn (string $column) => Schema::hasColumn('mentorship_requests', $column);
 
-        $activeMentees = Mentorship::where(
-                'mentor_id',
-                $mentorId
-            )
+        $type         = trim((string) $request->query('type', ''));
+        $level        = trim((string) $request->query('level', ''));
+        $availability = trim((string) $request->query('availability', ''));
+        $search       = trim((string) $request->query('q', ''));
+        $sort         = (string) $request->query('sort', 'recent');
+
+        $availabilityColumns = array_values(array_filter(
+            ['availability', 'preferred_availability'],
+            $hasColumn
+        ));
+
+        $requestsQuery = MentorshipRequest::where('mentor_id', $mentorId)
+            ->where('status', 'pending')
+            ->with('student.studentRegistration');
+
+        if ($type !== '' && $hasColumn('request_type')) {
+            $requestsQuery->where('request_type', $type);
+        }
+
+        if ($level !== '' && $hasColumn('experience_level')) {
+            $requestsQuery->where('experience_level', $level);
+        }
+
+        if ($availability !== '' && ! empty($availabilityColumns)) {
+            $requestsQuery->where(function ($w) use ($availabilityColumns, $availability) {
+                foreach ($availabilityColumns as $column) {
+                    $w->orWhere($column, $availability);
+                }
+            });
+        }
+
+        if ($search !== '') {
+            $like = '%' . $search . '%';
+
+            $requestsQuery->where(function ($w) use ($like, $hasColumn) {
+                $w->where('career_goal', 'like', $like);
+
+                if ($hasColumn('request_type')) {
+                    $w->orWhere('request_type', 'like', $like);
+                }
+
+                $w->orWhereHas('student', function ($s) use ($like) {
+                    $s->where('name', 'like', $like);
+                });
+            });
+        }
+
+        if ($sort === 'az' || $sort === 'za') {
+            $requestsQuery
+                ->withAggregate('student', 'name')
+                ->orderBy('student_name', $sort === 'az' ? 'asc' : 'desc');
+        } elseif ($sort === 'oldest') {
+            $requestsQuery->oldest();
+        } else {
+            $requestsQuery->latest();
+        }
+
+        $pendingRequests = $requestsQuery
+            ->paginate(self::REQUESTS_PER_PAGE, ['*'], 'requests_page')
+            ->withQueryString()
+            ->fragment('all-requests');
+
+        /* ------------------------------ ACTIVE MENTEES ------------------------------ */
+
+        $activeMentees = Mentorship::where('mentor_id', $mentorId)
             ->where('status', 'active')
             ->with([
                 'student.studentRegistration',
-
-                /*
-                |--------------------------------------------------------------------------
-                | Latest session for each mentee
-                |--------------------------------------------------------------------------
-                */
-                'sessions' => function ($q) {
-                    $q->orderByDesc('starts_at')
-                        ->limit(1);
-                },
             ])
 
-            /*
-            |--------------------------------------------------------------------------
-            | Average rating across ALL rated sessions
-            |--------------------------------------------------------------------------
-            */
+            // Total number of sessions per mentee (used by the "Sessions" column)
+            ->withCount('sessions')
+
+            // Average rating across ALL rated sessions
             ->withAvg(
                 [
                     'sessions as avg_rating' => function ($q) {
-
                         $q->join(
                             'mentorship_feedbacks',
                             'mentorship_feedbacks.session_id',
                             '=',
                             'mentorship_sessions.id'
                         );
-                    }
+                    },
                 ],
                 'mentorship_feedbacks.rating'
             )
-            ->get();
+            ->latest()
+            ->paginate(self::MENTEES_PER_PAGE, ['*'], 'mentees_page')
+            ->withQueryString()
+            ->fragment('active-mentees');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | UPCOMING SESSIONS
-        |--------------------------------------------------------------------------
-        |
-        | The previous Blade file expects:
-        |
-        | $upcomingSessions
-        |
-        | Each item contains:
-        |
-        | [
-        |     'session' => $session,
-        |     'mentee'  => $mentee,
-        | ]
-        |
-        */
+        /* ----------------------------- UPCOMING SESSIONS ----------------------------- */
 
         $upcomingSessions = MentorshipSession::with([
                 'mentorship.student.studentRegistration',
             ])
-            ->whereHas(
-                'mentorship',
-                function ($query) use ($mentorId) {
-
-                    $query->where(
-                        'mentor_id',
-                        $mentorId
-                    )
-                    ->where(
-                        'status',
-                        'active'
-                    );
-                }
-            )
-            ->where(
-                'starts_at',
-                '>=',
-                now()
-            )
-            ->orderBy(
-                'starts_at',
-                'asc'
-            )
-            ->take(10)
-            ->get()
-            ->map(function ($session) {
-
+            ->whereHas('mentorship', function ($query) use ($mentorId) {
+                $query->where('mentor_id', $mentorId)
+                    ->where('status', 'active');
+            })
+            ->where('starts_at', '>=', now())
+            ->orderBy('starts_at', 'asc')
+            ->paginate(self::SESSIONS_PER_PAGE, ['*'], 'sessions_page')
+            ->through(function ($session) {
                 return [
                     'session' => $session,
                     'mentee'  => $session->mentorship,
                 ];
+            })
+            ->withQueryString()
+            ->fragment('upcoming-sessions');
 
-            });
+        /* --------------------------- COMPLETED MENTORSHIPS --------------------------- */
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | COMPLETED MENTORSHIPS
-        |--------------------------------------------------------------------------
-        */
-
-        $completed = Mentorship::where(
-                'mentor_id',
-                $mentorId
-            )
-            ->where(
-                'status',
-                'completed'
-            )
+        $completed = Mentorship::where('mentor_id', $mentorId)
+            ->where('status', 'completed')
             ->with('student')
             ->latest()
-            ->get();
+            ->paginate(self::COMPLETED_PER_PAGE, ['*'], 'completed_page')
+            ->withQueryString()
+            ->fragment('completed-mentorships');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | RETURN VIEW
-        |--------------------------------------------------------------------------
-        */
-
-        return view(
-            'mentor.mentees.index',
-            compact(
-                'stats',
-                'pendingRequests',
-                'activeMentees',
-                'upcomingSessions',
-                'completed'
-            )
-        );
+        return view('mentor.mentees.index', compact(
+            'stats',
+            'latestRequests',
+            'pendingRequests',
+            'activeMentees',
+            'upcomingSessions',
+            'completed'
+        ));
     }
 
 
@@ -224,117 +214,112 @@ class MenteeController extends Controller
      * GET /mentor/mentees/{mentee}
      *
      * Mentee details page.
+     *
+     * - $mentee->sessions (all sessions) is still loaded, because the stats,
+     *   "Next Session" card and the in-progress notes cards need the full list.
+     * - $historySessions is the paginated list used only by the
+     *   "Session History" table.
      */
     public function show(Mentorship $mentee)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | SECURITY
-        |--------------------------------------------------------------------------
-        */
-
-        abort_unless(
-            $mentee->mentor_id === Auth::id(),
-            403
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | LOAD RELATIONSHIPS
-        |--------------------------------------------------------------------------
-        */
+        abort_unless($mentee->mentor_id === Auth::id(), 403);
 
         $mentee->load([
             'student.studentRegistration',
 
             'sessions' => function ($q) {
-
                 $q->orderByDesc('starts_at');
-
             },
 
             'sessions.feedback',
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | UPCOMING SESSION
-        |--------------------------------------------------------------------------
-        */
-
         $upcoming = $mentee->upcomingSession();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | AVERAGE RATING
-        |--------------------------------------------------------------------------
-        */
 
         $avgRating = $mentee->sessions
             ->pluck('feedback.rating')
             ->filter()
             ->avg();
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | RATED SESSION COUNT
-        |--------------------------------------------------------------------------
-        */
-
         $ratedCount = $mentee->sessions
             ->pluck('feedback')
             ->filter()
             ->count();
 
+        // Paginated Session History (4 per page).
+        // - 'sessions_page' keeps its own page key in the URL
+        // - fragment() jumps back to the #session-history section on page change
+        $historySessions = $mentee->sessions()
+            ->with('feedback')
+            ->orderByDesc('starts_at')
+            ->paginate(4, ['*'], 'sessions_page')
+            ->withQueryString()
+            ->fragment('session-history');
 
-        /*
-        |--------------------------------------------------------------------------
-        | RETURN DETAILS VIEW
-        |--------------------------------------------------------------------------
-        */
+        return view('mentor.mentees.show', [
+            'mentorship'      => $mentee,
+            'upcoming'        => $upcoming,
+            'avgRating'       => $avgRating,
+            'ratedCount'      => $ratedCount,
+            'historySessions' => $historySessions,
+        ]);
+    }
 
-        return view(
-            'mentor.mentees.show',
-            [
-                'mentorship' => $mentee,
-                'upcoming'   => $upcoming,
-                'avgRating'  => $avgRating,
-                'ratedCount' => $ratedCount,
-            ]
-        );
+
+    /**
+     * POST /mentor/mentees/{mentee}/remove
+     *
+     * Mentor removes an active mentee.
+     * - Cancels every session that has not finished yet
+     * - Marks the mentorship as "removed"
+     * - Removed mentees disappear from "Active Mentees"
+     *   and are NOT counted as completed.
+     */
+    public function remove(Request $request, Mentorship $mentee)
+    {
+        abort_unless($mentee->mentor_id === Auth::id(), 403);
+
+        if ($mentee->status !== 'active') {
+            return back()->with('error', 'Only active mentees can be removed.');
+        }
+
+        $data = $request->validate([
+            'removal_reason' => ['required', 'string', 'max:100'],
+            'removal_notes'  => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($mentee, $data) {
+
+            // Cancel any session that has not been completed yet
+            $mentee->sessions()
+                ->whereIn('status', ['scheduled', 'confirmed', 'in_progress'])
+                ->update(['status' => 'cancelled']);
+
+            $mentee->update([
+                'status'            => 'removed',
+                'completion_reason' => $data['removal_reason'],
+                'completion_notes'  => $data['removal_notes'] ?? null,
+                'completed_at'      => now(),
+            ]);
+        });
+
+        // TODO: notify the student (email / in-app notification)
+
+        return redirect()
+            ->route('mentor.mentees.index')
+            ->with(
+                'success',
+                ($mentee->student->name ?? 'The mentee') . ' has been removed from your mentees.'
+            );
     }
 
 
     /**
      * POST /mentor/mentees/requests/{mentorshipRequest}/accept
-     *
-     * Accept mentorship request.
      */
-    public function acceptRequest(
-        MentorshipRequest $mentorshipRequest
-    ) {
-
-        /*
-        |--------------------------------------------------------------------------
-        | SECURITY
-        |--------------------------------------------------------------------------
-        */
-
-        abort_unless(
-            $mentorshipRequest->mentor_id === Auth::id(),
-            403
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CHECK STATUS
-        |--------------------------------------------------------------------------
-        */
+    public function acceptRequest(MentorshipRequest $mentorshipRequest)
+    {
+        abort_unless($mentorshipRequest->mentor_id === Auth::id(), 403);
 
         abort_unless(
             $mentorshipRequest->status === 'pending',
@@ -342,62 +327,28 @@ class MenteeController extends Controller
             'Request already handled.'
         );
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | UPDATE REQUEST
-        |--------------------------------------------------------------------------
-        */
-
         $mentorshipRequest->update([
-            'status' => 'accepted',
+            'status'      => 'accepted',
             'accepted_at' => now(),
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CREATE ACTIVE MENTORSHIP
-        |--------------------------------------------------------------------------
-        */
-
         Mentorship::firstOrCreate(
             [
-                'mentorship_request_id' =>
-                    $mentorshipRequest->id,
+                'mentorship_request_id' => $mentorshipRequest->id,
             ],
             [
-                'student_id' =>
-                    $mentorshipRequest->student_id,
-
-                'mentor_id' =>
-                    $mentorshipRequest->mentor_id,
-
-                'career_goal' =>
-                    $mentorshipRequest->career_goal,
-
-                'status' =>
-                    'active',
-
-                'started_at' =>
-                    now(),
+                'student_id'  => $mentorshipRequest->student_id,
+                'mentor_id'   => $mentorshipRequest->mentor_id,
+                'career_goal' => $mentorshipRequest->career_goal,
+                'status'      => 'active',
+                'started_at'  => now(),
             ]
         );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | RESPONSE
-        |--------------------------------------------------------------------------
-        */
 
         return back()->with(
             'success',
             'Request accepted. ' .
-            (
-                $mentorshipRequest->student->name
-                ?? 'The student'
-            ) .
+            ($mentorshipRequest->student->name ?? 'The student') .
             ' is now your active mentee — schedule the first session.'
         );
     }
@@ -405,93 +356,33 @@ class MenteeController extends Controller
 
     /**
      * POST /mentor/mentees/requests/{mentorshipRequest}/reject
-     *
-     * Reject mentorship request.
      */
-    public function rejectRequest(
-        MentorshipRequest $mentorshipRequest
-    ) {
-
-        /*
-        |--------------------------------------------------------------------------
-        | SECURITY
-        |--------------------------------------------------------------------------
-        */
-
-        abort_unless(
-            $mentorshipRequest->mentor_id === Auth::id(),
-            403
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CHECK STATUS
-        |--------------------------------------------------------------------------
-        */
+    public function rejectRequest(MentorshipRequest $mentorshipRequest)
+    {
+        abort_unless($mentorshipRequest->mentor_id === Auth::id(), 403);
 
         abort_unless(
             $mentorshipRequest->status === 'pending',
             422,
             'Request already handled.'
         );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | REJECT
-        |--------------------------------------------------------------------------
-        */
 
         $mentorshipRequest->update([
             'status' => 'rejected',
         ]);
 
+        // TODO: notify student by email / notification.
 
-        /*
-        |--------------------------------------------------------------------------
-        | TODO
-        |--------------------------------------------------------------------------
-        |
-        | Notify student by email / notification.
-        |
-        */
-
-
-        return back()->with(
-            'success',
-            'Request rejected.'
-        );
+        return back()->with('success', 'Request rejected.');
     }
 
 
     /**
      * POST /mentor/mentees/requests/{mentorshipRequest}/suggest-time
-     *
-     * Mentor suggests another session time.
      */
-    public function suggestTime(
-        Request $request,
-        MentorshipRequest $mentorshipRequest
-    ) {
-
-        /*
-        |--------------------------------------------------------------------------
-        | SECURITY
-        |--------------------------------------------------------------------------
-        */
-
-        abort_unless(
-            $mentorshipRequest->mentor_id === Auth::id(),
-            403
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CHECK STATUS
-        |--------------------------------------------------------------------------
-        */
+    public function suggestTime(Request $request, MentorshipRequest $mentorshipRequest)
+    {
+        abort_unless($mentorshipRequest->mentor_id === Auth::id(), 403);
 
         abort_unless(
             $mentorshipRequest->status === 'pending',
@@ -499,59 +390,18 @@ class MenteeController extends Controller
             'Request already handled.'
         );
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDATE
-        |--------------------------------------------------------------------------
-        */
-
         $data = $request->validate([
-            'suggested_date' => [
-                'required',
-                'date',
-                'after_or_equal:today',
-            ],
-
-            'suggested_time' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'suggestion_note' => [
-                'nullable',
-                'string',
-                'max:1000',
-            ],
+            'suggested_date'  => ['required', 'date', 'after_or_equal:today'],
+            'suggested_time'  => ['required', 'string', 'max:100'],
+            'suggestion_note' => ['nullable', 'string', 'max:1000'],
         ]);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | SAVE SUGGESTION
-        |--------------------------------------------------------------------------
-        */
 
         $mentorshipRequest->update([
-            'status' => 'time_suggested',
-
-            'suggested_date' =>
-                $data['suggested_date'],
-
-            'suggested_time' =>
-                $data['suggested_time'],
-
-            'suggestion_note' =>
-                $data['suggestion_note'] ?? null,
+            'status'          => 'time_suggested',
+            'suggested_date'  => $data['suggested_date'],
+            'suggested_time'  => $data['suggested_time'],
+            'suggestion_note' => $data['suggestion_note'] ?? null,
         ]);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | RESPONSE
-        |--------------------------------------------------------------------------
-        */
 
         return back()->with(
             'success',

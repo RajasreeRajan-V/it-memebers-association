@@ -17,12 +17,12 @@ use App\Models\User;
 class RegistrationController extends Controller
 {
     protected array $fees = [
-        'student'     => 500,
-        'employee'    => 1000,
-        'freelancer'  => 1500,
-        'employer'    => 5000,
-        'investor'    => 10000,
-        'mentor'      => 0, // free — skips payment, goes straight to membership route
+        'student'     => 2,
+        'employee'    => 2,
+        'freelancer'  => 2,
+        'employer'    => 2,
+        'investor'    => 2,
+        'mentor'      => 2, 
     ];
 
     public function register()
@@ -34,12 +34,22 @@ class RegistrationController extends Controller
     {
 
         // Validate all fields
-        $validated = $request->validate(
+        $validated = $request->validateWithBag(
+            'registration',
             array_merge(
                 $this->getBaseValidationRules($request->role),
                 $this->getRoleValidationRules($request->role)
             )
         );
+
+        $emailKey = 'registration_submit_' . sha1(strtolower(trim($validated['email'])));
+        $lock = \Illuminate\Support\Facades\Cache::lock($emailKey, 15);
+
+        if (!$lock->get()) {
+            return back()
+                ->withInput()
+                ->with('registration_error', 'Your registration is already being processed. Please wait a moment.');
+        }
 
         try {
 
@@ -50,21 +60,18 @@ class RegistrationController extends Controller
             $fee = $this->fees[$role];
 
 
-            $password = $role === 'investor'
-                ? null
-                : Hash::make($validated['password']);
+            $password = Hash::make($validated['password']);
 
             // Create User
             $user = User::create([
 
                 'name' => $validated['name'],
-
                 'email' => $validated['email'],
-
-                'phone' => $validated['phone'] ?? null,
-
+                'phone' => $validated['phone'],
+                
+                'terms' => ['accepted'],
+                
                 'password' => $password,
-
                 'role' => $role,
 
                 'membership_fee' => $fee,
@@ -88,28 +95,30 @@ class RegistrationController extends Controller
             DB::commit();
 
             // Free Roles (currently only Mentor) — skip payment entirely
-            if ($fee == 0) {
-
-                return redirect()->route('membership')
-                    ->with(
-                        'success',
-                        'Registration submitted successfully'
-                    );
-            }
+            
+            $request->session()->put('registration_user_id', $user->id);
 
             // Paid Roles — Student, Employee, Freelancer, Employer, Investor
-            return redirect()->route('payment.show', [
-                'user' => $user->id,
-            ])->with('fee', $fee)->with('role', $role);
+            // return redirect()->route('payment.show', [
+            //     'user' => $user->id,
+            // ])->with('fee', $fee)->with('role', $role);
+            
+            return redirect()
+                ->route('registration.success', ['user' => $user->id])
+                ->with('success', 'Account created successfully!');
+            
         } catch (\Exception $e) {
 
             DB::rollBack();
+            report($e);
 
             // Delete uploaded files if required
 
             return back()
                 ->withInput()
-                ->with('error', 'Registration failed. ' . $e->getMessage());
+                ->with('registration_error', 'Registration failed. Please check your details and try again.');
+        } finally {
+            $lock->release();
         }
     }
 
@@ -119,14 +128,17 @@ class RegistrationController extends Controller
             'role'     => ['required', Rule::in(array_keys($this->fees))],
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone'    => ['nullable', 'string', 'max:20'],
+             
+            'phone' => [
+                'bail',
+                'required',
+                'string',
+                'max:20',
+                'regex:/^(?:\+91[\s-]?)?[6-9]\d{9}$/',
+            ],
             'terms'    => ['accepted'],
 
-            // Password is required from the form for every role except investor.
-            // Investors don't set a password here; it's generated after admin approval.
-            'password' => $role === 'investor'
-                ? ['nullable']
-                : ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
 
@@ -157,9 +169,9 @@ class RegistrationController extends Controller
 
                 'company_name'      => ['required', 'string', 'max:255'],
                 'designation'       => ['required', 'string', 'max:255'],
-                'experience_years'  => ['required', 'integer', 'min:0'],
-                'current_ctc'       => ['nullable', 'numeric', 'min:0'],
-                'expected_ctc'      => ['nullable', 'numeric', 'min:0'],
+                'experience_years'  => ['required', 'integer', 'min:0','max:60'],
+                'current_ctc'       => ['nullable', 'numeric', 'min:0','max:99.99'],
+                'expected_ctc'      => ['nullable', 'numeric',  'min:0','max:99.99'],
                 'skills'            => ['nullable', 'string'],
                 'resume'            => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:3072'],
                 'linkedin'          => ['nullable', 'url', 'max:255'],
@@ -212,7 +224,7 @@ class RegistrationController extends Controller
                 'linkedin'               => ['nullable', 'url', 'max:255'],
                 'website'                => ['nullable', 'url', 'max:255'],
                 'bio'                    => ['nullable', 'string'],
-                'verification_document'  => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+                'verification_document'  => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
 
             ],
 
@@ -252,7 +264,7 @@ class RegistrationController extends Controller
                         ? $request->file('resume')->store('students/resumes', 'public')
                         : null,
                     'college_id_card' => $request->hasFile('college_id_card')
-                        ? $request->file('college_id_card')->store('students/id_cards', 'public')
+                        ? \App\Services\ImageOptimizer::storeOptimized($request->file('college_id_card'), 'students/id_cards', 'public')
                         : null,
                     'interested_domain' => $validated['interested_domain'] ?? null,
                 ]);
@@ -274,7 +286,7 @@ class RegistrationController extends Controller
                         : null,
                     'linkedin' => $validated['linkedin'] ?? null,
                     'experience_proof' => $request->hasFile('experience_proof')
-                        ? $request->file('experience_proof')->store('employees/proofs', 'public')
+                        ? \App\Services\ImageOptimizer::storeOptimized($request->file('experience_proof'), 'employees/proofs', 'public')
                         : null,
                 ]);
 
@@ -292,7 +304,7 @@ class RegistrationController extends Controller
                     'industry' => $validated['industry'] ?? null,
                     'website' => $validated['website'] ?? null,
                     'company_logo' => $request->hasFile('company_logo')
-                        ? $request->file('company_logo')->store('employers/logo', 'public')
+                        ? \App\Services\ImageOptimizer::storeOptimized($request->file('company_logo'), 'employers/logo', 'public')
                         : null,
                     'company_documents' => $request->hasFile('company_documents')
                         ? $request->file('company_documents')->store('employers/documents', 'public')
@@ -329,7 +341,7 @@ class RegistrationController extends Controller
                     'website' => $validated['website'] ?? null,
                     'bio' => $validated['bio'] ?? null,
                     'verification_document' => $request->hasFile('verification_document')
-                        ? $request->file('verification_document')->store('investors/documents', 'public')
+                        ? \App\Services\ImageOptimizer::storeOptimized($request->file('verification_document'), 'investors/documents', 'public')
                         : null,
                 ]);
 
@@ -370,4 +382,15 @@ class RegistrationController extends Controller
             'razorpay_key' => config('services.razorpay.key'),
         ]);
     }
+    // RegistrationController.php
+    public function success(User $user)
+{
+    $registrationUserId = session('registration_user_id');
+
+    if ((int) $registrationUserId !== (int) $user->id) {
+        return redirect()->route('membership');
+    }
+
+    return view('home.registration-success', compact('user'));
+}
 }

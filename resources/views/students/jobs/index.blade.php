@@ -9,215 +9,235 @@
 @section('content')
 
 <style>
+    /* =========================================================
+       TECH LEADERS NETWORK - STUDENT JOBS
+    ========================================================== */
+
     :root {
-        --job-primary: #3376F2;
-        --job-primary-dark: #245ED1;
-        --job-purple: #7C4DFF;
-        --job-bg: #F6F8FC;
-        --job-card: #FFFFFF;
-        --job-text: #172033;
-        --job-muted: #6B7280;
-        --job-border: #E6EAF0;
-        --job-success: #16A34A;
-        --job-warning: #F59E0B;
-        --job-danger: #EF4444;
-        --job-shadow: 0 8px 28px rgba(31, 41, 55, 0.07);
+        --jobs-primary: #3376F2;
+        --jobs-primary-dark: #245ED1;
+        --jobs-purple: #7C4DFF;
+        --jobs-green: #16A34A;
+        --jobs-amber: #B77908;
+        --jobs-red: #DC2626;
+        --jobs-bg: #F6F8FC;
+        --jobs-text: #172033;
+        --jobs-muted: #667085;
+        --jobs-border: #E5EAF2;
+        --jobs-shadow: 0 8px 28px rgba(31, 41, 55, 0.06);
     }
 
-    * {
+    .jobs-page,
+    .jobs-page * {
         box-sizing: border-box;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    .jobs-page {
+        background: var(--jobs-bg);
+        min-height: 100vh;
+        padding: 25px 28px 50px;
+        overflow-x: hidden;
     }
 
     /* =========================================================
-       PAGE
-    ========================================================= */
+       FLASH
+    ========================================================== */
 
-    .student-jobs-page {
-        background: var(--job-bg);
-        min-height: calc(100vh - 80px);
-        padding: 34px 0 60px;
-        color: var(--job-text);
+    .jobs-flash {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 18px;
+        padding: 13px 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
     }
 
-    .jobs-page-container {
-        width: min(1320px, calc(100% - 40px));
-        margin: 0 auto;
+    .jobs-flash.success { background: #ECFDF5; color: #047857; border: 1px solid #D1FAE5; }
+    .jobs-flash.error   { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+
+    /* =========================================================
+       TOAST (save / unsave feedback)
+    ========================================================== */
+
+    .jobs-toast {
+        position: fixed;
+        left: 50%;
+        bottom: 28px;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: calc(100vw - 32px);
+        padding: 11px 18px;
+        border-radius: 10px;
+        background: #172033;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, .25);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 12px);
+        transition: opacity .25s ease, transform .25s ease;
     }
+
+    .jobs-toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    .jobs-toast.error { background: #B91C1C; }
 
     /* =========================================================
        HERO
-    ========================================================= */
+    ========================================================== */
 
     .jobs-hero {
-        background: #fff;
-        border: 1px solid var(--job-border);
-        border-radius: 24px;
-        padding: 44px 46px;
         position: relative;
         overflow: hidden;
-        margin-bottom: 28px;
-        box-shadow: var(--job-shadow);
-    }
-
-    .jobs-hero::before {
-        content: "";
-        position: absolute;
-        width: 260px;
-        height: 260px;
-        border-radius: 50%;
-        background: #EEF4FF;
-        top: -150px;
-        right: -90px;
-        opacity: .75;
+        margin-bottom: 22px;
+        padding: 40px 46px;
+        border: 1px solid #DCE7FB;
+        border-radius: 24px;
+        background: linear-gradient(120deg, #EAF1FF 0%, #F4F7FF 55%, #EEF3FF 100%);
+        box-shadow: var(--jobs-shadow);
     }
 
     .jobs-hero::after {
         content: "";
         position: absolute;
-        width: 190px;
-        height: 190px;
+        right: -90px;
+        top: 40px;
+        width: 260px;
+        height: 260px;
         border-radius: 50%;
-        background: #F3EEFF;
-        bottom: -130px;
-        left: -80px;
-        opacity: .55;
+        background: rgba(124, 77, 255, 0.07);
+        z-index: 0;
     }
 
-    .hero-grid {
+    .jobs-hero-grid {
         position: relative;
         z-index: 2;
         display: grid;
-        grid-template-columns: 1.15fr 1fr;
-        gap: 30px;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 40px;
         align-items: center;
     }
 
-    .hero-left {
-        min-width: 0;
-    }
+    .jobs-hero-content { min-width: 0; }
 
-    .hero-badge {
+    .jobs-label {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: #EAF1FF;
-        color: var(--job-primary);
-        border: 1px solid #D9E6FF;
-        padding: 7px 15px;
-        border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 700;
         margin-bottom: 18px;
+        padding: 6px 14px;
+        border: 1px solid #D9E6FF;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--jobs-primary);
+        font-size: 12px;
+        font-weight: 700;
     }
 
-    .hero-badge i {
-        font-size: 14px;
-    }
-
-    .hero-title {
-        font-size: 36px;
-        line-height: 1.18;
-        font-weight: 800;
+    .jobs-hero-title {
         margin: 0 0 14px;
-        letter-spacing: -0.7px;
-        color: var(--job-text);
+        color: var(--jobs-text);
+        font-size: 38px;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.6px;
     }
 
-    .hero-title span {
+    .jobs-hero-title span {
         display: block;
-        background: linear-gradient(
-            90deg,
-            var(--job-primary),
-            var(--job-purple)
-        );
+        background: linear-gradient(90deg, var(--jobs-primary), var(--jobs-purple));
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
     }
 
-    .hero-text {
-        margin: 0 0 25px;
-        font-size: 15px;
+    .jobs-hero-description {
+        max-width: 460px;
+        margin: 0 0 22px;
+        color: var(--jobs-muted);
+        font-size: 14.5px;
         line-height: 1.75;
-        color: var(--job-muted);
-        max-width: 520px;
     }
 
-    /* =========================================================
-       HERO SEARCH
-    ========================================================= */
+    /* ---------- hero search ---------- */
 
-    .hero-search {
+    .jobs-hero-search {
         display: flex;
         align-items: stretch;
         width: 100%;
-        max-width: 680px;
-        background: #fff;
-        border: 1px solid #DDE3EC;
-        border-radius: 13px;
+        max-width: 520px;
         padding: 5px;
+        border: 1px solid #D5E1FA;
+        border-radius: 12px;
+        background: #fff;
         box-shadow: 0 10px 24px rgba(31, 41, 55, .06);
     }
 
-    .search-field {
-        flex: 1;
+    .jobs-search-field {
         display: flex;
+        flex: 1;
         align-items: center;
-        gap: 9px;
-        padding: 0 12px;
+        gap: 8px;
         min-width: 0;
+        padding: 0 10px;
     }
 
-    .search-field i {
-        color: #9AA3B2;
-        font-size: 16px;
+    .jobs-search-field i {
         flex-shrink: 0;
+        color: #98A2B3;
+        font-size: 15px;
     }
 
-    .search-field input {
+    .jobs-search-field input {
         width: 100%;
-        border: none;
-        outline: none;
-        background: transparent;
-        color: var(--job-text);
-        font-size: 13px;
         min-width: 0;
         padding: 11px 0;
-    }
-
-    .search-field input::placeholder {
-        color: #9AA3B2;
-    }
-
-    .search-divider {
-        width: 1px;
-        background: #E7EBF1;
-        margin: 7px 0;
-    }
-
-    .hero-search button {
         border: 0;
-        background: var(--job-primary);
-        color: #fff;
+        border-radius: 0;
+        outline: none;
+        background: transparent;
+        color: var(--jobs-text);
+        font-family: inherit;
+        font-size: 13px;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .jobs-search-field input::placeholder { color: #98A2B3; }
+
+    .jobs-search-divider {
+        width: 1px;
+        margin: 8px 0;
+        background: #E7EBF1;
+    }
+
+    .jobs-hero-search button {
+        flex-shrink: 0;
+        padding: 0 20px;
+        border: 0;
         border-radius: 9px;
-        padding: 0 22px;
+        background: var(--jobs-primary);
+        color: #fff;
+        font-family: inherit;
         font-size: 13px;
         font-weight: 700;
+        white-space: nowrap;
         cursor: pointer;
         transition: .2s ease;
-        white-space: nowrap;
     }
 
-    .hero-search button:hover {
-        background: var(--job-primary-dark);
-        transform: translateY(-1px);
-    }
+    .jobs-hero-search button:hover { background: var(--jobs-primary-dark); }
 
-    /* =========================================================
-       POPULAR SEARCHES
-    ========================================================= */
-
-    .popular-searches {
+    .jobs-popular {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -225,1886 +245,1592 @@
         overflow-x: auto;
         white-space: nowrap;
         scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
     }
 
-    .popular-searches::-webkit-scrollbar {
-        display: none;
-    }
+    .jobs-popular::-webkit-scrollbar { display: none; }
 
-    .popular-searches > span {
-        color: #9AA3B2;
+    .jobs-popular > span {
+        flex-shrink: 0;
+        color: #98A2B3;
         font-size: 12px;
         font-weight: 600;
     }
 
-    .popular-searches a {
-        text-decoration: none;
-        color: #5F6877;
-        border: 1px solid #DDE3EC;
-        background: #fff;
-        padding: 6px 12px;
+    .jobs-popular a {
+        flex-shrink: 0;
+        padding: 5px 12px;
+        border: 1px solid #D5E1FA;
         border-radius: 999px;
-        font-size: 11px;
+        background: #fff;
+        color: #5F6877;
+        font-size: 11.5px;
+        text-decoration: none;
         transition: .2s ease;
     }
 
-    .popular-searches a:hover {
-        color: var(--job-primary);
-        border-color: #BFD4FF;
-        background: #F8FAFF;
+    .jobs-popular a:hover {
+        border-color: var(--jobs-primary);
+        color: var(--jobs-primary);
     }
 
-    /* =========================================================
-       HERO RIGHT
-    ========================================================= */
+    /* ---------- hero image ---------- */
 
-    .hero-right {
-        display: flex;
-        align-items: center;
-        gap: 25px;
-    }
-
-    .hero-visual {
+    .jobs-hero-visual {
         position: relative;
-        width: 175px;
-        height: 195px;
-        flex-shrink: 0;
-    }
-
-    .hero-visual-circle {
-        position: absolute;
-        top: 3px;
-        left: 9px;
-        width: 152px;
-        height: 152px;
-        border-radius: 50%;
-        background: linear-gradient(
-            135deg,
-            #EAF1FF,
-            #F3EEFF
-        );
-    }
-
-    .hero-visual-card {
-        position: absolute;
-        left: 34px;
-        top: 45px;
-        width: 108px;
-        height: 132px;
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 15px 32px rgba(31, 41, 55, .13);
-        padding: 15px;
-    }
-
-    .hero-card-top {
         display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 13px;
-    }
-
-    .hero-card-icon {
-        width: 25px;
-        height: 25px;
-        border-radius: 7px;
-        background: #EAF1FF;
-        color: var(--job-primary);
-        display: flex;
-        align-items: center;
         justify-content: center;
-        font-size: 12px;
-    }
-
-    .hero-card-small {
-        height: 5px;
-        border-radius: 4px;
-        background: #EEF1F6;
-        flex: 1;
-    }
-
-    .hero-visual-line {
-        height: 6px;
-        border-radius: 4px;
-        background: #EEF1F6;
-        margin-bottom: 9px;
-    }
-
-    .hero-visual-line.w-85 {
-        width: 85%;
-    }
-
-    .hero-visual-line.w-70 {
-        width: 70%;
-    }
-
-    .hero-visual-line.w-50 {
-        width: 50%;
-    }
-
-    .hero-visual-tag {
-        display: inline-block;
-        width: 48px;
-        height: 13px;
-        border-radius: 20px;
-        background: #EAF1FF;
-        margin-top: 2px;
-    }
-
-    .hero-visual-badge {
-        position: absolute;
-        right: -9px;
-        bottom: 18px;
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: var(--job-primary);
-        color: #fff;
-        display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 17px;
-        box-shadow: 0 8px 18px rgba(51,118,242,.30);
+        align-self: center;
     }
 
-    .hero-visual-check {
-        position: absolute;
-        top: 8px;
-        right: 3px;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: #E9FBF0;
-        border: 1px solid #CFF5DC;
-        color: var(--job-success);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 15px;
+    .jobs-hero-photo {
+        position: relative;
+        z-index: 2;
+        display: block;
+        height: 258px;
+        width: auto;
+        max-width: 100%;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        object-fit: cover;
     }
 
-    /* =========================================================
-       HERO FEATURES
-    ========================================================= */
+    /* ---------- hero features ---------- */
 
-    .hero-features {
+    .jobs-features {
+        justify-self: end;
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 22px;
     }
 
-    .hero-feature-item {
+    .jobs-feature {
         display: flex;
-        align-items: flex-start;
-        gap: 12px;
+        align-items: center;
+        gap: 14px;
     }
 
-    .hero-feature-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 11px;
+    .jobs-feature-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        width: 44px;
+        height: 44px;
         flex-shrink: 0;
+        border-radius: 50%;
+        font-size: 19px;
     }
 
-    .hero-feature-icon.icon-blue {
-        background: #EAF1FF;
-        color: var(--job-primary);
-    }
+    .jobs-feature-icon.blue   { background: #DDE9FF; color: var(--jobs-primary); }
+    .jobs-feature-icon.purple { background: #E9E1FF; color: var(--jobs-purple); }
+    .jobs-feature-icon.green  { background: #D9F5E5; color: var(--jobs-green); }
 
-    .hero-feature-icon.icon-purple {
-        background: #F3EEFF;
-        color: var(--job-purple);
-    }
-
-    .hero-feature-icon.icon-green {
-        background: #E9FBF0;
-        color: var(--job-success);
-    }
-
-    .hero-feature-title {
+    .jobs-feature-title {
+        margin-bottom: 2px;
+        color: var(--jobs-text);
         font-size: 13.5px;
         font-weight: 700;
-        color: var(--job-text);
-        margin-bottom: 2px;
     }
 
-    .hero-feature-text {
+    .jobs-feature-text {
+        color: var(--jobs-muted);
         font-size: 12px;
-        color: var(--job-muted);
         line-height: 1.5;
     }
 
     /* =========================================================
        STATS
-    ========================================================= */
+    ========================================================== */
 
     .jobs-stats {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 18px;
-        margin-bottom: 28px;
+        margin-bottom: 24px;
     }
 
-    .job-stat-card {
-        background: var(--job-card);
-        border: 1px solid var(--job-border);
-        border-radius: 18px;
-        padding: 21px 22px;
+    .jobs-stat {
         display: flex;
         align-items: center;
-        gap: 15px;
-        box-shadow: var(--job-shadow);
+        gap: 14px;
+        padding: 18px 20px;
+        border: 1px solid var(--jobs-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--jobs-shadow);
     }
 
-    .stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
+    .jobs-stat-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #EEF4FF;
-        color: var(--job-primary);
-        font-size: 21px;
+        width: 46px;
+        height: 46px;
         flex-shrink: 0;
+        border-radius: 12px;
+        background: #EAF1FF;
+        color: var(--jobs-primary);
+        font-size: 20px;
     }
 
-    .stat-value {
-        font-size: 24px;
+    .jobs-stat-icon.purple { background: #EEE8FF; color: var(--jobs-purple); }
+    .jobs-stat-icon.green  { background: #DDF5E6; color: var(--jobs-green); }
+
+    .jobs-stat-value {
+        margin-bottom: 3px;
+        color: var(--jobs-text);
+        font-size: 22px;
         line-height: 1;
         font-weight: 700;
-        color: var(--job-text);
-        margin-bottom: 5px;
     }
 
-    .stat-label {
-        font-size: 13px;
-        color: var(--job-muted);
+    .jobs-stat-label {
+        color: var(--jobs-muted);
+        font-size: 12.5px;
         font-weight: 500;
     }
 
     /* =========================================================
-       MAIN GRID
-    ========================================================= */
+       BODY LAYOUT
+    ========================================================== */
 
-    .jobs-body-grid {
+    .jobs-body {
         display: grid;
-        grid-template-columns: 272px 1fr;
-        gap: 22px;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 24px;
         align-items: start;
+        scroll-margin-top: 80px;
     }
 
     /* =========================================================
-       FILTER SIDEBAR
-    ========================================================= */
+       SIDEBAR
+    ========================================================== */
 
     .jobs-sidebar {
-        background: #fff;
-        border: 1px solid var(--job-border);
-        border-radius: 18px;
-        padding: 20px;
-        box-shadow: var(--job-shadow);
         position: sticky;
         top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
     }
 
-    .sidebar-header {
+    .jobs-filter {
+        padding: 20px;
+        border: 1px solid var(--jobs-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--jobs-shadow);
+    }
+
+    .jobs-filter-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid var(--job-border);
-        margin-bottom: 14px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #EEF2F7;
     }
 
-    .sidebar-title {
+    .jobs-filter-title {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 9px;
+        margin: 0;
+        color: var(--jobs-text);
         font-size: 15px;
         font-weight: 700;
-        color: var(--job-text);
     }
 
-    .sidebar-title i {
-        color: var(--job-primary);
-    }
+    .jobs-filter-title i { color: var(--jobs-primary); font-size: 15px; }
 
-    .clear-filters {
+    .jobs-clear {
+        color: var(--jobs-primary);
         font-size: 12.5px;
         font-weight: 600;
-        color: var(--job-primary);
         text-decoration: none;
     }
 
-    .clear-filters:hover {
-        text-decoration: underline;
+    .jobs-clear:hover { text-decoration: underline; }
+
+    .jobs-filter-section {
+        padding: 16px 0;
+        border-bottom: 1px solid #EEF2F7;
     }
 
-    .filter-block {
-        padding: 15px 0;
-        border-bottom: 1px solid #F0F2F6;
-    }
-
-    .filter-block:last-of-type {
+    .jobs-filter-section:last-of-type {
         border-bottom: none;
         padding-bottom: 4px;
     }
 
-    .filter-label {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .06em;
-        text-transform: uppercase;
-        color: #9AA3B2;
+    .jobs-filter-label {
+        display: block;
         margin-bottom: 10px;
+        color: var(--jobs-text);
+        font-size: 13.5px;
+        font-weight: 700;
     }
 
-    .filter-input {
-        width: 100%;
-        height: 40px;
-        border: 1px solid #DDE3EC;
-        border-radius: 9px;
-        padding: 0 12px;
-        font-size: 13px;
-        color: var(--job-text);
-        outline: none;
-        transition: .2s ease;
+    .jobs-input-wrap { position: relative; }
+
+    .jobs-input-wrap > i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #98A2B3;
+        font-size: 14px;
+        pointer-events: none;
     }
 
-    .filter-input:focus {
-        border-color: var(--job-primary);
-        box-shadow: 0 0 0 3px rgba(51,118,242,.10);
-    }
-
-    .filter-apply {
+    .jobs-filter-input {
+        display: block;
         width: 100%;
         height: 42px;
-        border: 0;
-        border-radius: 10px;
-        background: var(--job-primary);
-        color: #fff;
+        margin: 0;
+        padding: 0 12px 0 36px;
+        border: 1px solid #DDE3EC;
+        border-radius: 9px;
+        outline: none;
+        background: #fff;
+        color: var(--jobs-text);
+        font-family: inherit;
         font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        margin-top: 8px;
         transition: .2s ease;
+        -webkit-appearance: none;
+        appearance: none;
     }
 
-    .filter-apply:hover {
-        background: var(--job-primary-dark);
-        transform: translateY(-1px);
+    .jobs-filter-input::placeholder { color: #98A2B3; }
+
+    .jobs-filter-input:focus {
+        border-color: var(--jobs-primary);
+        box-shadow: 0 0 0 3px rgba(51, 118, 242, .10);
     }
 
-    /* =========================================================
-       QUICK LINKS
-    ========================================================= */
-
-    .sidebar-quick-links {
-        margin-top: 16px;
-        padding-top: 15px;
-        border-top: 1px solid var(--job-border);
-    }
-
-    .quick-link {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 9px;
-        border-radius: 9px;
-        text-decoration: none;
-        transition: .15s ease;
-    }
-
-    .quick-link:hover {
-        background: #F6F8FC;
-    }
-
-    .quick-link-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
+    .jobs-apply-button {
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
+        gap: 8px;
+        width: 100%;
+        height: 44px;
+        margin-top: 10px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--jobs-primary);
+        color: #fff;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(51, 118, 242, .22);
+        transition: .2s ease;
     }
 
-    .quick-link-icon.blue {
-        background: #EAF1FF;
-        color: var(--job-primary);
+    .jobs-apply-button:hover {
+        background: var(--jobs-primary-dark);
+        transform: translateY(-1px);
     }
 
-    .quick-link-icon.green {
-        background: #E9FBF0;
-        color: var(--job-success);
+    /* ---------- quick links ---------- */
+
+    .jobs-quick {
+        padding: 10px;
+        border: 1px solid var(--jobs-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--jobs-shadow);
     }
 
-    .quick-link-icon i {
-        font-size: 15px;
-    }
-
-    .quick-link-content {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .quick-link-title {
-        color: #4B5563;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .quick-link-text {
-        color: #9AA3B2;
-        font-size: 10px;
-        margin-top: 2px;
-    }
-
-    /* =========================================================
-       SIDEBAR STATUS NAV (Saved / Applied / Proposals /
-       Interviews / In Progress / Hired / Archived)
-    ========================================================= */
-
-    .sidebar-status-nav {
-        margin-top: 16px;
-        padding-top: 15px;
-        border-top: 1px solid var(--job-border);
-    }
-
-    .status-nav-link {
+    .jobs-quick-link {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 9px 10px;
-        border-radius: 9px;
+        gap: 11px;
+        padding: 9px;
+        border-radius: 10px;
         text-decoration: none;
-        color: #4B5563;
-        font-size: 12.5px;
-        font-weight: 600;
         transition: .15s ease;
     }
 
-    .status-nav-link:hover {
-        background: #F6F8FC;
-        color: var(--job-primary);
-    }
+    .jobs-quick-link:hover { background: #F6F8FC; }
 
-    .status-nav-link .status-nav-left {
+    .jobs-quick-icon {
         display: flex;
         align-items: center;
-        gap: 9px;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        font-size: 15px;
     }
 
-    .status-nav-link i {
-        font-size: 14px;
-        color: #9AA3B2;
-        width: 16px;
-        text-align: center;
+    .jobs-quick-icon.blue   { background: #EAF1FF; color: var(--jobs-primary); }
+    .jobs-quick-icon.green  { background: #DDF5E6; color: var(--jobs-green); }
+    .jobs-quick-icon.purple { background: #EEE8FF; color: var(--jobs-purple); }
+    .jobs-quick-icon.amber  { background: #FEF3E2; color: var(--jobs-amber); }
+
+    .jobs-quick-text-wrap { min-width: 0; flex: 1; }
+
+    .jobs-quick-title {
+        display: block;
+        color: var(--jobs-text);
+        font-size: 12.5px;
+        font-weight: 600;
     }
 
-    .status-nav-badge {
+    .jobs-quick-text {
+        display: block;
+        margin-top: 2px;
+        color: #98A2B3;
+        font-size: 11px;
+    }
+
+    .jobs-quick-count {
+        flex-shrink: 0;
+        padding: 2px 8px;
+        border-radius: 999px;
         font-size: 10.5px;
         font-weight: 700;
-        border-radius: 999px;
-        padding: 2px 8px;
         line-height: 1.5;
     }
 
-    .status-nav-badge.blue {
-        background: #EAF1FF;
-        color: var(--job-primary);
+    .jobs-quick-count.blue  { background: #EAF1FF; color: var(--jobs-primary); }
+    .jobs-quick-count.green { background: #DDF5E6; color: var(--jobs-green); }
+    .jobs-quick-count.amber { background: #FEF3E2; color: var(--jobs-amber); }
+    .jobs-quick-count.gray  { background: #F1F4F9; color: #6B7280; }
+
+    /* ---------- tips box ---------- */
+
+    .jobs-tips {
+        padding: 18px 20px;
+        border: 1px solid #DCE7FB;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #EAF1FF 0%, #F4F0FF 100%);
     }
 
-    .status-nav-badge.green {
-        background: #E9FBF0;
-        color: var(--job-success);
+    .jobs-tips-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
     }
 
-    .status-nav-badge.amber {
-        background: #FEF3E2;
-        color: var(--job-warning);
+    .jobs-tips-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--jobs-purple);
+        font-size: 15px;
+        box-shadow: 0 4px 10px rgba(124, 77, 255, .15);
     }
 
-    .status-nav-badge.gray {
-        background: #F1F4F9;
-        color: #6B7280;
+    .jobs-tips-title {
+        margin: 0;
+        color: var(--jobs-text);
+        font-size: 14.5px;
+        font-weight: 700;
     }
+
+    .jobs-tips-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .jobs-tips-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: var(--jobs-muted);
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .jobs-tips-list li i {
+        flex-shrink: 0;
+        margin-top: 2px;
+        color: var(--jobs-green);
+        font-size: 13px;
+    }
+
+    .jobs-tips-list strong { color: var(--jobs-text); font-weight: 600; }
 
     /* =========================================================
-       JOB SECTION HEADER
-    ========================================================= */
+       SECTION HEADER
+    ========================================================== */
+
+    .jobs-main { min-width: 0; }
 
     .jobs-section-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 15px;
-        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin: 0 0 16px;
     }
 
-    .section-heading {
+    .jobs-section-title {
         margin: 0;
-        font-size: 20px;
+        color: var(--jobs-text);
+        font-size: 19px;
         font-weight: 700;
-        color: var(--job-text);
     }
 
-    .section-subtitle {
-        margin: 4px 0 0;
-        font-size: 13px;
-        color: var(--job-muted);
+    .jobs-section-subtitle {
+        margin-top: 3px;
+        color: var(--jobs-muted);
+        font-size: 12.5px;
     }
 
-    .result-badge {
-        background: #fff;
-        border: 1px solid #DDE3EC;
-        border-radius: 999px;
-        color: #596273;
-        padding: 7px 12px;
-        font-size: 11px;
-        font-weight: 600;
+    .jobs-showing {
+        color: var(--jobs-muted);
+        font-size: 12px;
         white-space: nowrap;
     }
 
     /* =========================================================
-       JOB LIST
-    ========================================================= */
+       JOB CARDS
+    ========================================================== */
 
-    .jobs-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+    .jobs-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
     }
 
-    .student-job-card {
+    .jobs-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid var(--jobs-border);
+        border-radius: 14px;
         background: #fff;
-        border: 1px solid var(--job-border);
-        border-radius: 16px;
-        padding: 17px;
-        box-shadow: var(--job-shadow);
+        box-shadow: 0 3px 12px rgba(25, 45, 80, .03);
         transition: .2s ease;
     }
 
-    .student-job-card:hover {
-        border-color: #C9D6EE;
-        transform: translateY(-2px);
-        box-shadow: 0 12px 28px rgba(31,41,55,.10);
+    .jobs-card:hover {
+        transform: translateY(-3px);
+        border-color: #D5E1FA;
+        box-shadow: 0 12px 30px rgba(31, 65, 114, .09);
     }
 
-    .job-card-inner {
+    .jobs-card-top {
         display: flex;
-        align-items: flex-start;
-        gap: 14px;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
     }
 
-    .company-avatar {
-        width: 58px;
-        height: 58px;
-        border-radius: 13px;
-        background: #EEF4FF;
-        color: var(--job-primary);
+    .jobs-avatar {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 20px;
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #EAF1FF, #F3EEFF);
+        color: var(--jobs-primary);
+        font-size: 18px;
         font-weight: 800;
-        flex-shrink: 0;
     }
 
-    .job-card-content {
-        flex: 1;
+    .jobs-card-company {
         min-width: 0;
-    }
-
-    .job-card-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 14px;
-    }
-
-    .job-title-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        min-width: 0;
-    }
-
-    .job-title {
-        margin: 0;
-        color: var(--job-text);
-        font-size: 15px;
-        line-height: 1.4;
-        font-weight: 700;
-    }
-
-    .job-type {
-        display: inline-flex;
-        align-items: center;
-        background: #EAF1FF;
-        color: var(--job-primary);
-        border-radius: 999px;
-        padding: 4px 9px;
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-        white-space: nowrap;
-    }
-
-    .posted-time {
-        font-size: 11px;
-        color: #9AA3B2;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    .company-location {
-        margin: 5px 0 0;
+        color: var(--jobs-muted);
         font-size: 12px;
-        color: var(--job-muted);
-        line-height: 1.5;
+        line-height: 1.4;
     }
 
-    .company-location strong {
-        color: #4B5563;
+    .jobs-card-company strong {
+        display: block;
+        overflow: hidden;
+        color: var(--jobs-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .company-location .separator {
-        margin: 0 5px;
-        color: #C7CEDB;
+    .jobs-card-company span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    /* =========================================================
-       JOB TAGS
-    ========================================================= */
+    .jobs-card-time {
+        margin-left: auto;
+        flex-shrink: 0;
+        color: #98A2B3;
+        font-size: 10.5px;
+        white-space: nowrap;
+    }
 
-    .job-tags {
+    .jobs-card-badges {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 6px;
-        margin-top: 10px;
+        margin-bottom: 10px;
     }
 
-    .job-tag {
+    .jobs-badge {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        background: #F7F9FC;
-        border: 1px solid #E7EBF1;
+        padding: 3px 9px;
         border-radius: 999px;
-        color: #626C7C;
-        padding: 5px 9px;
         font-size: 9.5px;
         font-weight: 600;
+        white-space: nowrap;
     }
 
-    .job-tag.blue {
-        background: #EAF1FF;
-        border-color: #D9E6FF;
-        color: var(--job-primary);
-    }
+    .jobs-badge.type    { background: #E4EEFF; color: #2F6BE0; }
+    .jobs-badge.mode    { background: #EEE8FF; color: #6D3FE0; }
+    .jobs-badge.applied { background: #ECFDF5; color: #047857; }
 
-    /* =========================================================
-       JOB BOTTOM
-    ========================================================= */
-
-    .job-card-bottom {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-top: 13px;
-        padding-top: 12px;
-        border-top: 1px solid #F0F2F6;
-    }
-
-    .job-card-bottom-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .salary {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--job-success);
-        font-size: 12px;
+    .jobs-card-title {
+        display: -webkit-box;
+        margin: 0 0 10px;
+        overflow: hidden;
+        color: var(--jobs-text);
+        font-size: 14.5px;
+        line-height: 1.4;
         font-weight: 700;
+        word-break: break-word;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
     }
 
-    .salary.muted {
-        color: #9AA3B2;
-        font-weight: 500;
+    .jobs-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px;
+        color: #7A8394;
+        font-size: 12px;
     }
 
-    .salary i {
+    .jobs-meta div {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .jobs-meta i {
+        flex-shrink: 0;
+        color: var(--jobs-primary);
         font-size: 13px;
     }
 
-    .view-job-btn {
+    .jobs-meta .is-salary { color: var(--jobs-green); font-weight: 700; }
+    .jobs-meta .is-salary i { color: var(--jobs-green); }
+
+    .jobs-skill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 12px;
+    }
+
+    .jobs-skill {
+        padding: 3px 9px;
+        border: 1px solid #E7EBF1;
+        border-radius: 999px;
+        background: #F7F9FC;
+        color: #626C7C;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    /* ---------- card actions (view + save) ---------- */
+
+    .jobs-card-actions {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 4px;
+    }
+
+    .jobs-view-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 7px;
-        min-height: 36px;
-        padding: 0 15px;
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+        height: 38px;
         border: 0;
-        border-radius: 9px;
-        background: var(--job-primary);
-        color: #fff;
-        font-size: 12px;
+        border-radius: 8px;
+        background: var(--jobs-primary);
+        color: #fff !important;
+        font-family: inherit;
+        font-size: 12.5px;
         font-weight: 600;
+        text-decoration: none;
         cursor: pointer;
         transition: .2s ease;
     }
 
-    .view-job-btn:hover {
-        background: var(--job-primary-dark);
-        color: #fff;
-        transform: translateY(-1px);
-    }
+    .jobs-view-btn:hover { background: var(--jobs-primary-dark); }
 
-    .view-job-btn i {
-        font-size: 12px;
-    }
+    .jobs-view-btn.is-green { background: var(--jobs-green); }
+    .jobs-view-btn.is-green:hover { background: #12853D; }
 
-    /* APPLIED BADGE (shown on the job card once the student has applied) */
+    /* ---------- save button ---------- */
 
-    .applied-badge {
+    .jobs-save-btn {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: #E9FBF0;
-        border: 1px solid #CFF5DC;
-        color: var(--job-success);
-        border-radius: 999px;
-        padding: 7px 12px;
-        font-size: 11px;
-        font-weight: 700;
-        white-space: nowrap;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid #DDE3EC;
+        border-radius: 8px;
+        background: #fff;
+        color: #667085;
+        font-size: 16px;
+        cursor: pointer;
+        transition: .2s ease;
     }
 
-    .applied-badge i {
-        font-size: 12px;
+    .jobs-save-btn:hover {
+        border-color: var(--jobs-primary);
+        background: #EAF1FF;
+        color: var(--jobs-primary);
+    }
+
+    .jobs-save-btn.is-saved {
+        border-color: #CFE0FF;
+        background: #EAF1FF;
+        color: var(--jobs-primary);
+    }
+
+    .jobs-save-btn.is-loading {
+        opacity: .6;
+        cursor: wait;
+        pointer-events: none;
     }
 
     /* =========================================================
        EMPTY STATE
-    ========================================================= */
+    ========================================================== */
 
-    .empty-jobs {
+    .jobs-empty {
+        padding: 45px 20px;
+        border: 1px solid var(--jobs-border);
+        border-radius: 14px;
         background: #fff;
-        border: 1px dashed #D8DEE8;
-        border-radius: 20px;
-        padding: 55px 20px;
         text-align: center;
     }
 
-    .empty-icon {
-        width: 70px;
-        height: 70px;
-        margin: 0 auto 15px;
-        border-radius: 20px;
+    .jobs-empty-icon {
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
         background: #EEF4FF;
-        color: var(--job-primary);
-        font-size: 30px;
+        color: var(--jobs-primary);
+        font-size: 25px;
     }
 
-    .empty-jobs h3 {
-        font-size: 18px;
-        color: var(--job-text);
+    .jobs-empty h5 {
+        margin-bottom: 7px;
+        color: var(--jobs-text);
+        font-size: 17px;
         font-weight: 700;
-        margin: 0 0 6px;
     }
 
-    .empty-jobs p {
-        color: var(--job-muted);
+    .jobs-empty p {
+        margin: 0 0 16px;
+        color: var(--jobs-muted);
         font-size: 13px;
-        margin: 0 0 17px;
     }
 
-    .empty-jobs a {
+    .jobs-empty .jobs-view-btn {
         display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        background: var(--job-primary);
-        color: #fff;
-        text-decoration: none;
-        padding: 10px 17px;
-        border-radius: 9px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .empty-jobs a:hover {
-        background: var(--job-primary-dark);
-        color: #fff;
+        width: auto;
+        flex: none;
+        padding: 0 20px;
     }
 
     /* =========================================================
        PAGINATION
-    ========================================================= */
+    ========================================================== */
 
-    .student-pagination {
+    .jobs-pagination {
+        display: flex;
+        justify-content: center;
         margin-top: 26px;
-        display: flex;
-        justify-content: center;
+        overflow-x: auto;
     }
 
-    .student-pagination nav {
-        display: flex;
+    .jobs-pagination nav { max-width: 100%; }
+
+    .jobs-pagination .pagination {
+        flex-wrap: wrap;
         justify-content: center;
+        gap: 6px;
+        margin-bottom: 0;
     }
 
-    .student-pagination .pagination {
-        gap: 5px;
+    .jobs-pagination .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 8px;
         margin: 0;
+        border: 1px solid #E0E6F0 !important;
+        border-radius: 8px !important;
+        background: #fff;
+        color: var(--jobs-text);
+        font-size: 13px;
+        box-shadow: none;
     }
 
-    .student-pagination .page-link {
-        border: 1px solid #DDE3EC;
-        border-radius: 9px !important;
-        color: #4B5563;
-        font-size: 12px;
-        min-width: 38px;
-        text-align: center;
-    }
-
-    .student-pagination .page-item.active .page-link {
-        background: var(--job-primary);
-        border-color: var(--job-primary);
+    .jobs-pagination .page-item.active .page-link {
+        background: var(--jobs-primary);
+        border-color: var(--jobs-primary) !important;
         color: #fff;
     }
 
-    /* =========================================================
-       JOB MODAL
-    ========================================================= */
+    .jobs-pagination .page-item.disabled .page-link {
+        color: #B5BDCB;
+        background: #fff;
+    }
 
-    .student-job-modal {
+    /* =========================================================
+       MODAL
+    ========================================================== */
+
+    .job-modal {
         display: none;
         position: fixed;
         inset: 0;
         z-index: 9999;
-        background: rgba(15, 23, 42, .55);
-        backdrop-filter: blur(4px);
         align-items: center;
         justify-content: center;
         padding: 20px;
+        background: rgba(15, 23, 42, .55);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
     }
 
-    .student-job-modal.active {
-        display: flex;
-    }
+    .job-modal.active { display: flex; }
 
-    .student-modal-box {
+    .job-modal-box {
+        position: relative;
         width: 100%;
         max-width: 680px;
         max-height: 88vh;
-        overflow-y: auto;
-        background: #fff;
-        border-radius: 20px;
         padding: 26px;
-        position: relative;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        border-radius: 20px;
+        background: #fff;
         box-shadow: 0 25px 70px rgba(15, 23, 42, .22);
     }
 
-    .student-modal-close {
+    .job-modal-close {
         position: absolute;
         top: 15px;
         right: 15px;
-        width: 35px;
-        height: 35px;
-        border: 1px solid #DDE3EC;
-        background: #fff;
-        border-radius: 9px;
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 35px;
+        height: 35px;
+        border: 1px solid #DDE3EC;
+        border-radius: 9px;
+        background: #fff;
         color: #64748B;
         cursor: pointer;
-        transition: .2s ease;
     }
 
-    .student-modal-close:hover {
-        background: #F6F8FC;
-        color: var(--job-text);
-    }
-
-    .student-modal-close i {
-        font-size: 16px;
-    }
-
-    .modal-header {
+    .job-modal-header {
         display: flex;
         align-items: center;
         gap: 14px;
         padding-right: 45px;
     }
 
-    .modal-company-avatar {
-        width: 58px;
-        height: 58px;
-        border-radius: 13px;
-        background: #EEF4FF;
-        color: var(--job-primary);
+    .job-modal-avatar {
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #EAF1FF, #F3EEFF);
+        color: var(--jobs-primary);
         font-size: 21px;
         font-weight: 800;
-        flex-shrink: 0;
     }
 
-    .modal-header h2 {
+    .job-modal-header > div:last-child { min-width: 0; }
+
+    .job-modal-header h2 {
         margin: 0;
-        color: var(--job-text);
+        color: var(--jobs-text);
         font-size: 20px;
         line-height: 1.3;
-        font-weight: 750;
+        font-weight: 700;
+        word-break: break-word;
     }
 
-    .modal-header p {
+    .job-modal-header p {
         margin: 5px 0 0;
-        color: var(--job-muted);
+        color: var(--jobs-muted);
         font-size: 12px;
     }
 
-    .modal-info-grid {
+    .job-modal-info-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
         margin-top: 22px;
     }
 
-    .info-box {
-        background: #F7F9FC;
+    .job-info-box {
+        min-width: 0;
+        padding: 13px;
         border: 1px solid #EEF1F5;
         border-radius: 11px;
-        padding: 13px;
-        min-width: 0;
+        background: #F7F9FC;
     }
 
-    .info-box.full {
-        grid-column: 1 / -1;
-    }
+    .job-info-box.full { grid-column: 1 / -1; }
 
-    .info-box span {
+    .job-info-box span {
         display: block;
-        color: #9AA3B2;
-        font-size: 8px;
-        text-transform: uppercase;
-        font-weight: 750;
-        letter-spacing: .08em;
         margin-bottom: 5px;
+        color: #98A2B3;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
     }
 
-    .info-box strong {
+    .job-info-box strong {
         display: block;
         color: #334155;
-        font-size: 12px;
+        font-size: 12.5px;
         line-height: 1.5;
         word-break: break-word;
     }
 
-    .modal-section {
-        margin-top: 21px;
-    }
+    .job-modal-section { margin-top: 21px; }
 
-    .modal-section h4 {
+    .job-modal-section h4 {
         margin: 0 0 10px;
-        color: var(--job-text);
-        font-size: 13px;
-        font-weight: 750;
+        color: var(--jobs-text);
+        font-size: 13.5px;
+        font-weight: 700;
     }
 
-    .modal-section > p {
+    .job-modal-section > p {
         margin: 0;
-        color: var(--job-muted);
+        color: var(--jobs-muted);
         font-size: 12.5px;
         line-height: 1.75;
         white-space: pre-line;
+        word-break: break-word;
     }
 
-    .modal-skills {
+    .job-modal-skills {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
     }
 
-    .modal-skills span {
-        background: #EAF1FF;
-        border: 1px solid #D9E6FF;
-        color: var(--job-primary);
-        border-radius: 999px;
+    .job-modal-skills span {
         padding: 6px 10px;
-        font-size: 9.5px;
+        border: 1px solid #D9E6FF;
+        border-radius: 999px;
+        background: #EAF1FF;
+        color: var(--jobs-primary);
+        font-size: 10.5px;
         font-weight: 600;
     }
 
-    .modal-footer {
-        border-top: 1px solid #EEF1F5;
-        margin-top: 23px;
-        padding-top: 16px;
+    .job-modal-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        background: #ECFDF5;
+        color: #047857;
+    }
+
+    .job-modal-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
         flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 23px;
+        padding-top: 16px;
+        border-top: 1px solid #EEF1F5;
     }
 
-    .modal-footer-actions {
+    .job-modal-posted { color: #98A2B3; font-size: 11px; }
+
+    .job-modal-actions {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
     }
 
-    .modal-posted {
-        color: #9AA3B2;
-        font-size: 10px;
-    }
-
-    .modal-close-btn {
-        border: 0;
-        background: #F1F4F9;
-        color: #4B5563;
-        border-radius: 9px;
-        padding: 9px 18px;
-        font-size: 11px;
-        font-weight: 650;
-        cursor: pointer;
-        transition: .2s ease;
-    }
-
-    .modal-close-btn:hover {
-        background: #E5E9F0;
-    }
-
-    /* APPLY BUTTON INSIDE THE VIEW DETAILS MODAL */
-
-    .modal-apply-btn {
-        border: 0;
-        background: var(--job-primary);
-        color: #fff;
-        border-radius: 9px;
-        padding: 9px 20px;
-        font-size: 11.5px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: .2s ease;
+    .job-modal-btn {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--jobs-primary);
+        color: #fff;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s ease;
     }
 
-    .modal-apply-btn:hover:not(:disabled) {
-        background: var(--job-primary-dark);
-        transform: translateY(-1px);
+    .job-modal-btn:hover:not(:disabled) {
+        background: var(--jobs-primary-dark);
+        color: #fff;
     }
 
-    .modal-apply-btn:disabled,
-    .modal-apply-btn.applied {
-        background: #E9FBF0;
-        color: var(--job-success);
+    .job-modal-btn.secondary {
+        border: 1px solid #DDE3EC;
+        background: #fff;
+        color: #64748B;
+    }
+
+    .job-modal-btn.secondary:hover { background: #F6F8FC; color: var(--jobs-text); }
+
+    .job-modal-btn.loading { opacity: .7; cursor: wait; }
+
+    .job-modal-btn.applied,
+    .job-modal-btn:disabled.applied {
+        background: #ECFDF5;
+        color: #047857;
         cursor: default;
-        transform: none;
     }
 
-    .modal-apply-btn.loading {
-        opacity: .7;
+    /* save button inside the modal footer */
+    .job-modal-btn.save-btn.is-saved {
+        border-color: #CFE0FF;
+        background: #EAF1FF;
+        color: var(--jobs-primary);
+    }
+
+    .job-modal-btn.save-btn.is-loading {
+        opacity: .6;
         cursor: wait;
+        pointer-events: none;
     }
 
     /* =========================================================
        RESPONSIVE
-    ========================================================= */
+    ========================================================== */
 
     @media (max-width: 1100px) {
 
-        .jobs-body-grid {
+        .jobs-hero { padding: 34px 28px; }
+
+        .jobs-hero-grid {
             grid-template-columns: 1fr;
+            gap: 20px;
+            text-align: center;
         }
 
-        .jobs-sidebar {
-            position: static;
+        .jobs-hero-description,
+        .jobs-hero-search { margin-left: auto; margin-right: auto; }
+
+        .jobs-popular { justify-content: center; }
+
+        .jobs-hero-visual { order: 3; margin-top: 6px; }
+
+        .jobs-features {
+            order: 2;
+            justify-self: stretch;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
         }
 
-        .hero-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .hero-right {
+        .jobs-feature {
+            flex-direction: column;
             justify-content: flex-start;
+            gap: 10px;
+            padding: 16px 12px;
+            border: 1px solid #E1EAFA;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .7);
+            text-align: center;
         }
+
+        .jobs-body { grid-template-columns: 1fr; }
+
+        .jobs-sidebar { position: static; }
+
+        .jobs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 768px) {
 
-        .student-jobs-page {
-            padding: 20px 0 40px;
+        .jobs-page input:not([type="radio"]):not([type="checkbox"]),
+        .jobs-page select,
+        .jobs-page textarea,
+        .jobs-filter-input,
+        .jobs-search-field input {
+            font-size: 16px !important;
         }
 
-        .jobs-page-container {
-            width: min(100% - 24px, 1320px);
-        }
+        .jobs-page { padding: 16px 12px 32px; }
 
         .jobs-hero {
-            padding: 29px 24px;
+            padding: 28px 20px;
             border-radius: 19px;
+            margin-bottom: 18px;
         }
 
-        .hero-title {
-            font-size: 28px;
-        }
+        .jobs-hero-title { font-size: 27px; }
 
-        .hero-text {
-            font-size: 13px;
-        }
+        .jobs-hero-description { font-size: 14px; }
 
-        .hero-right {
-            flex-wrap: wrap;
-        }
+        .jobs-hero-photo { height: 240px; }
 
-        .jobs-stats {
-            grid-template-columns: 1fr;
-        }
+        .jobs-stats { grid-template-columns: 1fr; gap: 12px; }
 
-        .jobs-section-header {
-            align-items: flex-start;
-        }
+        .jobs-body { gap: 18px; }
 
-        .job-card-inner {
-            gap: 12px;
-        }
+        .jobs-grid { gap: 16px; }
 
-        .company-avatar {
-            width: 52px;
-            height: 52px;
-            font-size: 18px;
-        }
+        .jobs-filter { padding: 16px; }
 
-        .job-card-top {
-            flex-direction: column;
-            gap: 4px;
-        }
+        .jobs-filter-input { height: 44px; }
 
-        .posted-time {
-            order: -1;
-        }
+        .jobs-apply-button { height: 46px; }
+
+        .jobs-apply-button:hover,
+        .jobs-card:hover { transform: none; }
+
+        .jobs-view-btn { height: 44px; }
+
+        .jobs-save-btn { width: 44px; height: 44px; }
     }
 
     @media (max-width: 600px) {
 
-        .hero-search {
+        .jobs-hero-search {
             flex-direction: column;
             gap: 2px;
-            padding: 5px;
         }
 
-        .search-divider {
-            display: none;
+        .jobs-search-divider { display: none; }
+
+        .jobs-search-field { border-bottom: 1px solid #F0F2F6; }
+
+        .jobs-hero-search button { height: 46px; margin-top: 4px; }
+
+        .jobs-features { grid-template-columns: 1fr; gap: 10px; }
+
+        .jobs-feature { padding: 14px 16px; }
+
+        .jobs-hero-visual { display: none; }
+
+        .jobs-section-title { font-size: 18px; }
+
+        .jobs-grid { grid-template-columns: 1fr; }
+
+        /* modal */
+        .job-modal {
+            padding: 12px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         }
 
-        .search-field {
-            border-bottom: 1px solid #F0F2F6;
-            padding: 0 10px;
-        }
-
-        .hero-search button {
-            height: 41px;
-            margin-top: 4px;
-        }
-
-        .hero-features {
-            width: 100%;
-        }
-
-        .hero-visual {
-            display: none;
-        }
-
-        .jobs-section-header {
-            flex-direction: column;
-        }
-
-        .result-badge {
-            align-self: flex-start;
-        }
-
-        .student-job-card {
-            padding: 15px;
-        }
-
-        .job-card-inner {
-            align-items: flex-start;
-        }
-
-        .company-avatar {
-            width: 46px;
-            height: 46px;
-            border-radius: 11px;
-            font-size: 16px;
-        }
-
-        .job-title {
-            font-size: 14px;
-        }
-
-        .job-card-bottom {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-
-        .job-card-bottom-actions {
-            width: 100%;
-        }
-
-        .view-job-btn {
-            width: 100%;
-        }
-
-        .modal-info-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .info-box.full {
-            grid-column: auto;
-        }
-
-        .student-modal-box {
+        .job-modal-box {
+            max-height: 92vh;
+            max-height: 92dvh;
             padding: 21px 17px;
             border-radius: 16px;
         }
 
-        .modal-footer {
-            align-items: flex-start;
-            flex-direction: column;
+        .job-modal-close { width: 40px; height: 40px; top: 12px; right: 12px; }
+
+        .job-modal-header { gap: 11px; }
+
+        .job-modal-avatar { width: 46px; height: 46px; font-size: 17px; }
+
+        .job-modal-header h2 { font-size: 17px; }
+
+        .job-modal-info-grid { grid-template-columns: 1fr; }
+
+        .job-info-box.full { grid-column: auto; }
+
+        .job-modal-footer { align-items: stretch; flex-direction: column; }
+
+        .job-modal-actions {
+            width: 100%;
+            flex-direction: column-reverse;
+            align-items: stretch;
         }
 
-        .modal-footer-actions {
+        .job-modal-btn {
             width: 100%;
-        }
-
-        .modal-apply-btn,
-        .modal-close-btn {
-            width: 100%;
-            justify-content: center;
+            min-height: 44px;
+            font-size: 13px;
         }
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 480px) {
 
-        .jobs-hero {
-            padding: 25px 18px;
-        }
+        .jobs-hero { padding: 24px 18px; }
 
-        .hero-title {
-            font-size: 25px;
-        }
+        .jobs-hero-title { font-size: 24px; }
 
-        .hero-badge {
-            font-size: 11px;
-        }
+        .jobs-hero-description { font-size: 13px; margin-bottom: 20px; }
+    }
 
-        .jobs-page-container {
-            width: calc(100% - 18px);
-        }
+    @media (max-width: 360px) {
 
-        .jobs-sidebar {
-            padding: 16px;
-        }
+        .jobs-page { padding: 14px 8px 28px; }
     }
 </style>
 
-{{-- Holds the CSRF token for the AJAX apply call below --}}
+{{-- Holds the CSRF token for the AJAX calls below --}}
 <div id="csrf-holder" data-token="{{ csrf_token() }}" style="display:none;"></div>
 
-<div class="student-jobs-page">
+{{-- Toast for save / unsave feedback --}}
+<div class="jobs-toast" id="jobs-toast" role="status" aria-live="polite">
+    <i class="bi bi-bookmark-check-fill" id="jobs-toast-icon"></i>
+    <span id="jobs-toast-text"></span>
+</div>
 
-    <div class="jobs-page-container">
+<div class="jobs-page">
 
-        {{-- =====================================================
-             HERO
-        ====================================================== --}}
+    {{-- =====================================================
+         FLASH MESSAGES
+    ====================================================== --}}
+    @if(session('success'))
+        <div class="jobs-flash success">
+            <i class="bi bi-check-circle-fill"></i>
+            {{ session('success') }}
+        </div>
+    @endif
 
-        <section class="jobs-hero">
-
-            <div class="hero-grid">
-
-                <div class="hero-left">
-
-                    <div class="hero-badge">
-                        <i class="bi bi-briefcase-fill"></i>
-                        {{ number_format($jobs->total()) }}+ Job Opportunities
-                    </div>
-
-                    <h1 class="hero-title">
-                        Find Your Next Job,
-                        <span>Build Your Future</span>
-                    </h1>
-
-                    <p class="hero-text">
-                        Discover career opportunities from leading employers.
-                        Find the right job for your skills, experience and
-                        professional goals.
-                    </p>
+    @if(session('error'))
+        <div class="jobs-flash error">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            {{ session('error') }}
+        </div>
+    @endif
 
 
-                    {{-- SEARCH --}}
+    {{-- =====================================================
+         HERO
+    ====================================================== --}}
+    <div class="jobs-hero">
 
-                    <form
-                        method="GET"
-                        action="{{ route('student.jobs.index') }}"
-                        class="hero-search"
-                    >
+        <div class="jobs-hero-grid">
 
-                        <div class="search-field">
+            {{-- CONTENT --}}
+            <div class="jobs-hero-content">
 
-                            <i class="bi bi-search"></i>
-
-                            <input
-                                type="text"
-                                name="search"
-                                value="{{ request('search') }}"
-                                placeholder="Job title or keywords..."
-                            >
-
-                        </div>
-
-
-                        <div class="search-divider"></div>
-
-
-                        <div class="search-field">
-
-                            <i class="bi bi-geo-alt"></i>
-
-                            <input
-                                type="text"
-                                name="city"
-                                value="{{ request('city') }}"
-                                placeholder="City or location..."
-                            >
-
-                        </div>
-
-
-                        <button type="submit">
-                            <i class="bi bi-search me-1"></i>
-                            Search Jobs
-                        </button>
-
-                    </form>
-
-
-                    {{-- POPULAR SEARCHES --}}
-
-                    <div class="popular-searches">
-
-                        <span>Popular:</span>
-
-                        @foreach([
-                            'Web Developer',
-                            'Flutter Developer',
-                            'Data Analyst'
-                        ] as $tag)
-
-                            <a href="{{ route('student.jobs.index', ['search' => $tag]) }}">
-                                {{ $tag }}
-                            </a>
-
-                        @endforeach
-
-                    </div>
-
+                <div class="jobs-label">
+                    <i class="bi bi-briefcase-fill"></i>
+                    {{ number_format($jobs->total()) }}+ Job Opportunities
                 </div>
 
+                <h1 class="jobs-hero-title">
+                    Find Your Next Job,
+                    <span>Build Your Future</span>
+                </h1>
 
-                {{-- HERO RIGHT --}}
+                <p class="jobs-hero-description">
+                    Discover career opportunities from leading employers.
+                    Find the right job for your skills, experience and
+                    professional goals.
+                </p>
 
-                <div class="hero-right">
+                {{-- SEARCH --}}
+                <form
+                    method="GET"
+                    action="{{ route('student.jobs.index') }}"
+                    class="jobs-hero-search"
+                >
 
-                    <div class="hero-visual">
-
-                        <div class="hero-visual-circle"></div>
-
-
-                        <div class="hero-visual-card">
-
-                            <div class="hero-card-top">
-
-                                <div class="hero-card-icon">
-                                    <i class="bi bi-briefcase-fill"></i>
-                                </div>
-
-                                <div class="hero-card-small"></div>
-
-                            </div>
-
-
-                            <div class="hero-visual-line w-85"></div>
-                            <div class="hero-visual-line w-70"></div>
-                            <div class="hero-visual-line w-50"></div>
-
-                            <span class="hero-visual-tag"></span>
-
-                        </div>
-
-
-                        <div class="hero-visual-badge">
-                            <i class="bi bi-person-check-fill"></i>
-                        </div>
-
-
-                        <div class="hero-visual-check">
-                            <i class="bi bi-check-lg"></i>
-                        </div>
-
+                    <div class="jobs-search-field">
+                        <i class="bi bi-search"></i>
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ request('search') }}"
+                            placeholder="Job title or keywords..."
+                            autocomplete="off"
+                            enterkeyhint="search"
+                        >
                     </div>
 
+                    <div class="jobs-search-divider"></div>
 
-                    {{-- HERO FEATURES --}}
-
-                    <div class="hero-features">
-
-                        <div class="hero-feature-item">
-
-                            <div class="hero-feature-icon icon-blue">
-                                <i class="bi bi-search"></i>
-                            </div>
-
-                            <div>
-
-                                <div class="hero-feature-title">
-                                    Discover Opportunities
-                                </div>
-
-                                <div class="hero-feature-text">
-                                    Find jobs that match your skills and interests
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="hero-feature-item">
-
-                            <div class="hero-feature-icon icon-purple">
-                                <i class="bi bi-buildings"></i>
-                            </div>
-
-                            <div>
-
-                                <div class="hero-feature-title">
-                                    Explore Employers
-                                </div>
-
-                                <div class="hero-feature-text">
-                                    Discover companies and exciting career paths
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="hero-feature-item">
-
-                            <div class="hero-feature-icon icon-green">
-                                <i class="bi bi-graph-up-arrow"></i>
-                            </div>
-
-                            <div>
-
-                                <div class="hero-feature-title">
-                                    Grow Your Career
-                                </div>
-
-                                <div class="hero-feature-text">
-                                    Take the next step toward your professional goals
-                                </div>
-
-                            </div>
-
-                        </div>
-
+                    <div class="jobs-search-field">
+                        <i class="bi bi-geo-alt"></i>
+                        <input
+                            type="text"
+                            name="city"
+                            value="{{ request('city') }}"
+                            placeholder="City..."
+                            autocomplete="off"
+                            enterkeyhint="search"
+                        >
                     </div>
 
-                </div>
+                    <button type="submit">Search</button>
 
-            </div>
+                </form>
 
-        </section>
+                {{-- POPULAR --}}
+                <div class="jobs-popular">
+                    <span>Popular:</span>
 
-
-        {{-- =====================================================
-             STATS
-        ====================================================== --}}
-
-        <div class="jobs-stats">
-
-            <div class="job-stat-card">
-
-                <div class="stat-icon">
-                    <i class="bi bi-briefcase"></i>
-                </div>
-
-                <div>
-
-                    <div class="stat-value">
-                        {{ number_format($jobs->total()) }}
-                    </div>
-
-                    <div class="stat-label">
-                        Available Jobs
-                    </div>
-
+                    @foreach(['Web Developer', 'Flutter Developer',] as $tag)
+                        <a href="{{ route('student.jobs.index', ['search' => $tag]) }}">
+                            {{ $tag }}
+                        </a>
+                    @endforeach
                 </div>
 
             </div>
 
 
-            <div class="job-stat-card">
-
-                <div class="stat-icon">
-                    <i class="bi bi-building"></i>
-                </div>
-
-                <div>
-
-                    <div class="stat-value">
-                        {{ $jobs->count() }}
-                    </div>
-
-                    <div class="stat-label">
-                        Jobs Showing
-                    </div>
-
-                </div>
-
+            {{-- HERO IMAGE --}}
+            <div class="jobs-hero-visual">
+                <img
+                    src="{{ asset('assets/img/kipo.webp') }}"
+                    alt="Job opportunities"
+                    class="jobs-hero-photo"
+                    onerror="this.style.display='none'"
+                >
             </div>
 
 
-            <div class="job-stat-card">
+            {{-- FEATURES --}}
+            <div class="jobs-features">
 
-                <div class="stat-icon">
-                    <i class="bi bi-geo-alt"></i>
+                <div class="jobs-feature">
+                    <div class="jobs-feature-icon blue">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <div>
+                        <div class="jobs-feature-title">Discover Opportunities</div>
+                        <div class="jobs-feature-text">Find jobs that match your skills</div>
+                    </div>
                 </div>
 
-                <div>
-
-                    <div class="stat-value">
-                        {{ request('city') ? '1' : 'All' }}
+                <div class="jobs-feature">
+                    <div class="jobs-feature-icon purple">
+                        <i class="bi bi-buildings"></i>
                     </div>
-
-                    <div class="stat-label">
-                        Location Search
+                    <div>
+                        <div class="jobs-feature-title">Explore Employers</div>
+                        <div class="jobs-feature-text">Discover companies and career paths</div>
                     </div>
+                </div>
 
+                <div class="jobs-feature">
+                    <div class="jobs-feature-icon green">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div>
+                        <div class="jobs-feature-title">Grow Your Career</div>
+                        <div class="jobs-feature-text">Take the next step toward your goals</div>
+                    </div>
                 </div>
 
             </div>
 
         </div>
 
-
-        {{-- =====================================================
-             BODY
-        ====================================================== --}}
-
-        <div class="jobs-body-grid">
+    </div>
 
 
-            {{-- =================================================
-                 LEFT FILTER
-            ================================================== --}}
+    {{-- =====================================================
+         STATS
+    ====================================================== --}}
+    <div class="jobs-stats">
 
-            <aside class="jobs-sidebar">
+        <div class="jobs-stat">
+            <div class="jobs-stat-icon">
+                <i class="bi bi-briefcase"></i>
+            </div>
+            <div>
+                <div class="jobs-stat-value">{{ number_format($jobs->total()) }}</div>
+                <div class="jobs-stat-label">Available Jobs</div>
+            </div>
+        </div>
 
-                <form
-                    method="GET"
-                    action="{{ route('student.jobs.index') }}"
-                >
+        <div class="jobs-stat">
+            <div class="jobs-stat-icon purple">
+                <i class="bi bi-building"></i>
+            </div>
+            <div>
+                <div class="jobs-stat-value">{{ $jobs->count() }}</div>
+                <div class="jobs-stat-label">Jobs Showing</div>
+            </div>
+        </div>
 
-                    <div class="sidebar-header">
+        <div class="jobs-stat">
+            <div class="jobs-stat-icon green">
+                <i class="bi bi-geo-alt"></i>
+            </div>
+            <div>
+                <div class="jobs-stat-value">{{ request('city') ? '1' : 'All' }}</div>
+                <div class="jobs-stat-label">Location Search</div>
+            </div>
+        </div>
 
-                        <div class="sidebar-title">
-
-                            <i class="bi bi-sliders"></i>
-
-                            Filters
-
-                        </div>
+    </div>
 
 
-                        @if(request()->hasAny(['search', 'city']))
+    {{-- =====================================================
+         BODY: SIDEBAR + GRID
+    ====================================================== --}}
+    <div class="jobs-body" id="available-jobs">
 
-                            <a
-                                href="{{ route('student.jobs.index') }}"
-                                class="clear-filters"
-                            >
-                                Clear all
-                            </a>
+        {{-- ================= SIDEBAR ================= --}}
+        <div class="jobs-sidebar">
 
-                        @endif
+            {{-- FILTER --}}
+            <aside class="jobs-filter">
 
-                    </div>
+                <div class="jobs-filter-header">
 
+                    <h3 class="jobs-filter-title">
+                        <i class="bi bi-sliders"></i>
+                        Filters
+                    </h3>
+
+                    @if(request()->hasAny(['search', 'city']))
+                        <a href="{{ route('student.jobs.index') }}" class="jobs-clear">Clear all</a>
+                    @endif
+
+                </div>
+
+                <form method="GET" action="{{ route('student.jobs.index') }}">
 
                     {{-- SEARCH --}}
+                    <div class="jobs-filter-section">
+                        <label class="jobs-filter-label">Search Jobs</label>
 
-                    <div class="filter-block">
-
-                        <div class="filter-label">
-                            Search Jobs
+                        <div class="jobs-input-wrap">
+                            <i class="bi bi-search"></i>
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ request('search') }}"
+                                placeholder="Title or keyword..."
+                                class="jobs-filter-input"
+                                autocomplete="off"
+                                enterkeyhint="search"
+                            >
                         </div>
-
-                        <input
-                            type="text"
-                            name="search"
-                            value="{{ request('search') }}"
-                            placeholder="Job title or keyword..."
-                            class="filter-input"
-                        >
-
                     </div>
-
 
                     {{-- LOCATION --}}
+                    <div class="jobs-filter-section">
+                        <label class="jobs-filter-label">Location</label>
 
-                    <div class="filter-block">
-
-                        <div class="filter-label">
-                            Location
+                        <div class="jobs-input-wrap">
+                            <i class="bi bi-geo-alt"></i>
+                            <input
+                                type="text"
+                                name="city"
+                                value="{{ request('city') }}"
+                                placeholder="City..."
+                                class="jobs-filter-input"
+                                autocomplete="off"
+                                enterkeyhint="search"
+                            >
                         </div>
-
-                        <input
-                            type="text"
-                            name="city"
-                            value="{{ request('city') }}"
-                            placeholder="City..."
-                            class="filter-input"
-                        >
-
                     </div>
 
-
-                    <button
-                        type="submit"
-                        class="filter-apply"
-                    >
-                        <i class="bi bi-search me-1"></i>
+                    {{-- APPLY --}}
+                    <button type="submit" class="jobs-apply-button">
+                        <i class="bi bi-search"></i>
                         Apply Filters
                     </button>
 
                 </form>
 
-
-                {{-- QUICK LINKS --}}
-
-                <div class="sidebar-quick-links">
-
-                    <a
-                        href="{{ route('student.jobs.index') }}"
-                        class="quick-link"
-                    >
-
-                        <div class="quick-link-icon blue">
-                            <i class="bi bi-grid"></i>
-                        </div>
-
-                        <div class="quick-link-content">
-
-                            <span class="quick-link-title">
-                                All Jobs
-                            </span>
-
-                            <span class="quick-link-text">
-                                Browse all opportunities
-                            </span>
-
-                        </div>
-
-                    </a>
-
-
-                    <a
-                        href="{{ route('student.jobs.index') }}"
-                        class="quick-link"
-                    >
-
-                        <div class="quick-link-icon green">
-                            <i class="bi bi-clock-history"></i>
-                        </div>
-
-                        <div class="quick-link-content">
-
-                            <span class="quick-link-title">
-                                Latest Jobs
-                            </span>
-
-                            <span class="quick-link-text">
-                                Recently posted opportunities
-                            </span>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                {{-- STATUS NAV: Saved / Applied / Proposals / Interviews / In Progress / Hired / Archived --}}
-
-                <div class="sidebar-status-nav">
-
-                    <a href="{{ route('student.jobs.saved') }}" class="status-nav-link">
-                        <span class="status-nav-left">
-                            <i class="bi bi-bookmark"></i>
-                            Saved Jobs
-                        </span>
-
-                        @if(($savedJobsCount ?? 0) > 0)
-                            <span class="status-nav-badge blue">{{ $savedJobsCount }}</span>
-                        @endif
-                    </a>
-
-                    <a href="{{ route('student.jobs.applied') }}" class="status-nav-link">
-                        <span class="status-nav-left">
-                            <i class="bi bi-check2-circle"></i>
-                            Applied Jobs
-                        </span>
-
-                        @if(($appliedJobsCount ?? 0) > 0)
-                            <span class="status-nav-badge green">{{ $appliedJobsCount }}</span>
-                        @endif
-                    </a>
-
-                    {{--
-                        "My Proposals" only applies if students can submit
-                        proposals for contract/project-style listings. If
-                        your app doesn't have this route, this block is
-                        skipped automatically.
-                    --}}
-                    @if(\Illuminate\Support\Facades\Route::has('student.projects.proposals'))
-                        <a href="{{ route('student.projects.proposals') }}" class="status-nav-link">
-                            <span class="status-nav-left">
-                                <i class="bi bi-file-earmark-text"></i>
-                                My Proposals
-                            </span>
-
-                            @if(($proposalsCount ?? 0) > 0)
-                                <span class="status-nav-badge amber">{{ $proposalsCount }}</span>
-                            @endif
-                        </a>
-                    @endif
-
-                    <a href="{{ route('student.jobs.interviews') }}" class="status-nav-link">
-                        <span class="status-nav-left">
-                            <i class="bi bi-calendar-event"></i>
-                            Interviews
-                        </span>
-
-                        @if(($interviewsCount ?? 0) > 0)
-                            <span class="status-nav-badge blue">{{ $interviewsCount }}</span>
-                        @endif
-                    </a>
-
-                    <a href="{{ route('student.jobs.in-progress') }}" class="status-nav-link">
-                        <span class="status-nav-left">
-                            <i class="bi bi-hourglass-split"></i>
-                            In Progress
-                        </span>
-
-                        @if(($inprogress ?? 0) > 0)
-                            <span class="status-nav-badge amber">{{ $inprogress }}</span>
-                        @endif
-                    </a>
-
-                    <a href="{{ route('student.jobs.hired') }}" class="status-nav-link">
-                        <span class="status-nav-left">
-                            <i class="bi bi-patch-check"></i>
-                            Hired
-                        </span>
-
-                        @if(($hiredJobsCount ?? 0) > 0)
-                            <span class="status-nav-badge green">{{ $hiredJobsCount }}</span>
-                        @endif
-                    </a>
-
-                    <a href="{{ route('student.jobs.archived') }}" class="status-nav-link">
-                        <span class="status-nav-left">
-                            <i class="bi bi-archive"></i>
-                            Archived
-                        </span>
-
-                        @if(($archivedCount ?? 0) > 0)
-                            <span class="status-nav-badge gray">{{ $archivedCount }}</span>
-                        @endif
-                    </a>
-
-                </div>
-
             </aside>
 
 
-            {{-- =================================================
-                 JOB LIST
-            ================================================== --}}
+            {{-- QUICK LINKS --}}
+            <div class="jobs-quick">
 
-            <main class="jobs-main" id="jobs-list">
+                <a href="{{ route('student.jobs.index') }}" class="jobs-quick-link">
+                    <span class="jobs-quick-icon blue"><i class="bi bi-grid"></i></span>
+                    <span class="jobs-quick-text-wrap">
+                        <span class="jobs-quick-title">All Jobs</span>
+                        <span class="jobs-quick-text">Browse all opportunities</span>
+                    </span>
+                </a>
 
-                <div class="jobs-section-header">
-
-                    <div>
-
-                        <h2 class="section-heading">
-                            Available Jobs
-                        </h2>
-
-                        <p class="section-subtitle">
-                            Explore opportunities that match your career goals
-                        </p>
-
-                    </div>
-
-
-                    <span class="result-badge">
-
-                        {{ number_format($jobs->total()) }}
-
-                        {{ Str::plural('job', $jobs->total()) }}
-
+                <a href="{{ route('student.jobs.saved') }}" class="jobs-quick-link">
+                    <span class="jobs-quick-icon blue"><i class="bi bi-bookmark"></i></span>
+                    <span class="jobs-quick-text-wrap">
+                        <span class="jobs-quick-title">Saved Jobs</span>
+                        <span class="jobs-quick-text">Jobs you bookmarked</span>
                     </span>
 
+                    {{-- Always rendered so JS can update it live; hidden when 0 --}}
+                    <span
+                        class="jobs-quick-count blue"
+                        id="saved-count-badge"
+                        data-count="{{ (int) ($savedJobsCount ?? 0) }}"
+                        style="{{ ($savedJobsCount ?? 0) > 0 ? '' : 'display:none;' }}"
+                    >{{ (int) ($savedJobsCount ?? 0) }}</span>
+                </a>
+
+                <a href="{{ route('student.jobs.applied') }}" class="jobs-quick-link">
+                    <span class="jobs-quick-icon green"><i class="bi bi-check2-circle"></i></span>
+                    <span class="jobs-quick-text-wrap">
+                        <span class="jobs-quick-title">Applied Jobs</span>
+                        <span class="jobs-quick-text">Track what you've applied to</span>
+                    </span>
+                    @if(($appliedJobsCount ?? 0) > 0)
+                        <span class="jobs-quick-count green">{{ $appliedJobsCount }}</span>
+                    @endif
+                </a>
+
+                {{-- Only shown if the route exists in your app --}}
+                @if(\Illuminate\Support\Facades\Route::has('student.projects.proposals'))
+                    <a href="{{ route('student.projects.proposals') }}" class="jobs-quick-link">
+                        <span class="jobs-quick-icon amber"><i class="bi bi-file-earmark-text"></i></span>
+                        <span class="jobs-quick-text-wrap">
+                            <span class="jobs-quick-title">My Proposals</span>
+                            <span class="jobs-quick-text">Proposals you've sent</span>
+                        </span>
+                        @if(($proposalsCount ?? 0) > 0)
+                            <span class="jobs-quick-count amber">{{ $proposalsCount }}</span>
+                        @endif
+                    </a>
+                @endif
+
+                <a href="{{ route('student.jobs.interviews') }}" class="jobs-quick-link">
+                    <span class="jobs-quick-icon purple"><i class="bi bi-calendar-event"></i></span>
+                    <span class="jobs-quick-text-wrap">
+                        <span class="jobs-quick-title">Interviews</span>
+                        <span class="jobs-quick-text">Upcoming interviews</span>
+                    </span>
+                    @if(($interviewsCount ?? 0) > 0)
+                        <span class="jobs-quick-count blue">{{ $interviewsCount }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('student.jobs.in-progress') }}" class="jobs-quick-link">
+                    <span class="jobs-quick-icon amber"><i class="bi bi-hourglass-split"></i></span>
+                    <span class="jobs-quick-text-wrap">
+                        <span class="jobs-quick-title">In Progress</span>
+                        <span class="jobs-quick-text">Ongoing hiring steps</span>
+                    </span>
+                    @if(($inprogress ?? 0) > 0)
+                        <span class="jobs-quick-count amber">{{ $inprogress }}</span>
+                    @endif
+                </a>
+
+                <a href="{{ route('student.jobs.hired') }}" class="jobs-quick-link">
+                    <span class="jobs-quick-icon green"><i class="bi bi-patch-check-fill"></i></span>
+                    <span class="jobs-quick-text-wrap">
+                        <span class="jobs-quick-title">Hired</span>
+                        <span class="jobs-quick-text">Jobs you were hired for</span>
+                    </span>
+                    @if(($hiredJobsCount ?? 0) > 0)
+                        <span class="jobs-quick-count green">{{ $hiredJobsCount }}</span>
+                    @endif
+                </a>
+
+                
+
+            </div>
+
+
+
+        </div>
+
+
+        {{-- ================= JOB LIST ================= --}}
+        <main class="jobs-main" id="jobs-list">
+
+            <div class="jobs-section-header">
+
+                <div>
+                    <h2 class="jobs-section-title">Available Jobs</h2>
+                    <div class="jobs-section-subtitle">
+                        Explore opportunities that match your career goals
+                    </div>
                 </div>
 
+                @if ($jobs->total() > 0)
+                    <span class="jobs-showing">
+                        Showing {{ $jobs->firstItem() }}–{{ $jobs->lastItem() }}
+                        of {{ $jobs->total() }} {{ Str::plural('job', $jobs->total()) }}
+                    </span>
+                @endif
 
-                <div class="jobs-list">
+            </div>
 
-                    @forelse ($jobs as $job)
+
+            @if ($jobs->isNotEmpty())
+
+                <div class="jobs-grid">
+
+                    @foreach ($jobs as $job)
 
                         @php
 
+                            // COMPANY
                             $companyName =
                                 $job->employer->company_name
                                 ?? $job->employer->name
                                 ?? 'Company';
 
-
+                            // LOCATION
                             $location = collect([
                                 $job->city,
                                 $job->district,
@@ -2114,548 +1840,345 @@
                             ->filter()
                             ->implode(', ');
 
-                            $location =
-                                $location
-                                ?: 'Location not specified';
+                            $location = $location ?: 'Location not specified';
 
-
-                            /*
-                             * Handle skills as:
-                             * - array
-                             * - JSON string
-                             * - comma separated string
-                             */
-
+                            // SKILLS (array, JSON string, or comma separated string)
                             $skills = $job->skills;
 
                             if (is_string($skills)) {
 
-                                $decodedSkills =
-                                    json_decode($skills, true);
+                                $decodedSkills = json_decode($skills, true);
 
-                                if (
-                                    json_last_error() === JSON_ERROR_NONE
-                                    && is_array($decodedSkills)
-                                ) {
-
+                                if (json_last_error() === JSON_ERROR_NONE && is_array($decodedSkills)) {
                                     $skills = $decodedSkills;
-
                                 } else {
-
-                                    $skills = array_filter(
-                                        array_map(
-                                            'trim',
-                                            explode(',', $skills)
-                                        )
-                                    );
-
+                                    $skills = array_filter(array_map('trim', explode(',', $skills)));
                                 }
                             }
 
-
                             if (!is_array($skills)) {
-
-                                $skills =
-                                    $skills
-                                    ? [$skills]
-                                    : [];
-
+                                $skills = $skills ? [$skills] : [];
                             }
-
 
                             $skills = array_filter(
                                 $skills,
                                 function ($skill) {
-                                    return
-                                        $skill !== null
-                                        && $skill !== '';
+                                    return $skill !== null && $skill !== '';
                                 }
                             );
 
-
-                            $skills = array_map(
+                            $skills = array_values(array_map(
                                 function ($skill) {
-
-                                    if (is_array($skill)) {
-                                        return implode(', ', $skill);
-                                    }
-
-                                    return (string) $skill;
-
+                                    return is_array($skill) ? implode(', ', $skill) : (string) $skill;
                                 },
                                 $skills
-                            );
+                            ));
 
-
+                            // EMPLOYMENT TYPE
                             $employmentType =
                                 $job->employment_type
-                                ? ucfirst(
-                                    str_replace(
-                                        '-',
-                                        ' ',
-                                        $job->employment_type
-                                    )
-                                )
+                                ? ucfirst(str_replace('-', ' ', $job->employment_type))
                                 : null;
 
-                            /*
-                             * Whether the logged-in student has already
-                             * applied to this job. Controller should pass
-                             * $appliedJobIds as an array of job ids.
-                             */
-
+                            // APPLIED?
                             $hasApplied = in_array($job->id, $appliedJobIds ?? []);
+
+                            // SAVED?
+                            $isSaved = in_array($job->id, $savedJobIds ?? []);
+
+                            // SAVE ENDPOINT (POST) -> JobController@toggleSave
+                            $saveUrl = route('student.jobs.save', $job->id);
 
                         @endphp
 
 
-                        {{-- =================================================
+                        {{-- =============================================
                              JOB CARD
-                        ================================================== --}}
+                        ============================================== --}}
+                        <article class="jobs-card" id="student-job-card-{{ $job->id }}">
 
-                        <article class="student-job-card" id="student-job-card-{{ $job->id }}">
+                            <div class="jobs-card-top">
 
-                            <div class="job-card-inner">
-
-
-                                {{-- COMPANY AVATAR --}}
-
-                                <div class="company-avatar">
-
-                                    {{ strtoupper(
-                                        substr(
-                                            $companyName,
-                                            0,
-                                            1
-                                        )
-                                    ) }}
-
+                                <div class="jobs-avatar">
+                                    {{ strtoupper(substr($companyName, 0, 1)) }}
                                 </div>
 
+                                <div class="jobs-card-company">
+                                    <strong>{{ $companyName }}</strong>
+                                    <span>{{ $location }}</span>
+                                </div>
 
-                                <div class="job-card-content">
+                                <span class="jobs-card-time">
+                                    {{ $job->created_at?->diffForHumans() }}
+                                </span>
 
-
-                                    <div class="job-card-top">
-
-
-                                        <div style="min-width:0;">
-
-                                            <div class="job-title-row">
-
-                                                <h3 class="job-title">
-                                                    {{ $job->title }}
-                                                </h3>
+                            </div>
 
 
-                                                @if($employmentType)
+                            <div class="jobs-card-badges">
 
-                                                    <span class="job-type">
+                                @if ($employmentType)
+                                    <span class="jobs-badge type">{{ $employmentType }}</span>
+                                @endif
 
-                                                        {{ $employmentType }}
+                                @if ($job->work_mode)
+                                    <span class="jobs-badge mode">
+                                        <i class="bi bi-laptop"></i>
+                                        {{ ucfirst($job->work_mode) }}
+                                    </span>
+                                @endif
 
-                                                    </span>
-
-                                                @endif
-
-                                            </div>
-
-
-                                            <p class="company-location">
-
-                                                <strong>
-                                                    {{ $companyName }}
-                                                </strong>
-
-                                                <span class="separator">
-                                                    &middot;
-                                                </span>
-
-                                                {{ $location }}
-
-                                            </p>
-
-                                        </div>
-
-
-                                        <span class="posted-time">
-
-                                            {{ $job->created_at?->diffForHumans() }}
-
+                                {{-- Applied badge (filled by JS after applying) --}}
+                                <span id="applied-badge-{{ $job->id }}">
+                                    @if ($hasApplied)
+                                        <span class="jobs-badge applied">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Applied
                                         </span>
+                                    @endif
+                                </span>
 
+                            </div>
+
+
+                            <h3 class="jobs-card-title">{{ $job->title }}</h3>
+
+
+                            <div class="jobs-meta">
+
+                                @if ($job->experience)
+                                    <div><i class="bi bi-person-workspace"></i>{{ $job->experience }}</div>
+                                @endif
+
+                                @if ($job->salary)
+                                    <div class="is-salary">
+                                        <i class="bi bi-cash-stack"></i>{{ $job->salary }}
                                     </div>
+                                @else
+                                    <div><i class="bi bi-dash-circle"></i>Salary not disclosed</div>
+                                @endif
+
+                            </div>
 
 
-                                    {{-- TAGS --}}
+                            @if (count($skills))
+                                <div class="jobs-skill-row">
+                                    @foreach (array_slice($skills, 0, 3) as $skill)
+                                        <span class="jobs-skill">{{ $skill }}</span>
+                                    @endforeach
 
-                                    <div class="job-tags">
-
-                                        @if($job->work_mode)
-
-                                            <span class="job-tag blue">
-
-                                                <i class="bi bi-laptop"></i>
-
-                                                {{ ucfirst($job->work_mode) }}
-
-                                            </span>
-
-                                        @endif
-
-
-                                        @if($job->experience)
-
-                                            <span class="job-tag">
-
-                                                <i class="bi bi-person-workspace"></i>
-
-                                                {{ $job->experience }}
-
-                                            </span>
-
-                                        @endif
-
-
-                                        @foreach(array_slice($skills, 0, 3) as $skill)
-
-                                            <span class="job-tag">
-                                                {{ $skill }}
-                                            </span>
-
-                                        @endforeach
-
-                                    </div>
-
-
-                                    {{-- BOTTOM --}}
-
-                                    <div class="job-card-bottom">
-
-
-                                        @if($job->salary)
-
-                                            <span class="salary">
-
-                                                <i class="bi bi-cash-stack"></i>
-
-                                                {{ $job->salary }}
-
-                                            </span>
-
-                                        @else
-
-                                            <span class="salary muted">
-
-                                                <i class="bi bi-dash-circle"></i>
-
-                                                Salary not disclosed
-
-                                            </span>
-
-                                        @endif
-
-
-                                        <div class="job-card-bottom-actions">
-
-                                            {{-- Applied badge (only visible once the student has applied) --}}
-
-                                            <span id="applied-badge-{{ $job->id }}">
-
-                                                @if($hasApplied)
-
-                                                    <span class="applied-badge">
-                                                        <i class="bi bi-check-circle-fill"></i>
-                                                        Applied
-                                                    </span>
-
-                                                @endif
-
-                                            </span>
-
-
-                                            <button
-                                                type="button"
-                                                class="view-job-btn"
-                                                onclick="openStudentJobModal('student-job-{{ $job->id }}')"
-                                            >
-
-                                                View Details
-
-                                                <i class="bi bi-arrow-right"></i>
-
-                                            </button>
-
-                                        </div>
-
-                                    </div>
-
+                                    @if (count($skills) > 3)
+                                        <span class="jobs-skill">+{{ count($skills) - 3 }}</span>
+                                    @endif
                                 </div>
+                            @endif
+
+
+                            <div class="jobs-card-actions">
+
+                                <button
+                                    type="button"
+                                    class="jobs-view-btn {{ $hasApplied ? 'is-green' : '' }}"
+                                    id="view-btn-{{ $job->id }}"
+                                    onclick="openStudentJobModal('student-job-{{ $job->id }}')"
+                                >
+                                    <span id="view-btn-text-{{ $job->id }}">
+                                        {{ $hasApplied ? 'View Application' : 'View Details' }}
+                                    </span>
+
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+
+                                {{-- SAVE / UNSAVE (AJAX) --}}
+                                <button
+                                    type="button"
+                                    class="jobs-save-btn {{ $isSaved ? 'is-saved' : '' }}"
+                                    id="card-save-btn-{{ $job->id }}"
+                                    data-job-id="{{ $job->id }}"
+                                    data-save-url="{{ $saveUrl }}"
+                                    data-saved="{{ $isSaved ? '1' : '0' }}"
+                                    onclick="toggleStudentJobSave({{ $job->id }}, this)"
+                                    title="{{ $isSaved ? 'Remove from saved' : 'Save job' }}"
+                                    aria-label="{{ $isSaved ? 'Remove from saved jobs' : 'Save job' }}"
+                                    aria-pressed="{{ $isSaved ? 'true' : 'false' }}"
+                                >
+                                    <i class="bi {{ $isSaved ? 'bi-bookmark-fill' : 'bi-bookmark' }}"></i>
+                                </button>
 
                             </div>
 
                         </article>
 
 
-                        {{-- =================================================
+                        {{-- =============================================
                              JOB MODAL
-                        ================================================== --}}
+                        ============================================== --}}
+                        <div class="job-modal" id="student-job-{{ $job->id }}">
 
-                        <div
-                            class="student-job-modal"
-                            id="student-job-{{ $job->id }}"
-                        >
+                            <div class="job-modal-box">
 
-                            <div class="student-modal-box">
-
-
+                                {{-- CLOSE --}}
                                 <button
                                     type="button"
-                                    class="student-modal-close"
+                                    class="job-modal-close"
                                     onclick="closeStudentJobModal('student-job-{{ $job->id }}')"
                                     aria-label="Close"
                                 >
-
                                     <i class="bi bi-x-lg"></i>
-
                                 </button>
 
 
-                                {{-- MODAL HEADER --}}
+                                {{-- HEADER --}}
+                                <div class="job-modal-header">
 
-                                <div class="modal-header">
-
-                                    <div class="modal-company-avatar">
-
-                                        {{ strtoupper(
-                                            substr(
-                                                $companyName,
-                                                0,
-                                                1
-                                            )
-                                        ) }}
-
+                                    <div class="job-modal-avatar">
+                                        {{ strtoupper(substr($companyName, 0, 1)) }}
                                     </div>
 
-
                                     <div>
-
-                                        <h2>
-                                            {{ $job->title }}
-                                        </h2>
-
+                                        <h2>{{ $job->title }}</h2>
                                         <p>
-
                                             {{ $companyName }}
-
-                                            <span style="margin:0 5px;">
-                                                &middot;
-                                            </span>
-
+                                            <span style="margin:0 5px;">&middot;</span>
                                             {{ $location }}
-
                                         </p>
-
                                     </div>
 
                                 </div>
 
 
-                                {{-- INFO --}}
-
-                                <div class="modal-info-grid">
-
-
-                                    @if($employmentType)
-
-                                        <div class="info-box">
-
-                                            <span>
-                                                Employment Type
-                                            </span>
-
-                                            <strong>
-                                                {{ $employmentType }}
-                                            </strong>
-
-                                        </div>
-
-                                    @endif
-
-
-                                    @if($job->work_mode)
-
-                                        <div class="info-box">
-
-                                            <span>
-                                                Work Mode
-                                            </span>
-
-                                            <strong>
-                                                {{ ucfirst($job->work_mode) }}
-                                            </strong>
-
-                                        </div>
-
-                                    @endif
-
-
-                                    @if($job->experience)
-
-                                        <div class="info-box">
-
-                                            <span>
-                                                Experience
-                                            </span>
-
-                                            <strong>
-                                                {{ $job->experience }}
-                                            </strong>
-
-                                        </div>
-
-                                    @endif
-
-
-                                    @if($job->salary)
-
-                                        <div class="info-box">
-
-                                            <span>
-                                                Salary
-                                            </span>
-
-                                            <strong>
-                                                {{ $job->salary }}
-                                            </strong>
-
-                                        </div>
-
-                                    @endif
-
-
-                                    @if($job->qualification)
-
-                                        <div class="info-box full">
-
-                                            <span>
-                                                Qualification
-                                            </span>
-
-                                            <strong>
-                                                {{ $job->qualification }}
-                                            </strong>
-
-                                        </div>
-
-                                    @endif
-
-
-                                    <div class="info-box full">
-
-                                        <span>
-                                            Location
+                                {{-- APPLICATION STATUS --}}
+                                <div style="margin-top:18px;" id="modal-status-{{ $job->id }}">
+                                    @if ($hasApplied)
+                                        <span class="job-modal-status">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Application Submitted
                                         </span>
+                                    @endif
+                                </div>
 
-                                        <strong>
-                                            {{ $location }}
-                                        </strong>
 
+                                {{-- INFORMATION --}}
+                                <div class="job-modal-info-grid">
+
+                                    @if ($employmentType)
+                                        <div class="job-info-box">
+                                            <span>Employment Type</span>
+                                            <strong>{{ $employmentType }}</strong>
+                                        </div>
+                                    @endif
+
+                                    @if ($job->work_mode)
+                                        <div class="job-info-box">
+                                            <span>Work Mode</span>
+                                            <strong>{{ ucfirst($job->work_mode) }}</strong>
+                                        </div>
+                                    @endif
+
+                                    @if ($job->experience)
+                                        <div class="job-info-box">
+                                            <span>Experience</span>
+                                            <strong>{{ $job->experience }}</strong>
+                                        </div>
+                                    @endif
+
+                                    @if ($job->salary)
+                                        <div class="job-info-box">
+                                            <span>Salary</span>
+                                            <strong style="color:#16A34A;">{{ $job->salary }}</strong>
+                                        </div>
+                                    @endif
+
+                                    @if ($job->qualification)
+                                        <div class="job-info-box full">
+                                            <span>Qualification</span>
+                                            <strong>{{ $job->qualification }}</strong>
+                                        </div>
+                                    @endif
+
+                                    <div class="job-info-box">
+                                        <span>Location</span>
+                                        <strong>{{ $location }}</strong>
+                                    </div>
+
+                                    <div class="job-info-box">
+                                        <span>Company</span>
+                                        <strong>{{ $companyName }}</strong>
                                     </div>
 
                                 </div>
 
 
                                 {{-- SKILLS --}}
+                                @if (count($skills))
+                                    <div class="job-modal-section">
+                                        <h4>Skills Required</h4>
 
-                                @if(count($skills))
-
-                                    <div class="modal-section">
-
-                                        <h4>
-                                            Skills Required
-                                        </h4>
-
-
-                                        <div class="modal-skills">
-
-                                            @foreach($skills as $skill)
-
-                                                <span>
-                                                    {{ $skill }}
-                                                </span>
-
+                                        <div class="job-modal-skills">
+                                            @foreach ($skills as $skill)
+                                                <span>{{ $skill }}</span>
                                             @endforeach
-
                                         </div>
-
                                     </div>
-
                                 @endif
 
 
                                 {{-- DESCRIPTION --}}
-
-                                @if($job->description)
-
-                                    <div class="modal-section">
-
-                                        <h4>
-                                            Job Description
-                                        </h4>
-
-                                        <p>
-                                            {{ $job->description }}
-                                        </p>
-
+                                @if ($job->description)
+                                    <div class="job-modal-section">
+                                        <h4>Job Description</h4>
+                                        <p>{{ $job->description }}</p>
                                     </div>
-
                                 @endif
 
 
                                 {{-- FOOTER --}}
+                                <div class="job-modal-footer">
 
-                                <div class="modal-footer">
-
-                                    <span class="modal-posted">
-
-                                        Posted
-                                        {{ $job->created_at?->diffForHumans() }}
-
+                                    <span class="job-modal-posted">
+                                        Posted {{ $job->created_at?->diffForHumans() }}
                                     </span>
 
+                                    <div class="job-modal-actions">
 
-                                    <div class="modal-footer-actions">
-
-                                        {{-- APPLY BUTTON --}}
-
+                                        {{-- CLOSE --}}
                                         <button
                                             type="button"
-                                            class="modal-apply-btn {{ $hasApplied ? 'applied' : '' }}"
+                                            class="job-modal-btn secondary"
+                                            onclick="closeStudentJobModal('student-job-{{ $job->id }}')"
+                                        >
+                                            Close
+                                        </button>
+
+                                        {{-- SAVE / UNSAVE (AJAX) --}}
+                                        <button
+                                            type="button"
+                                            class="job-modal-btn secondary save-btn {{ $isSaved ? 'is-saved' : '' }}"
+                                            id="modal-save-btn-{{ $job->id }}"
+                                            data-job-id="{{ $job->id }}"
+                                            data-save-url="{{ $saveUrl }}"
+                                            data-saved="{{ $isSaved ? '1' : '0' }}"
+                                            onclick="toggleStudentJobSave({{ $job->id }}, this)"
+                                        >
+                                            <i class="bi {{ $isSaved ? 'bi-bookmark-fill' : 'bi-bookmark' }}"></i>
+                                            <span class="modal-save-btn-text">{{ $isSaved ? 'Saved' : 'Save Job' }}</span>
+                                        </button>
+
+                                        {{-- APPLY (AJAX) --}}
+                                        <button
+                                            type="button"
+                                            class="job-modal-btn {{ $hasApplied ? 'applied' : '' }}"
                                             id="modal-apply-btn-{{ $job->id }}"
                                             data-job-id="{{ $job->id }}"
                                             data-apply-url="{{ route('student.jobs.apply', $job->id) }}"
                                             onclick="applyToStudentJob({{ $job->id }}, this)"
                                             {{ $hasApplied ? 'disabled' : '' }}
                                         >
-
-                                            <i class="bi {{ $hasApplied ? 'bi-check-circle-fill' : 'bi-send-check' }}"></i>
+                                            <i class="bi {{ $hasApplied ? 'bi-check-circle-fill' : 'bi-send' }}"></i>
 
                                             <span class="modal-apply-btn-text">
                                                 {{ $hasApplied ? 'Applied' : 'Apply Now' }}
                                             </span>
-
-                                        </button>
-
-
-                                        <button
-                                            type="button"
-                                            class="modal-close-btn"
-                                            onclick="closeStudentJobModal('student-job-{{ $job->id }}')"
-                                        >
-
-                                            Close
-
                                         </button>
 
                                     </div>
@@ -2666,67 +2189,39 @@
 
                         </div>
 
-
-                    @empty
-
-
-                        {{-- EMPTY STATE --}}
-
-                        <div class="empty-jobs">
-
-                            <div class="empty-icon">
-
-                                <i class="bi bi-briefcase"></i>
-
-                            </div>
-
-
-                            <h3>
-                                No jobs found
-                            </h3>
-
-
-                            <p>
-                                We couldn't find any jobs matching your
-                                search criteria.
-                            </p>
-
-
-                            <a
-                                href="{{ route('student.jobs.index') }}"
-                            >
-
-                                <i class="bi bi-grid"></i>
-
-                                View All Jobs
-
-                            </a>
-
-                        </div>
-
-
-                    @endforelse
+                    @endforeach
 
                 </div>
 
+            @else
 
-                {{-- =================================================
-                     PAGINATION
-                ================================================== --}}
+                {{-- EMPTY STATE --}}
+                <div class="jobs-empty">
 
-                @if($jobs->hasPages())
-
-                    <div class="student-pagination">
-
-                        {{ $jobs->onEachSide(1)->appends(request()->query())->links() }}
-
+                    <div class="jobs-empty-icon">
+                        <i class="bi bi-briefcase"></i>
                     </div>
 
-                @endif
+                    <h5>No jobs found</h5>
 
-            </main>
+                    <p>We couldn't find any jobs matching your search criteria.</p>
 
-        </div>
+                    <a href="{{ route('student.jobs.index') }}" class="jobs-view-btn">
+                        <i class="bi bi-grid"></i>
+                        View All Jobs
+                    </a>
+
+                </div>
+
+            @endif
+
+
+            {{-- PAGINATION --}}
+            @if ($jobs->hasPages())
+                {{ $jobs->onEachSide(1)->appends(request()->query())->links('vendor.pagination.tl') }}
+            @endif
+
+        </main>
 
     </div>
 
@@ -2736,105 +2231,211 @@
 {{-- =============================================================
      JAVASCRIPT
 ============================================================= --}}
-
 <script>
 
+    // OPEN MODAL
     function openStudentJobModal(id) {
-
         const modal = document.getElementById(id);
-
-        if (!modal) {
-            return;
-        }
+        if (!modal) return;
 
         modal.classList.add('active');
-
         document.body.style.overflow = 'hidden';
     }
 
-
+    // CLOSE MODAL
     function closeStudentJobModal(id) {
-
         const modal = document.getElementById(id);
-
-        if (!modal) {
-            return;
-        }
+        if (!modal) return;
 
         modal.classList.remove('active');
-
         document.body.style.overflow = '';
+    }
+
+    // CLICK OUTSIDE MODAL
+    document.querySelectorAll('.job-modal').forEach(function (modal) {
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+
+    // ESC KEY
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.job-modal.active').forEach(function (modal) {
+                modal.classList.remove('active');
+            });
+            document.body.style.overflow = '';
+        }
+    });
+
+
+    /*
+     * ================================================
+     * TOAST
+     * ================================================
+     */
+    let jobsToastTimer = null;
+
+    function showJobsToast(message, isError) {
+
+        const toast = document.getElementById('jobs-toast');
+        const text  = document.getElementById('jobs-toast-text');
+        const icon  = document.getElementById('jobs-toast-icon');
+
+        if (!toast || !text) return;
+
+        text.textContent = message;
+        toast.classList.toggle('error', !!isError);
+
+        if (icon) {
+            icon.className = isError
+                ? 'bi bi-exclamation-circle-fill'
+                : 'bi bi-bookmark-check-fill';
+        }
+
+        toast.classList.add('show');
+
+        clearTimeout(jobsToastTimer);
+        jobsToastTimer = setTimeout(function () {
+            toast.classList.remove('show');
+        }, 2400);
     }
 
 
     /*
-     * Close when clicking outside modal box
+     * ================================================
+     * SAVE / UNSAVE JOB (AJAX)
+     * ================================================
+     * POSTs to data-save-url (JobController@toggleSave).
+     * The server replies { saved: true|false, message }.
+     * Both the card button and the modal button for the
+     * same job are kept in sync, and the sidebar
+     * "Saved Jobs" counter is updated live.
      */
+    function toggleStudentJobSave(jobId, btn) {
 
-    document
-        .querySelectorAll('.student-job-modal')
-        .forEach(function(modal) {
+        if (!btn || btn.classList.contains('is-loading')) return;
 
-            modal.addEventListener(
-                'click',
-                function(event) {
+        const csrfHolder = document.getElementById('csrf-holder');
+        const csrfToken  = csrfHolder ? csrfHolder.dataset.token : '';
+        const saveUrl    = btn.dataset.saveUrl;
 
-                    if (event.target === modal) {
+        btn.classList.add('is-loading');
 
-                        modal.classList.remove('active');
+        fetch(saveUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(function (res) {
+            return res.json().then(function (data) {
+                return { ok: res.ok, data: data };
+            });
+        })
+        .then(function (result) {
 
-                        document.body.style.overflow = '';
+            btn.classList.remove('is-loading');
 
-                    }
-
-                }
-            );
-
-        });
-
-
-    /*
-     * ESC key
-     */
-
-    document.addEventListener(
-        'keydown',
-        function(event) {
-
-            if (event.key === 'Escape') {
-
-                document
-                    .querySelectorAll('.student-job-modal.active')
-                    .forEach(function(modal) {
-
-                        modal.classList.remove('active');
-
-                    });
-
-                document.body.style.overflow = '';
-
+            if (!result.ok) {
+                showJobsToast(
+                    (result.data && result.data.message)
+                        ? result.data.message
+                        : 'Something went wrong. Please try again.',
+                    true
+                );
+                return;
             }
 
+            const saved = !!result.data.saved;
+
+            setStudentJobSavedState(jobId, saved);
+            updateSavedCountBadge(saved ? 1 : -1);
+
+            showJobsToast(
+                result.data.message || (saved ? 'Job saved.' : 'Job removed from saved list.'),
+                false
+            );
+        })
+        .catch(function () {
+            btn.classList.remove('is-loading');
+            showJobsToast('Network error. Please try again.', true);
+        });
+    }
+
+
+    // Sync card + modal save buttons for one job
+    function setStudentJobSavedState(jobId, saved) {
+
+        // 1. Card icon button
+        const cardBtn = document.getElementById('card-save-btn-' + jobId);
+
+        if (cardBtn) {
+            cardBtn.classList.toggle('is-saved', saved);
+            cardBtn.dataset.saved = saved ? '1' : '0';
+            cardBtn.title = saved ? 'Remove from saved' : 'Save job';
+            cardBtn.setAttribute('aria-label', saved ? 'Remove from saved jobs' : 'Save job');
+            cardBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+
+            const cardIcon = cardBtn.querySelector('i');
+            if (cardIcon) {
+                cardIcon.classList.remove('bi-bookmark', 'bi-bookmark-fill');
+                cardIcon.classList.add(saved ? 'bi-bookmark-fill' : 'bi-bookmark');
+            }
         }
-    );
+
+        // 2. Modal button
+        const modalBtn = document.getElementById('modal-save-btn-' + jobId);
+
+        if (modalBtn) {
+            modalBtn.classList.toggle('is-saved', saved);
+            modalBtn.dataset.saved = saved ? '1' : '0';
+
+            const modalIcon = modalBtn.querySelector('i');
+            if (modalIcon) {
+                modalIcon.classList.remove('bi-bookmark', 'bi-bookmark-fill');
+                modalIcon.classList.add(saved ? 'bi-bookmark-fill' : 'bi-bookmark');
+            }
+
+            const modalText = modalBtn.querySelector('.modal-save-btn-text');
+            if (modalText) modalText.textContent = saved ? 'Saved' : 'Save Job';
+        }
+    }
+
+
+    // Live update of the sidebar "Saved Jobs" counter
+    function updateSavedCountBadge(delta) {
+
+        const badge = document.getElementById('saved-count-badge');
+        if (!badge) return;
+
+        const current = parseInt(badge.dataset.count || '0', 10) || 0;
+        const next = Math.max(0, current + delta);
+
+        badge.dataset.count = String(next);
+        badge.textContent = next;
+        badge.style.display = next > 0 ? '' : 'none';
+    }
 
 
     /*
      * ================================================
      * APPLY TO JOB (AJAX)
      * ================================================
-     * Sends a POST request to the route defined in
-     * data-apply-url on the modal's apply button.
-     * On success it:
-     *   - Disables the modal button and marks it "Applied"
-     *   - Shows an "Applied" badge on the matching job card
+     * POSTs to the URL in data-apply-url on the modal's
+     * apply button. On success it marks the button as
+     * "Applied", adds the badge on the card, and changes
+     * the card button to "View Application".
      */
-
     function applyToStudentJob(jobId, btn) {
 
-        if (!btn || btn.disabled) {
-            return;
-        }
+        if (!btn || btn.disabled) return;
 
         const csrfHolder = document.getElementById('csrf-holder');
         const csrfToken = csrfHolder ? csrfHolder.dataset.token : '';
@@ -2845,9 +2446,7 @@
         btn.disabled = true;
         btn.classList.add('loading');
 
-        if (textEl) {
-            textEl.textContent = 'Applying...';
-        }
+        if (textEl) textEl.textContent = 'Applying...';
 
         fetch(applyUrl, {
             method: 'POST',
@@ -2871,16 +2470,13 @@
 
                 // Restore button so the student can try again
                 btn.disabled = false;
+                if (textEl) textEl.textContent = originalText;
 
-                if (textEl) {
-                    textEl.textContent = originalText;
-                }
-
-                const message = (result.data && result.data.message)
-                    ? result.data.message
-                    : 'Something went wrong. Please try again.';
-
-                alert(message);
+                alert(
+                    (result.data && result.data.message)
+                        ? result.data.message
+                        : 'Something went wrong. Please try again.'
+                );
 
                 return;
             }
@@ -2892,9 +2488,7 @@
             btn.disabled = false;
             btn.classList.remove('loading');
 
-            if (textEl) {
-                textEl.textContent = originalText;
-            }
+            if (textEl) textEl.textContent = originalText;
 
             alert('Network error. Please try again.');
         });
@@ -2903,7 +2497,7 @@
 
     function markStudentJobApplied(jobId) {
 
-        // Update the modal's apply button
+        // 1. Modal apply button
         const modalBtn = document.getElementById('modal-apply-btn-' + jobId);
 
         if (modalBtn) {
@@ -2914,27 +2508,40 @@
 
             const icon = modalBtn.querySelector('i');
             if (icon) {
-                icon.classList.remove('bi-send-check');
+                icon.classList.remove('bi-send');
                 icon.classList.add('bi-check-circle-fill');
             }
 
             const textEl = modalBtn.querySelector('.modal-apply-btn-text');
-            if (textEl) {
-                textEl.textContent = 'Applied';
-            }
+            if (textEl) textEl.textContent = 'Applied';
         }
 
-        // Show the "Applied" badge on the job card in the list
-        const badgeSlot = document.getElementById('applied-badge-' + jobId);
+        // 2. Status pill inside the modal
+        const modalStatus = document.getElementById('modal-status-' + jobId);
 
-        if (badgeSlot && !badgeSlot.querySelector('.applied-badge')) {
-
-            badgeSlot.innerHTML =
-                '<span class="applied-badge">' +
-                '<i class="bi bi-check-circle-fill"></i>' +
-                'Applied' +
+        if (modalStatus && !modalStatus.querySelector('.job-modal-status')) {
+            modalStatus.innerHTML =
+                '<span class="job-modal-status">' +
+                '<i class="bi bi-check-circle-fill"></i> Application Submitted' +
                 '</span>';
         }
+
+        // 3. "Applied" badge on the card
+        const badgeSlot = document.getElementById('applied-badge-' + jobId);
+
+        if (badgeSlot && !badgeSlot.querySelector('.jobs-badge')) {
+            badgeSlot.innerHTML =
+                '<span class="jobs-badge applied">' +
+                '<i class="bi bi-check-circle-fill"></i> Applied' +
+                '</span>';
+        }
+
+        // 4. Card button -> "View Application"
+        const viewBtn = document.getElementById('view-btn-' + jobId);
+        const viewText = document.getElementById('view-btn-text-' + jobId);
+
+        if (viewBtn) viewBtn.classList.add('is-green');
+        if (viewText) viewText.textContent = 'View Application';
     }
 
 </script>

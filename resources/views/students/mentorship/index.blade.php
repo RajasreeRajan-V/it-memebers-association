@@ -9,2051 +9,1152 @@
 <style>
     /* =========================================================
        TECH LEADERS NETWORK - STUDENT MENTORSHIP
-       Redesigned spacing pass: larger type, more breathing room,
-       fewer cramped elements per row.
-    ========================================================= */
+    ========================================================== */
 
     :root {
-        --tl-primary: #3376F2;
-        --tl-primary-dark: #245ED1;
-        --tl-bg: #F6F8FC;
-        --tl-white: #FFFFFF;
-        --tl-text: #172033;
-        --tl-muted: #718096;
-        --tl-light-text: #8A94A8;
-        --tl-border: #E5EAF2;
-        --tl-soft-blue: #EEF4FF;
-        --tl-soft-purple: #F2EDFF;
-        --tl-green: #18A957;
-        --tl-soft-green: #EAF9F0;
-        --tl-orange: #D99000;
-        --tl-soft-orange: #FFF6E5;
-        --tl-red: #D13B40;
-        --tl-soft-red: #FFF0F0;
-        --tl-shadow: 0 4px 20px rgba(35, 60, 110, .06);
-        --tl-gap-lg: 28px;
-        --tl-gap-md: 20px;
+        --ms-primary: #3376F2;
+        --ms-primary-dark: #245ED1;
+        --ms-purple: #7C4DFF;
+        --ms-green: #16A34A;
+        --ms-amber: #B77908;
+        --ms-red: #DC2626;
+        --ms-bg: #F6F8FC;
+        --ms-text: #172033;
+        --ms-muted: #667085;
+        --ms-border: #E5EAF2;
+        --ms-shadow: 0 8px 28px rgba(31, 41, 55, 0.06);
     }
 
-    * {
+    html { scroll-behavior: smooth; }
+
+    .ms-page,
+    .ms-page * {
         box-sizing: border-box;
+        -webkit-text-size-adjust: 100%;
     }
 
-    html, body {
-        overflow-x: hidden;
-        max-width: 100%;
-    }
-
-    .mentorship-page {
-        width: 100%;
-        min-height: calc(100vh - 130px);
-        background: var(--tl-bg);
-        color: var(--tl-text);
-        font-family: 'Inter', sans-serif;
-        padding: 24px 0 56px;
+    .ms-page {
+        background: var(--ms-bg);
+        min-height: 100vh;
+        padding: 25px 28px 50px;
         overflow-x: hidden;
     }
 
     /* =========================================================
        HERO
-    ========================================================= */
+    ========================================================== */
 
-    .mentorship-hero {
-        width: 100%;
-        min-height: 320px;
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 16px;
-        overflow: hidden;
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
+    .ms-hero {
         position: relative;
+        overflow: hidden;
+        margin-bottom: 22px;
+        padding: 40px 46px;
+        border: 1px solid #DCE7FB;
+        border-radius: 24px;
+        background: linear-gradient(120deg, #EAF1FF 0%, #F4F7FF 55%, #EEF3FF 100%);
+        box-shadow: var(--ms-shadow);
     }
 
-    .mentorship-hero-inner {
-        min-height: 320px;
+    .ms-hero::after {
+        content: "";
+        position: absolute;
+        right: -90px;
+        top: 40px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(124, 77, 255, 0.07);
+        z-index: 0;
+    }
+
+    .ms-hero-grid {
+        position: relative;
+        z-index: 2;
         display: grid;
-        grid-template-columns: 1.3fr .8fr .9fr;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 40px;
         align-items: center;
-        padding: 44px 48px;
-        gap: 36px;
     }
 
-    /* =========================================================
-       HERO LEFT
-    ========================================================= */
+    .ms-hero-content { min-width: 0; }
 
-    .hero-left {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }
-
-    .hero-badge {
+    .ms-label {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        width: fit-content;
-        padding: 8px 16px;
-        border-radius: 30px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        font-size: 13px;
-        font-weight: 600;
         margin-bottom: 18px;
-    }
-
-    .hero-badge i {
+        padding: 6px 14px;
+        border: 1px solid #D9E6FF;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--ms-primary);
         font-size: 12px;
+        font-weight: 700;
     }
 
-    .hero-title {
-        margin: 0 0 16px;
-        font-family: 'Inter', sans-serif;
-        font-size: clamp(30px, 3.2vw, 40px);
-        line-height: 1.18;
-        letter-spacing: -0.8px;
+    .ms-hero-title {
+        margin: 0 0 14px;
+        color: var(--ms-text);
+        font-size: 38px;
+        line-height: 1.15;
         font-weight: 800;
-        color: #172033;
-        max-width: 560px;
+        letter-spacing: -0.6px;
     }
 
-    .hero-title .blue {
-        color: #3376F2;
-        font-weight: 800;
+    .ms-hero-title span {
         display: block;
+        background: linear-gradient(90deg, var(--ms-primary), var(--ms-purple));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
     }
 
-    .hero-description {
-        max-width: 520px;
-        margin: 0 0 26px;
-        color: #66748B;
-        font-size: 15px;
+    .ms-hero-description {
+        max-width: 460px;
+        margin: 0 0 22px;
+        color: var(--ms-muted);
+        font-size: 14.5px;
         line-height: 1.75;
     }
 
-    .hero-actions {
+    /* buttons always stay in ONE row */
+    .ms-hero-actions {
         display: flex;
+        flex-direction: row;
         align-items: center;
+        flex-wrap: nowrap;
         gap: 12px;
-        flex-wrap: wrap;
     }
 
-    .hero-btn {
+    .ms-hero-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        min-height: 48px;
-        padding: 0 22px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 14px;
+        padding: 12px 20px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        font-size: 13.5px;
         font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
         transition: .2s ease;
     }
 
-    .hero-btn-primary {
-        background: var(--tl-primary);
+    .ms-hero-btn.primary {
+        background: var(--ms-primary);
         color: #fff;
-        box-shadow: 0 6px 14px rgba(51, 118, 242, .2);
+        box-shadow: 0 10px 22px rgba(51, 118, 242, .24);
     }
 
-    .hero-btn-primary:hover {
-        background: var(--tl-primary-dark);
+    .ms-hero-btn.primary:hover {
+        background: var(--ms-primary-dark);
         color: #fff;
         transform: translateY(-1px);
     }
 
-    .hero-btn-secondary {
+    .ms-hero-btn.outline {
         background: #fff;
-        color: var(--tl-primary);
-        border: 1px solid #D9E3F7;
+        border-color: var(--ms-primary);
+        color: var(--ms-primary);
     }
 
-    .hero-btn-secondary:hover {
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-    }
+    .ms-hero-btn.outline i { color: var(--ms-primary); }
 
-    /* =========================================================
-       HERO ILLUSTRATION - matches training-page illustration style
-       (soft gradient circle, straight rounded card, circular badge
-       bottom-right, check bubble top-right)
-    ========================================================= */
-
-    .hero-visual {
-        height: 250px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-    }
-
-    .visual-circle {
-        position: absolute;
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #EAF1FF, #F3EEFF);
-    }
-
-    .mentor-illustration {
-        position: relative;
-        width: 170px;
-        height: 190px;
-        z-index: 2;
-    }
-
-    .illustration-card {
-        position: absolute;
-        left: 34px;
-        top: 46px;
-        width: 108px;
-        height: 130px;
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 14px 30px rgba(31, 41, 55, .13);
-        padding: 16px 14px;
-    }
-
-    .illustration-icon {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: #DCE8FF;
-        margin-bottom: 12px;
-    }
-
-    .illustration-line {
-        height: 6px;
-        border-radius: 4px;
-        background: #EEF1F6;
-        margin-bottom: 8px;
-    }
-
-    .illustration-line.medium {
-        width: 80%;
-    }
-
-    .illustration-line.short {
-        width: 55%;
-    }
-
-    .illustration-badge {
-        position: absolute;
-        right: -8px;
-        bottom: 6px;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background: var(--tl-primary);
+    .ms-hero-btn.outline:hover {
+        background: var(--ms-primary);
+        border-color: var(--ms-primary);
         color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 17px;
-        border: 4px solid #fff;
-        box-shadow: 0 8px 16px rgba(51, 118, 242, .30);
+        transform: translateY(-1px);
     }
 
-    .illustration-check {
-        position: absolute;
-        top: -6px;
-        right: 10px;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: #E9FBF0;
-        border: 1px solid #CFF5DC;
-        color: var(--tl-green);
+    .ms-hero-btn.outline:hover i { color: #fff; }
+
+    /* ---------- hero image ---------- */
+
+    .ms-hero-visual {
+        position: relative;
         display: flex;
-        align-items: center;
         justify-content: center;
-        font-size: 15px;
+        align-items: center;
+        align-self: center;
+        transform: translateX(70px);
     }
 
-    /* =========================================================
-       HERO BENEFITS
-    ========================================================= */
+    .ms-hero-photo {
+        position: relative;
+        z-index: 2;
+        display: block;
+        height: 268px;
+        width: auto;
+        max-width: 100%;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        object-fit: cover;
+    }
 
-    .hero-benefits {
+    /* ---------- hero features ---------- */
+
+    .ms-features {
+        justify-self: end;
         display: flex;
         flex-direction: column;
         gap: 22px;
-        padding-left: 8px;
     }
 
-    .benefit-item {
+    .ms-feature {
         display: flex;
         align-items: center;
-        gap: 13px;
+        gap: 14px;
     }
 
-    .benefit-icon {
-        width: 36px;
-        height: 36px;
-        flex-shrink: 0;
-        border-radius: 9px;
+    .ms-feature-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        font-size: 17px;
     }
 
-    .benefit-icon.blue {
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-    }
+    .ms-feature-icon.blue   { background: #DDE9FF; color: var(--ms-primary); }
+    .ms-feature-icon.purple { background: #E9E1FF; color: var(--ms-purple); }
+    .ms-feature-icon.green  { background: #D9F5E5; color: var(--ms-green); }
 
-    .benefit-icon.purple {
-        background: var(--tl-soft-purple);
-        color: #7C4DFF;
-    }
-
-    .benefit-icon.green {
-        background: #EAF9F0;
-        color: #18A957;
-    }
-
-    .benefit-text strong {
-        display: block;
-        font-size: 14px;
+    .ms-feature-title {
+        margin-bottom: 2px;
+        color: var(--ms-text);
+        font-size: 13.5px;
         font-weight: 700;
-        margin-bottom: 4px;
     }
 
-    .benefit-text span {
-        display: block;
-        color: #8A94A8;
+    .ms-feature-text {
+        color: var(--ms-muted);
         font-size: 12px;
+        line-height: 1.5;
     }
 
     /* =========================================================
-       MAIN THREE COLUMN AREA
-    ========================================================= */
+       STATS
+    ========================================================== */
 
-    .main-grid {
+    .ms-stats {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: var(--tl-gap-md);
-        align-items: start;
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
     }
 
-    .ui-card {
+    .ms-stat {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 20px;
+        border: 1px solid var(--ms-border);
+        border-radius: 14px;
         background: #fff;
-        border: 1px solid var(--tl-border);
+        box-shadow: var(--ms-shadow);
+    }
+
+    .ms-stat-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
         border-radius: 12px;
-        overflow: hidden;
-        box-shadow: var(--tl-shadow);
+        background: #EAF1FF;
+        color: var(--ms-primary);
+        font-size: 18px;
     }
 
-    .ui-card-header {
-        padding: 20px 20px 18px;
-        border-bottom: 1px solid var(--tl-border);
-    }
+    .ms-stat-icon.purple { background: #EEE8FF; color: var(--ms-purple); }
+    .ms-stat-icon.green  { background: #DDF5E6; color: var(--ms-green); }
 
-    .ui-card-title-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-    }
-
-    .ui-card-title {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 16px;
+    .ms-stat-value {
+        margin-bottom: 3px;
+        color: var(--ms-text);
+        font-size: 22px;
+        line-height: 1;
         font-weight: 700;
-        color: #263752;
     }
 
-    .number-icon {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
+    .ms-stat-label {
+        color: var(--ms-muted);
+        font-size: 12.5px;
+        font-weight: 500;
+    }
+
+    /* =========================================================
+       BODY LAYOUT
+    ========================================================== */
+
+    .ms-body {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    /* =========================================================
+       SIDEBAR
+    ========================================================== */
+
+    .ms-sidebar {
+        position: sticky;
+        top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .ms-request-card {
+        padding: 20px;
+        border: 1px solid var(--ms-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--ms-shadow);
+    }
+
+    .ms-request-card h3 {
         display: flex;
         align-items: center;
-        justify-content: center;
-        background: var(--tl-primary);
-        color: #fff;
-        font-size: 12px;
+        gap: 9px;
+        margin: 0 0 8px;
+        color: var(--ms-text);
+        font-size: 15px;
         font-weight: 700;
-        flex-shrink: 0;
     }
 
-    .card-icon {
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-        flex-shrink: 0;
-    }
+    .ms-request-card h3 i { color: var(--ms-primary); }
 
-    .ui-card-subtitle {
-        margin: 8px 0 0;
-        color: #8A94A8;
+    .ms-request-card p {
+        margin: 0 0 14px;
+        color: var(--ms-muted);
         font-size: 12.5px;
         line-height: 1.6;
     }
 
-    .ui-card-body {
-        padding: 20px;
-    }
-
-    /* =========================================================
-       REQUEST CARD
-    ========================================================= */
-
-    .request-info {
-        background: #F8FAFE;
-        border: 1px solid #EAF0FA;
+    .ms-apply-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 44px;
+        border: 0;
         border-radius: 10px;
-        padding: 16px;
-        margin-bottom: 18px;
-    }
-
-    .request-info-title {
-        font-size: 13px;
+        background: var(--ms-primary);
+        color: #fff;
+        font-family: inherit;
+        font-size: 13.5px;
         font-weight: 700;
-        color: #3D4A60;
-        margin-bottom: 7px;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(51, 118, 242, .22);
+        transition: .2s ease;
     }
 
-    .request-info-text {
+    .ms-apply-button:hover {
+        background: var(--ms-primary-dark);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    /* ---------- quick links ---------- */
+
+    .ms-quick {
+        padding: 10px;
+        border: 1px solid var(--ms-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--ms-shadow);
+    }
+
+    .ms-quick-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 9px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: .15s ease;
+    }
+
+    .ms-quick-link:hover { background: #F6F8FC; }
+
+    .ms-quick-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        font-size: 14px;
+    }
+
+    .ms-quick-icon.blue   { background: #EAF1FF; color: var(--ms-primary); }
+    .ms-quick-icon.green  { background: #DDF5E6; color: var(--ms-green); }
+    .ms-quick-icon.purple { background: #EEE8FF; color: var(--ms-purple); }
+
+    .ms-quick-title {
+        display: block;
+        color: var(--ms-text);
         font-size: 12.5px;
-        line-height: 1.65;
-        color: #8A94A8;
+        font-weight: 600;
     }
 
-    .request-points {
-        margin: 0 0 20px;
+    .ms-quick-text {
+        display: block;
+        margin-top: 2px;
+        color: #98A2B3;
+        font-size: 11px;
+    }
+
+    /* ---------- tips ---------- */
+
+    .ms-tips {
+        padding: 18px 20px;
+        border: 1px solid #DCE7FB;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #EAF1FF 0%, #F4F0FF 100%);
+    }
+
+    .ms-tips-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .ms-tips-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--ms-purple);
+        font-size: 14px;
+        box-shadow: 0 4px 10px rgba(124, 77, 255, .15);
+    }
+
+    .ms-tips-title {
+        margin: 0;
+        color: var(--ms-text);
+        font-size: 14.5px;
+        font-weight: 700;
+    }
+
+    .ms-tips-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin: 0;
         padding: 0;
         list-style: none;
     }
 
-    .request-points li {
+    .ms-tips-list li {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 9px;
+        color: var(--ms-muted);
         font-size: 12.5px;
-        color: #66748B;
-        margin-bottom: 13px;
+        line-height: 1.55;
     }
 
-    .request-points li:last-child {
-        margin-bottom: 0;
+    .ms-tips-list li i {
+        flex-shrink: 0;
+        margin-top: 3px;
+        color: var(--ms-green);
+        font-size: 12px;
     }
 
-    .request-points i {
-        color: var(--tl-primary);
-        font-size: 11px;
+    .ms-tips-list strong { color: var(--ms-text); font-weight: 600; }
+
+    /* =========================================================
+       MAIN + SECTION HEADERS
+    ========================================================== */
+
+    .ms-main {
+        min-width: 0;
+        scroll-margin-top: 20px;
     }
 
-    .full-btn {
-        width: 100%;
-        min-height: 46px;
-        border: 0;
-        border-radius: 8px;
-        display: inline-flex;
+    .ms-section { margin-bottom: 28px; scroll-margin-top: 20px; }
+
+    .ms-section.ms-full { width: 100%; margin: 28px 0 0; }
+
+    .ms-section-header {
+        display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        background: var(--tl-primary);
-        color: #fff;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        transition: .2s ease;
+        margin: 0 0 16px;
+        text-align: center;
     }
 
-    .full-btn:hover {
-        background: var(--tl-primary-dark);
-        color: #fff;
-        transform: translateY(-1px);
-    }
-
-    /* =========================================================
-       ACTIVE MENTOR
-    ========================================================= */
-
-    .mentor-selected {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 16px;
-        background: #FAFCFF;
-        border: 1px solid #E8EEF8;
-        border-radius: 10px;
-        margin-bottom: 16px;
-    }
-
-    .mentor-avatar {
-        width: 46px;
-        height: 46px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #3376F2, #6C8FF5);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 15px;
+    .ms-section-title {
+        margin: 0;
+        color: var(--ms-text);
+        font-size: 19px;
         font-weight: 700;
     }
 
-    .mentor-details {
-        min-width: 0;
-        flex: 1;
+    .ms-section-subtitle {
+        margin-top: 3px;
+        color: var(--ms-muted);
+        font-size: 12.5px;
     }
 
-    .mentor-name {
-        font-size: 13.5px;
-        font-weight: 700;
-        color: #263752;
-        margin-bottom: 4px;
-    }
-
-    .mentor-role {
-        color: #8A94A8;
-        font-size: 11.5px;
-    }
-
-    .mentor-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: #18A957;
-        background: #EAF9F0;
-        border-radius: 20px;
-        padding: 7px 11px;
-        font-size: 10px;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
-
-    .online-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #18A957;
-    }
-
-    .view-mentors {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--tl-primary);
-        text-decoration: none;
+    .ms-showing {
+        color: var(--ms-muted);
         font-size: 12px;
-        font-weight: 700;
         white-space: nowrap;
     }
 
-    .view-mentors:hover {
-        color: var(--tl-primary-dark);
-    }
-
-    .mentor-empty {
-        text-align: center;
-        padding: 18px 6px 8px;
-    }
-
-    .mentor-empty-icon {
-        width: 50px;
-        height: 50px;
-        border-radius: 13px;
-        margin: 0 auto 14px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-    }
-
-    .mentor-empty strong {
-        display: block;
-        font-size: 13.5px;
-        margin-bottom: 7px;
-    }
-
-    .mentor-empty span {
-        display: block;
-        font-size: 12px;
-        color: #8A94A8;
-        line-height: 1.65;
-        margin-bottom: 16px;
-    }
-
-    .small-btn {
+    .ms-link {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
         gap: 6px;
-        padding: 10px 16px;
-        border-radius: 7px;
-        background: #fff;
-        border: 1px solid #D9E3F7;
-        color: var(--tl-primary);
-        font-size: 11.5px;
-        font-weight: 700;
-        text-decoration: none;
-    }
-
-    .small-btn:hover {
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-    }
-
-    /* =========================================================
-       RECENT REQUESTS
-    ========================================================= */
-
-    .request-list {
-        padding: 4px 0;
-    }
-
-    .request-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 20px;
-        border-bottom: 1px solid #F0F2F7;
-        text-decoration: none;
-        color: inherit;
-    }
-
-    .request-item:last-child {
-        border-bottom: 0;
-    }
-
-    .request-item:hover {
-        background: #FBFCFF;
-    }
-
-    .request-file-icon {
-        width: 38px;
-        height: 38px;
-        flex-shrink: 0;
-        border-radius: 9px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-    }
-
-    .request-content {
-        min-width: 0;
-        flex: 1;
-    }
-
-    .request-title {
+        color: var(--ms-primary);
         font-size: 12.5px;
         font-weight: 700;
-        color: #354157;
+        text-decoration: none;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-bottom: 4px;
     }
 
-    .request-date {
-        font-size: 10.5px;
-        color: #9AA3B2;
-    }
-
-    .status-pill {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 6px 10px;
-        border-radius: 20px;
-        font-size: 10px;
-        font-weight: 700;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    .status-pill.pending {
-        color: #B77700;
-        background: var(--tl-soft-orange);
-    }
-
-    .status-pill.accepted {
-        color: #148548;
-        background: var(--tl-soft-green);
-    }
-
-    .status-pill.rejected,
-    .status-pill.cancelled {
-        color: var(--tl-red);
-        background: var(--tl-soft-red);
-    }
-
-    .status-pill.time {
-        color: var(--tl-primary);
-        background: var(--tl-soft-blue);
-    }
-
-    .no-requests {
-        text-align: center;
-        padding: 42px 20px;
-    }
-
-    .no-requests i {
-        display: block;
-        font-size: 26px;
-        color: #C8D3E7;
-        margin-bottom: 12px;
-    }
-
-    .no-requests strong {
-        display: block;
-        font-size: 12.5px;
-        margin-bottom: 6px;
-    }
-
-    .no-requests span {
-        display: block;
-        color: #8A94A8;
-        font-size: 11.5px;
-        line-height: 1.6;
-    }
+    .ms-link:hover { color: var(--ms-primary-dark); }
 
     /* =========================================================
-       ACTIVE MENTOR BAR
-    ========================================================= */
+       ACTIVE MENTOR CARD
+    ========================================================== */
 
-    .active-mentor-bar {
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 12px;
-        padding: 18px 22px;
-        box-shadow: var(--tl-shadow);
+    .ms-mentor-card {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 18px;
+        padding: 20px 22px;
+        border: 1px solid var(--ms-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--ms-shadow);
     }
 
-    .active-mentor-left {
+    .ms-mentor-left {
         display: flex;
         align-items: center;
         gap: 14px;
+        min-width: 0;
     }
 
-    .active-mentor-check {
-        width: 36px;
-        height: 36px;
-        border-radius: 9px;
-        background: var(--tl-soft-green);
-        color: var(--tl-green);
+    .ms-avatar {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        width: 52px;
+        height: 52px;
         flex-shrink: 0;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #3376F2, #7C4DFF);
+        color: #fff;
+        font-size: 19px;
+        font-weight: 800;
     }
 
-    .active-mentor-text strong {
+    .ms-mentor-info { min-width: 0; }
+
+    .ms-mentor-info strong {
         display: block;
-        font-size: 13.5px;
-        margin-bottom: 4px;
-    }
-
-    .active-mentor-text span {
-        color: #8A94A8;
-        font-size: 12px;
-    }
-
-    /* =========================================================
-       SESSION SECTION
-    ========================================================= */
-
-    .content-section {
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 15px;
-        margin-bottom: 16px;
-    }
-
-    .section-heading-title {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 17px;
+        overflow: hidden;
+        color: var(--ms-text);
+        font-size: 15px;
         font-weight: 700;
-        color: #263752;
-    }
-
-    .section-heading-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        font-size: 12px;
-    }
-
-    .view-all {
-        color: var(--tl-primary);
-        text-decoration: none;
-        font-size: 12.5px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .view-all:hover {
-        color: var(--tl-primary-dark);
+    .ms-mentor-info span {
+        display: block;
+        margin-top: 3px;
+        color: var(--ms-muted);
+        font-size: 12.5px;
+    }
+
+    .ms-mentor-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
     }
 
     /* =========================================================
-       UPCOMING SESSION
-    ========================================================= */
+       BADGES
+    ========================================================== */
 
-    .session-card {
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 12px;
-        box-shadow: var(--tl-shadow);
-        padding: 24px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .session-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 4px;
-        background: var(--tl-primary);
-    }
-
-    .session-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 16px;
-    }
-
-    .session-status {
+    .ms-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 7px 12px;
-        border-radius: 20px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 999px;
         font-size: 10.5px;
-        font-weight: 700;
+        font-weight: 600;
+        white-space: nowrap;
     }
 
-    .session-status-dot {
+    .ms-badge.pending   { background: #FFF7E8; color: #B77908; }
+    .ms-badge.accepted,
+    .ms-badge.completed,
+    .ms-badge.active    { background: #ECFDF5; color: #047857; }
+    .ms-badge.rejected,
+    .ms-badge.cancelled { background: #FFF0F0; color: #D13B40; }
+    .ms-badge.time,
+    .ms-badge.scheduled { background: #E4EEFF; color: #2F6BE0; }
+
+    .ms-online-dot {
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background: currentColor;
     }
 
-    .session-next {
-        color: #A0A8B8;
-        font-size: 11px;
-    }
+    /* =========================================================
+       BUTTONS
+    ========================================================== */
 
-    .session-topic {
-        font-size: 18px;
-        font-weight: 700;
-        color: #263752;
-        margin-bottom: 16px;
-    }
-
-    .session-meta {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .session-meta-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 9px 13px;
-        border-radius: 7px;
-        background: #F8FAFD;
-        border: 1px solid #EDF0F6;
-        color: #748096;
-        font-size: 11.5px;
-    }
-
-    .session-meta-item i {
-        color: var(--tl-primary);
-    }
-
-    .session-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-top: 20px;
-    }
-
-    .action-btn {
+    .ms-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 7px;
         min-height: 40px;
-        padding: 0 16px;
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none;
+        padding: 0 18px;
         border: 0;
+        border-radius: 9px;
+        background: var(--ms-primary);
+        color: #fff !important;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
         cursor: pointer;
+        transition: .2s ease;
     }
 
-    .action-btn.primary {
-        background: var(--tl-primary);
-        color: #fff;
-    }
+    .ms-btn:hover { background: var(--ms-primary-dark); }
 
-    .action-btn.primary:hover {
-        background: var(--tl-primary-dark);
-        color: #fff;
-    }
-
-    .action-btn.secondary {
+    .ms-btn.secondary {
+        border: 1px solid #D5E1FA;
         background: #fff;
-        border: 1px solid #DCE3EE;
-        color: #526077;
+        color: var(--ms-primary) !important;
     }
 
-    .action-btn.secondary:hover {
-        color: var(--tl-primary);
-        background: #F8FAFF;
-    }
+    .ms-btn.secondary:hover { background: #EEF4FF; }
 
-    /* =========================================================
-       SESSION HISTORY TABLE
-    ========================================================= */
-
-    .history-card {
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: var(--tl-shadow);
-    }
-
-    .history-header {
-        padding: 18px 22px;
-        border-bottom: 1px solid var(--tl-border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .history-title {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        font-size: 14.5px;
-        font-weight: 700;
-    }
-
-    .history-title i {
-        color: var(--tl-primary);
-    }
-
-    .history-count {
-        color: #9AA3B2;
+    .ms-btn.danger {
+        border: 1px solid #FFD9DA;
+        background: #FFF0F0;
+        color: #D13B40 !important;
+        min-height: 36px;
+        padding: 0 13px;
         font-size: 11.5px;
     }
 
-    .table-wrap {
-        overflow-x: auto;
+    .ms-btn.danger:hover { background: #FFE5E5; }
+
+    .ms-btn.small {
+        min-height: 36px;
+        padding: 0 13px;
+        font-size: 11.5px;
     }
 
-    .modern-table {
-        width: 100%;
-        min-width: 640px;
-        border-collapse: collapse;
+    /* =========================================================
+       SESSION CARD
+    ========================================================== */
+
+    .ms-session-card {
+        position: relative;
+        overflow: hidden;
+        padding: 22px 24px;
+        border: 1px solid var(--ms-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--ms-shadow);
     }
 
-    .modern-table th {
-        background: #FAFBFE;
-        color: #8490A5;
-        padding: 13px 22px;
-        text-align: left;
-        font-size: 10.5px;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-        font-weight: 800;
-        border-bottom: 1px solid var(--tl-border);
+    .ms-session-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 4px;
+        background: var(--ms-primary);
     }
 
-    .modern-table td {
-        padding: 16px 22px;
-        border-bottom: 1px solid #F0F2F7;
-        font-size: 12px;
-        color: #566176;
-        vertical-align: middle;
+    .ms-session-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
     }
 
-    .modern-table tbody tr:last-child td {
-        border-bottom: 0;
-    }
+    .ms-session-next { color: #A0A8B8; font-size: 11px; }
 
-    .modern-table tbody tr:hover {
-        background: #FBFCFF;
-    }
-
-    .topic-cell {
-        color: #354157;
+    .ms-session-topic {
+        margin-bottom: 14px;
+        color: var(--ms-text);
+        font-size: 18px;
         font-weight: 700;
+        word-break: break-word;
     }
 
-    .date-cell {
-        white-space: nowrap;
+    .ms-session-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .ms-session-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 13px;
+        border: 1px solid #EDF0F6;
+        border-radius: 8px;
+        background: #F8FAFD;
         color: #748096;
         font-size: 12px;
     }
 
-    /* =========================================================
-       REQUEST HISTORY
-    ========================================================= */
+    .ms-session-meta-item i { color: var(--ms-primary); }
 
-    .request-history-card {
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: var(--tl-shadow);
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
+    .ms-session-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
     }
 
-    .request-history-header {
-        padding: 20px 22px;
-        border-bottom: 1px solid var(--tl-border);
+    /* =========================================================
+       TABLE CARDS
+    ========================================================== */
+
+    .ms-table-card {
+        overflow: hidden;
+        border: 1px solid var(--ms-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--ms-shadow);
+    }
+
+    .ms-table-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 10px;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--ms-border);
     }
 
-    .request-history-title {
+    .ms-table-title {
         display: flex;
         align-items: center;
         gap: 9px;
-        font-size: 16px;
+        color: var(--ms-text);
+        font-size: 14.5px;
         font-weight: 700;
     }
 
-    .request-history-title i {
-        color: var(--tl-primary);
-    }
+    .ms-table-title i { color: var(--ms-primary); }
 
-    .request-count {
-        font-size: 11.5px;
-        color: #8A94A8;
-    }
+    .ms-table-count { color: #98A2B3; font-size: 11.5px; }
 
-    .history-table {
+    .ms-table-wrap { overflow-x: auto; }
+
+    .ms-table {
         width: 100%;
+        min-width: 680px;
         border-collapse: collapse;
-        min-width: 760px;
     }
 
-    .history-table th {
-        background: #FAFBFE;
+    .ms-table th {
         padding: 13px 22px;
-        text-align: left;
+        border-bottom: 1px solid var(--ms-border);
+        background: #FAFBFE;
         color: #8490A5;
         font-size: 10.5px;
-        text-transform: uppercase;
-        letter-spacing: .5px;
         font-weight: 800;
-        border-bottom: 1px solid var(--tl-border);
+        letter-spacing: .5px;
+        text-align: left;
+        text-transform: uppercase;
     }
 
-    .history-table td {
+    .ms-table td {
         padding: 16px 22px;
-        font-size: 12px;
         border-bottom: 1px solid #F0F2F7;
+        color: #566176;
+        font-size: 12px;
         vertical-align: middle;
     }
 
-    .history-table tbody tr:last-child td {
-        border-bottom: 0;
+    .ms-table tbody tr:last-child td { border-bottom: 0; }
+    .ms-table tbody tr:hover { background: #FBFCFF; }
+
+    .ms-topic-cell { color: #354157; font-weight: 700; }
+
+    .ms-date-cell {
+        color: #748096;
+        font-size: 12px;
+        white-space: nowrap;
     }
 
-    .person-cell {
+    .ms-person-cell {
         display: flex;
         align-items: center;
         gap: 11px;
     }
 
-    .person-avatar {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
+    .ms-person-avatar {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 11px;
-        font-weight: 800;
+        width: 36px;
+        height: 36px;
         flex-shrink: 0;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #3376F2, #7C4DFF);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
     }
 
-    .person-name {
-        font-size: 12px;
-        font-weight: 700;
+    .ms-person-name {
         color: #354157;
+        font-size: 12.5px;
+        font-weight: 700;
     }
 
-    .career-goal {
+    .ms-career-goal {
         max-width: 240px;
         color: #68758B;
-        line-height: 1.55;
         font-size: 12px;
+        line-height: 1.55;
     }
 
-    .suggestion-box {
-        background: #F7F9FF;
+    .ms-suggestion-box {
+        margin-bottom: 9px;
+        padding: 10px 12px;
         border: 1px solid #E5EBF8;
         border-radius: 8px;
-        padding: 10px 12px;
+        background: #F7F9FF;
         color: #657188;
         font-size: 11px;
-        margin-bottom: 9px;
         line-height: 1.6;
     }
 
-    .cancel-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 9px 13px;
-        border-radius: 7px;
-        background: var(--tl-soft-red);
-        border: 1px solid #FFD9DA;
-        color: var(--tl-red);
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .cancel-btn:hover {
-        background: #FFE5E5;
-    }
-
-    .accept-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 9px 13px;
-        border-radius: 7px;
-        background: var(--tl-primary);
-        color: #fff;
-        border: 0;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .accept-btn:hover {
-        background: var(--tl-primary-dark);
-    }
+    .ms-no-action { color: #A0A8B8; font-size: 11px; }
 
     /* =========================================================
-       NO ACTIVE MENTOR
-    ========================================================= */
+       EMPTY STATES
+    ========================================================== */
 
-    .start-card {
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
-        background: #fff;
-        border: 1px solid var(--tl-border);
+    .ms-empty {
+        padding: 45px 20px;
+        border: 1px solid var(--ms-border);
         border-radius: 14px;
-        box-shadow: var(--tl-shadow);
-        padding: 40px 32px;
+        background: #fff;
         text-align: center;
     }
 
-    .start-icon {
-        width: 64px;
-        height: 64px;
-        border-radius: 16px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
+    .ms-empty.flat {
+        padding: 48px 20px;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .ms-empty-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0 auto 18px;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        background: #EEF4FF;
+        color: var(--ms-primary);
         font-size: 24px;
     }
 
-    .start-card h3 {
-        margin: 0 0 10px;
-        font-size: 19px;
+    .ms-empty h5 {
+        margin: 0 0 7px;
+        color: var(--ms-text);
+        font-size: 17px;
+        font-weight: 700;
     }
 
-    .start-card p {
-        max-width: 480px;
-        margin: 0 auto 22px;
-        color: #8A94A8;
+    .ms-empty p {
+        max-width: 420px;
+        margin: 0 auto 16px;
+        color: var(--ms-muted);
         font-size: 13px;
-        line-height: 1.75;
+        line-height: 1.7;
+    }
+
+    /* =========================================================
+       PAGINATION
+    ========================================================== */
+
+   .ms-pagination {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+    margin: 0;
+    visibility: visible;
+}
+
+    .ms-pagination nav { max-width: 100%; }
+
+    .ms-pagination nav > div:first-child { display: none; }
+
+    .ms-pagination .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 0;
+    }
+
+    .ms-pagination .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 8px;
+        margin: 0;
+        border: 1px solid #E0E6F0 !important;
+        border-radius: 8px !important;
+        background: #fff;
+        color: var(--ms-text);
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+    .ms-pagination .page-item.active .page-link {
+        background: var(--ms-primary);
+        border-color: var(--ms-primary) !important;
+        color: #fff;
+    }
+
+    .ms-pagination .page-item.disabled .page-link {
+        color: #B5BDCB;
+        background: #fff;
     }
 
     /* =========================================================
        RESPONSIVE
-    ========================================================= */
+    ========================================================== */
 
-    @media (max-width: 1150px) {
+    @media (max-width: 1100px) {
 
-        .main-grid {
-            grid-template-columns: 1fr 1fr;
+        .ms-hero { padding: 34px 28px; }
+
+        .ms-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            text-align: center;
         }
 
-        .main-grid > .ui-card:last-child {
-            grid-column: 1 / -1;
+        .ms-hero-description { margin-left: auto; margin-right: auto; }
+
+        .ms-hero-actions { justify-content: center; }
+
+        .ms-hero-visual { order: 3; margin-top: 6px; transform: none; }
+
+        .ms-features {
+            order: 2;
+            justify-self: stretch;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
         }
 
+        .ms-feature {
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 10px;
+            padding: 16px 12px;
+            border: 1px solid #E1EAFA;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .7);
+            text-align: center;
+        }
+
+        .ms-body { grid-template-columns: 1fr; }
+
+        .ms-sidebar { position: static; }
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 768px) {
 
-        .mentorship-hero-inner {
-            grid-template-columns: 1fr 1fr;
-            padding: 36px;
+        .ms-page { padding: 16px 12px 32px; }
+
+        .ms-hero {
+            padding: 28px 20px;
+            border-radius: 19px;
+            margin-bottom: 18px;
         }
 
-        .hero-visual {
-            display: none;
-        }
-    }
+        .ms-hero-title { font-size: 27px; }
 
-    @media (max-width: 760px) {
+        .ms-hero-description { font-size: 14px; }
 
-        :root {
-            --tl-gap-lg: 16px;
-            --tl-gap-md: 16px;
-        }
+        .ms-hero-photo { height: 240px; }
 
-        .mentorship-hero {
-            border-radius: 12px;
-        }
+        .ms-stats { grid-template-columns: 1fr; gap: 12px; }
 
-        .mentorship-hero-inner {
-            grid-template-columns: 1fr;
-            padding: 30px 24px;
+        .ms-body { gap: 18px; }
+
+        .ms-apply-button:hover { transform: none; }
+
+        .ms-apply-button { height: 46px; }
+
+        .ms-mentor-card {
+            flex-direction: column;
+            align-items: flex-start;
         }
 
-        .hero-benefits {
-            flex-direction: row;
-            flex-wrap: wrap;
-            padding-left: 0;
-            gap: 18px 26px;
-        }
-
-        .main-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .main-grid > .ui-card:last-child {
-            grid-column: auto;
+        .ms-mentor-right {
+            width: 100%;
+            justify-content: space-between;
         }
     }
 
     @media (max-width: 600px) {
 
-        .mentorship-page {
-            padding: 16px 0 32px;
-        }
-
-        .mentorship-hero-inner {
-            min-height: auto;
-            padding: 26px 20px;
-        }
-
-        .hero-title {
-            font-size: 28px;
-        }
-
-        .hero-description {
-            font-size: 13px;
-        }
-
-        .hero-actions {
-            flex-direction: column;
+        /* keep both hero buttons side by side on mobile */
+        .ms-hero-actions {
+            flex-direction: row;
+            flex-wrap: nowrap;
             align-items: stretch;
+            gap: 8px;
         }
 
-        .hero-btn {
-            width: 100%;
+        .ms-hero-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 12px 8px;
+            gap: 6px;
+            font-size: 12px;
         }
 
-        .hero-benefits {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-        }
+        .ms-features { grid-template-columns: 1fr; gap: 10px; }
 
-        .active-mentor-bar {
-            align-items: flex-start;
-            flex-direction: column;
-        }
+        .ms-feature { padding: 14px 16px; }
+
+        .ms-hero-visual { display: none; }
+
+        .ms-section-title { font-size: 18px; }
+
+        .ms-session-card { padding: 20px 18px; }
+
+        .ms-session-actions .ms-btn { width: 100%; }
+
+        .ms-session-actions form { width: 100%; }
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 480px) {
 
-        .hero-benefits {
-            grid-template-columns: 1fr;
-        }
+        .ms-hero { padding: 24px 18px; }
 
-        .ui-card-header,
-        .ui-card-body {
-            padding: 16px;
-        }
+        .ms-hero-title { font-size: 24px; }
+
+        .ms-hero-description { font-size: 13px; margin-bottom: 20px; }
+
+        .ms-hero-btn { font-size: 11.5px; padding: 11px 6px; }
+    }
+
+    @media (max-width: 360px) {
+
+        .ms-page { padding: 14px 8px 28px; }
+
+        .ms-hero-btn { font-size: 10.5px; gap: 4px; }
     }
 </style>
 
-<div class="mentorship-page">
 
+<div class="ms-page">
 
-{{-- =====================================================
-     HERO
-====================================================== --}}
+    {{-- =====================================================
+         HERO
+    ====================================================== --}}
+    <div class="ms-hero">
 
-<section class="mentorship-hero">
+        <div class="ms-hero-grid">
 
-    <div class="mentorship-hero-inner">
+            {{-- CONTENT --}}
+            <div class="ms-hero-content">
 
-        {{-- LEFT --}}
-        <div class="hero-left">
-
-            <div class="hero-badge">
-                <i class="fa-solid fa-graduation-cap"></i>
-                Student Mentorship
-            </div>
-
-            <h1 class="hero-title">
-                Grow Your Career
-                <span class="blue">With the Right Mentor</span>
-            </h1>
-
-            <p class="hero-description">
-                Get personalized guidance, build your skills, prepare for
-                your career and learn directly from experienced industry
-                professionals.
-            </p>
-
-            <div class="hero-actions">
-
-                @if($activeMentorship)
-
-                    <a href="{{ route('student.mentors.show', $activeMentorship->mentor) }}"
-                       class="hero-btn hero-btn-primary">
-
-                        <i class="fa-solid fa-user-tie"></i>
-                        View My Mentor
-
-                    </a>
-
-                    <a href="{{ route('student.sessions.upcoming') }}"
-                       class="hero-btn hero-btn-secondary">
-
-                        <i class="fa-regular fa-calendar"></i>
-                        View Sessions
-
-                    </a>
-
-                @else
-
-                    <a href="{{ route('student.mentors.index') }}"
-                       class="hero-btn hero-btn-primary">
-
-                        <i class="fa-solid fa-user-plus"></i>
-                        Find a Mentor
-
-                    </a>
-
-                    <a href="#request-history"
-                       class="hero-btn hero-btn-secondary">
-
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                        View Requests
-
-                    </a>
-
-                @endif
-
-            </div>
-
-        </div>
-
-
-        {{-- CENTER ILLUSTRATION - training-page style --}}
-        <div class="hero-visual">
-
-            <div class="visual-circle"></div>
-
-            <div class="mentor-illustration">
-
-                <div class="illustration-card">
-
-                    <div class="illustration-icon"></div>
-
-                    <div class="illustration-line"></div>
-
-                    <div class="illustration-line medium"></div>
-
-                    <div class="illustration-line"></div>
-
-                    <div class="illustration-line short"></div>
-
+                <div class="ms-label">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    Student Mentorship
                 </div>
 
-                <div class="illustration-badge">
-                    <i class="fa-solid fa-user-tie"></i>
-                </div>
-
-                <div class="illustration-check">
-                    <i class="fa-solid fa-check"></i>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- RIGHT BENEFITS --}}
-        <div class="hero-benefits">
-
-            <div class="benefit-item">
-
-                <div class="benefit-icon blue">
-                    <i class="fa-solid fa-user-tie"></i>
-                </div>
-
-                <div class="benefit-text">
-                    <strong>Expert Mentors</strong>
-                    <span>Verified professionals</span>
-                </div>
-
-            </div>
-
-
-            <div class="benefit-item">
-
-                <div class="benefit-icon purple">
-                    <i class="fa-solid fa-comments"></i>
-                </div>
-
-                <div class="benefit-text">
-                    <strong>Personal Guidance</strong>
-                    <span>Learn directly from experts</span>
-                </div>
-
-            </div>
-
-
-            <div class="benefit-item">
-
-                <div class="benefit-icon green">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
-
-                <div class="benefit-text">
-                    <strong>Career Growth</strong>
-                    <span>Build skills and confidence</span>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-{{-- =====================================================
-     ACTIVE MENTOR BAR
-====================================================== --}}
-
-@if($activeMentorship)
-
-    <div class="active-mentor-bar">
-
-        <div class="active-mentor-left">
-
-            <div class="active-mentor-check">
-                <i class="fa-solid fa-check"></i>
-            </div>
-
-            <div class="active-mentor-text">
-
-                <strong>
-                    Your mentorship is currently active
-                </strong>
-
-                <span>
-                    You are connected with
-                    {{ $activeMentorship->mentor->name }}
-                </span>
-
-            </div>
-
-        </div>
-
-        <a href="{{ route('student.mentors.show', $activeMentorship->mentor) }}"
-           class="view-all">
-
-            View Mentor Profile
-            <i class="fa-solid fa-arrow-right"></i>
-
-        </a>
-
-    </div>
-
-@endif
-
-
-{{-- =====================================================
-     THREE MAIN CARDS
-====================================================== --}}
-
-<div class="main-grid">
-
-
-    {{-- =================================================
-         CARD 1 - REQUEST MENTORSHIP
-    ================================================== --}}
-
-    <div class="ui-card">
-
-        <div class="ui-card-header">
-
-            <div class="ui-card-title-row">
-
-                <div class="ui-card-title">
-
-                    <span class="number-icon">
-                        1
-                    </span>
-
-                    Request Mentorship
-
-                </div>
-
-            </div>
-
-            <p class="ui-card-subtitle">
-                Find the right mentor for your career journey.
-            </p>
-
-        </div>
-
-
-        <div class="ui-card-body">
-
-            <div class="request-info">
-
-                <div class="request-info-title">
-                    Start your mentorship journey
-                </div>
-
-                <div class="request-info-text">
-                    Choose an experienced professional and send a
-                    personalized mentorship request.
-                </div>
-
-            </div>
-
-
-            <ul class="request-points">
-
-                <li>
-                    <i class="fa-solid fa-check"></i>
-                    Career-focused guidance
-                </li>
-
-                <li>
-                    <i class="fa-solid fa-check"></i>
-                    One-to-one mentoring
-                </li>
-
-                <li>
-                    <i class="fa-solid fa-check"></i>
-                    Industry experience
-                </li>
-
-                <li>
-                    <i class="fa-solid fa-check"></i>
-                    Personalized career advice
-                </li>
-
-            </ul>
-
-
-            <a href="{{ route('student.mentors.index') }}"
-               class="full-btn">
-
-                <i class="fa-solid fa-magnifying-glass"></i>
-                Explore Mentors
-
-            </a>
-
-        </div>
-
-    </div>
-
-
-    {{-- =================================================
-         CARD 2 - SELECTED MENTOR
-    ================================================== --}}
-
-    <div class="ui-card">
-
-        <div class="ui-card-header">
-
-            <div class="ui-card-title-row">
-
-                <div class="ui-card-title">
-
-                    <span class="card-icon">
-                        <i class="fa-solid fa-user-tie"></i>
-                    </span>
-
-                    Select a Mentor
-
-                </div>
-
-                <a href="{{ route('student.mentors.index') }}"
-                   class="view-mentors">
-
-                    View All
-                    <i class="fa-solid fa-arrow-right"></i>
-
-                </a>
-
-            </div>
-
-            <p class="ui-card-subtitle">
-                Choose the right mentor for your professional growth.
-            </p>
-
-        </div>
-
-
-        <div class="ui-card-body">
-
-            @if($activeMentorship)
-
-                <div class="mentor-selected">
-
-                    <div class="mentor-avatar">
-
-                        {{ strtoupper(substr($activeMentorship->mentor->name, 0, 1)) }}
-
-                    </div>
-
-
-                    <div class="mentor-details">
-
-                        <div class="mentor-name">
-
-                            {{ $activeMentorship->mentor->name }}
-
-                        </div>
-
-                        <div class="mentor-role">
-
-                            {{ $activeMentorship->mentor->mentorRegistration->designation
-                                ?? 'Professional Mentor' }}
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="mentor-status">
-
-                        <span class="online-dot"></span>
-                        Active
-
-                    </div>
-
-                </div>
-
-
-                <a href="{{ route('student.mentors.show', $activeMentorship->mentor) }}"
-                   class="full-btn">
-
-                    <i class="fa-solid fa-user"></i>
-                    View Mentor Profile
-
-                </a>
-
-            @else
-
-                <div class="mentor-empty">
-
-                    <div class="mentor-empty-icon">
-
-                        <i class="fa-solid fa-users"></i>
-
-                    </div>
-
-                    <strong>No Active Mentor Yet</strong>
-
-                    <span>
-                        Explore our mentor community and choose an
-                        experienced professional who matches your goals.
-                    </span>
-
-                    <a href="{{ route('student.mentors.index') }}"
-                       class="small-btn">
-
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        Find a Mentor
-
-                    </a>
-
-                </div>
-
-            @endif
-
-        </div>
-
-    </div>
-
-
-    {{-- =================================================
-         CARD 3 - RECENT REQUESTS
-    ================================================== --}}
-
-    <div class="ui-card">
-
-        <div class="ui-card-header">
-
-            <div class="ui-card-title-row">
-
-                <div class="ui-card-title">
-
-                    <span class="card-icon">
-                        <i class="fa-solid fa-file-lines"></i>
-                    </span>
-
-                    Recent Requests
-
-                </div>
-
-            </div>
-
-            <p class="ui-card-subtitle">
-                Track the status of your mentorship requests.
-            </p>
-
-        </div>
-
-
-        @if($requests->count())
-
-            <div class="request-list">
-
-                @foreach($requests->take(4) as $r)
-
-                    <div class="request-item">
-
-                        <div class="request-file-icon">
-
-                            <i class="fa-solid fa-file-lines"></i>
-
-                        </div>
-
-
-                        <div class="request-content">
-
-                            <div class="request-title">
-
-                                {{ $r->mentor->name }}
-
-                            </div>
-
-                            <div class="request-date">
-
-                                {{ $r->created_at->format('d M Y') }}
-
-                            </div>
-
-                        </div>
-
-
-                        @switch($r->status)
-
-                            @case('pending')
-
-                                <span class="status-pill pending">
-                                    Pending
-                                </span>
-
-                                @break
-
-                            @case('accepted')
-
-                                <span class="status-pill accepted">
-                                    Accepted
-                                </span>
-
-                                @break
-
-                            @case('rejected')
-
-                                <span class="status-pill rejected">
-                                    Rejected
-                                </span>
-
-                                @break
-
-                            @case('time_suggested')
-
-                                <span class="status-pill time">
-                                    New Time
-                                </span>
-
-                                @break
-
-                            @case('cancelled')
-
-                                <span class="status-pill cancelled">
-                                    Cancelled
-                                </span>
-
-                                @break
-
-                            @default
-
-                                <span class="status-pill time">
-                                    {{ ucfirst($r->status) }}
-                                </span>
-
-                        @endswitch
-
-                    </div>
-
-                @endforeach
-
-            </div>
-
-        @else
-
-            <div class="no-requests">
-
-                <i class="fa-solid fa-inbox"></i>
-
-                <strong>
-                    No Requests Yet
-                </strong>
-
-                <span>
-                    Your mentorship requests will appear here.
-                </span>
-
-            </div>
-
-        @endif
-
-    </div>
-
-</div>
-
-
-{{-- =====================================================
-     NO ACTIVE MENTOR
-====================================================== --}}
-
-@if(!$activeMentorship)
-
-    <div class="start-card">
-
-        <div class="start-icon">
-            <i class="fa-solid fa-user-graduate"></i>
-        </div>
-
-        <h3>
-            Start Your Mentorship Journey
-        </h3>
-
-        <p>
-            You don't have an active mentor yet. Explore experienced
-            professionals and find someone who can guide you toward
-            your career goals.
-        </p>
-
-        <a href="{{ route('student.mentors.index') }}"
-           class="hero-btn hero-btn-primary">
-
-            <i class="fa-solid fa-user-plus"></i>
-            Find a Mentor
-
-        </a>
-
-    </div>
-
-@endif
-
-
-{{-- =====================================================
-     UPCOMING SESSION
-====================================================== --}}
-
-@if($activeMentorship)
-
-    <div class="content-section">
-
-        <div class="section-heading">
-
-            <div class="section-heading-title">
-
-                <span class="section-heading-icon">
-                    <i class="fa-solid fa-video"></i>
-                </span>
-
-                Upcoming Session
-
-            </div>
-
-            <a href="{{ route('student.sessions.upcoming') }}"
-               class="view-all">
-
-                View All
-                <i class="fa-solid fa-arrow-right"></i>
-
-            </a>
-
-        </div>
-
-
-        @if($upcomingSession)
-
-            <div class="session-card">
-
-                <div class="session-top">
-
-                    <span class="session-status">
-
-                        <span class="session-status-dot"></span>
-
-                        {{ ucfirst($upcomingSession->status) }}
-
-                    </span>
-
-                    <span class="session-next">
-                        Next Session
-                    </span>
-
-                </div>
-
-
-                <div class="session-topic">
-
-                    {{ $upcomingSession->topic }}
-
-                </div>
-
-
-                <div class="session-meta">
-
-                    <div class="session-meta-item">
-
-                        <i class="fa-regular fa-calendar"></i>
-
-                        {{ $upcomingSession->session_date->format('d M Y') }}
-
-                    </div>
-
-
-                    <div class="session-meta-item">
-
-                        <i class="fa-regular fa-clock"></i>
-
-                        {{ \Carbon\Carbon::parse($upcomingSession->start_time)->format('h:i A') }}
-
-                    </div>
-
-
-                    <div class="session-meta-item">
-
-                        <i class="fa-solid fa-video"></i>
-
-                        {{ ucfirst($upcomingSession->meeting_type) }}
-
-                    </div>
-
-                </div>
-
-
-                <div class="session-actions">
-
-                    @if($upcomingSession->status === 'scheduled')
-
-                        <form method="POST"
-                              action="{{ route('student.sessions.confirm', $upcomingSession) }}">
-
-                            @csrf
-
-                            <button type="submit"
-                                    class="action-btn primary">
-
-                                <i class="fa-solid fa-check"></i>
-                                Confirm Attendance
-
-                            </button>
-
-                        </form>
-
-                    @endif
-
-
-                    @if($upcomingSession->meeting_link)
-
-                        <a href="{{ $upcomingSession->meeting_link }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="action-btn secondary">
-
-                            <i class="fa-solid fa-video"></i>
-                            Join Session
-
+                <h1 class="ms-hero-title">
+                    Grow Your Career
+                    <span>With the Right Mentor</span>
+                </h1>
+
+                <p class="ms-hero-description">
+                    Get personalized guidance, build your skills, prepare for
+                    your career and learn directly from experienced industry
+                    professionals.
+                </p>
+
+                <div class="ms-hero-actions">
+
+                    @if($activeMentorship)
+
+                        <a href="{{ route('student.mentors.show', $activeMentorship->mentor) }}"
+                           class="ms-hero-btn primary">
+                            <i class="fa-solid fa-user-tie"></i>
+                            View My Mentor
+                        </a>
+
+                        <a href="{{ route('student.sessions.upcoming') }}"
+                           class="ms-hero-btn outline">
+                            <i class="fa-regular fa-calendar"></i>
+                            View Sessions
+                        </a>
+
+                    @else
+
+                        <a href="{{ route('student.mentors.index') }}"
+                           class="ms-hero-btn primary">
+                            <i class="fa-solid fa-user-plus"></i>
+                            Find a Mentor
+                        </a>
+
+                        <a href="#request-history"
+                           class="ms-hero-btn outline">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            View Requests
                         </a>
 
                     @endif
@@ -2062,167 +1163,740 @@
 
             </div>
 
-        @else
 
-            <div class="ui-card"
-                 style="padding:40px 24px;text-align:center;">
+            {{-- HERO IMAGE --}}
+            <div class="ms-hero-visual">
+                <img
+                    src="{{ asset('assets/img/gttt.webp') }}"
+                    alt="Student mentorship"
+                    class="ms-hero-photo"
+                    onerror="this.style.display='none'"
+                >
+            </div>
 
-                <div class="mentor-empty-icon"
-                     style="margin-bottom:14px;">
 
-                    <i class="fa-regular fa-calendar-xmark"></i>
+            {{-- FEATURES --}}
+            <div class="ms-features">
 
+                <div class="ms-feature">
+                    <div class="ms-feature-icon blue">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <div class="ms-feature-title">Expert Mentors</div>
+                        <div class="ms-feature-text">Verified professionals</div>
+                    </div>
                 </div>
 
-                <strong style="font-size:13.5px;">
-                    No Upcoming Sessions
-                </strong>
+                <div class="ms-feature">
+                    <div class="ms-feature-icon purple">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <div>
+                        <div class="ms-feature-title">Personal Guidance</div>
+                        <div class="ms-feature-text">Learn directly from experts</div>
+                    </div>
+                </div>
 
-                <div style="font-size:12px;color:#8A94A8;margin-top:7px;">
-                    Your scheduled mentorship sessions will appear here.
+                <div class="ms-feature">
+                    <div class="ms-feature-icon green">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <div class="ms-feature-title">Career Growth</div>
+                        <div class="ms-feature-text">Build skills and confidence</div>
+                    </div>
                 </div>
 
             </div>
 
-        @endif
+        </div>
 
     </div>
 
 
     {{-- =====================================================
-         SESSION HISTORY
+         STATS
     ====================================================== --}}
+    <div class="ms-stats">
 
-    @if($sessionHistory && $sessionHistory->count())
+        <div class="ms-stat">
+            <div class="ms-stat-icon">
+                <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <div>
+                <div class="ms-stat-value">{{ number_format($requestStats['total']) }}</div>
+                <div class="ms-stat-label">Total Requests</div>
+            </div>
+        </div>
 
-        <div class="content-section">
+        <div class="ms-stat">
+            <div class="ms-stat-icon purple">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div>
+                <div class="ms-stat-value">{{ $requestStats['pending'] }}</div>
+                <div class="ms-stat-label">Pending Requests</div>
+            </div>
+        </div>
 
-            <div class="section-heading">
+        <div class="ms-stat">
+            <div class="ms-stat-icon green">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <div class="ms-stat-value">{{ $requestStats['accepted'] }}</div>
+                <div class="ms-stat-label">Accepted Requests</div>
+            </div>
+        </div>
 
-                <div class="section-heading-title">
+    </div>
 
-                    <span class="section-heading-icon">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
+
+    {{-- =====================================================
+         BODY: SIDEBAR + MAIN
+    ====================================================== --}}
+    <div class="ms-body">
+
+        {{-- ================= SIDEBAR ================= --}}
+        <div class="ms-sidebar">
+
+            {{-- REQUEST CARD --}}
+            <aside class="ms-request-card">
+
+                <h3>
+                    <i class="fa-solid fa-user-tie"></i>
+                    {{ $activeMentorship ? 'Your Mentor' : 'Need a Mentor?' }}
+                </h3>
+
+                @if($activeMentorship)
+
+                    <p>
+                        You are connected with
+                        <strong>{{ $activeMentorship->mentor->name }}</strong>.
+                        View the profile or check your sessions.
+                    </p>
+
+                    <a href="{{ route('student.mentors.show', $activeMentorship->mentor) }}"
+                       class="ms-apply-button">
+                        <i class="fa-solid fa-user"></i>
+                        View Mentor Profile
+                    </a>
+
+                @else
+
+                    <p>
+                        Explore experienced professionals and send a
+                        personalized mentorship request.
+                    </p>
+
+                    <a href="{{ route('student.mentors.index') }}" class="ms-apply-button">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Explore Mentors
+                    </a>
+
+                @endif
+
+            </aside>
+
+
+            {{-- QUICK LINKS --}}
+            <div class="ms-quick">
+
+                {{-- stays on this page and jumps to "My Mentorship" --}}
+                <a href="#my-mentorship" class="ms-quick-link">
+                    <span class="ms-quick-icon blue"><i class="fa-solid fa-table-cells-large"></i></span>
+                    <span>
+                        <span class="ms-quick-title">My Mentorship</span>
+                        <span class="ms-quick-text">Mentor and sessions</span>
                     </span>
+                </a>
 
-                    Session History
+                <a href="{{ route('student.mentors.index') }}" class="ms-quick-link">
+                    <span class="ms-quick-icon green"><i class="fa-solid fa-user-plus"></i></span>
+                    <span>
+                        <span class="ms-quick-title">Find Mentors</span>
+                        <span class="ms-quick-text">Browse all mentors</span>
+                    </span>
+                </a>
 
+                <a href="#request-history" class="ms-quick-link">
+                    <span class="ms-quick-icon purple"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                    <span>
+                        <span class="ms-quick-title">Request History</span>
+                        <span class="ms-quick-text">All your requests</span>
+                    </span>
+                </a>
+
+            </div>
+
+
+            {{-- TIPS --}}
+            <div class="ms-tips">
+
+                <div class="ms-tips-header">
+                    <span class="ms-tips-icon"><i class="fa-solid fa-lightbulb"></i></span>
+                    <h4 class="ms-tips-title">Quick Tips</h4>
+                </div>
+
+                <ul class="ms-tips-list">
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Share a clear <strong>career goal</strong> in your request.</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span><strong>Confirm attendance</strong> before every session.</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Come prepared with <strong>questions</strong> for your mentor.</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Join sessions <strong>on time</strong> and test your audio and camera first.</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Take <strong>notes</strong> during the session and review them afterwards.</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Finish the <strong>tasks</strong> your mentor gives you before the next session.</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Be <strong>open to feedback</strong> and ask for examples when unsure.</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Reply quickly to a <strong>suggested time</strong> so your session isn't delayed.</span>
+                    </li>
+                </ul>
+
+            </div>
+
+        </div>
+
+
+        {{-- ================= MAIN ================= --}}
+        <main class="ms-main" id="my-mentorship">
+
+            {{-- ---------- HEADER ---------- --}}
+            <div class="ms-section-header">
+
+                <div>
+                    <h2 class="ms-section-title">My Mentorship</h2>
+                    <div class="ms-section-subtitle">
+                        Track your mentor, sessions and mentorship requests
+                    </div>
                 </div>
 
             </div>
 
 
-            <div class="history-card">
+            @if($activeMentorship)
 
-                <div class="history-header">
+                {{-- ---------- ACTIVE MENTOR ---------- --}}
+                <div class="ms-section">
 
-                    <div class="history-title">
+                    <div class="ms-mentor-card">
 
-                        <i class="fa-solid fa-list-check"></i>
-                        Previous Sessions
+                        <div class="ms-mentor-left">
+
+                            <div class="ms-avatar">
+                                {{ strtoupper(substr($activeMentorship->mentor->name, 0, 1)) }}
+                            </div>
+
+                            <div class="ms-mentor-info">
+                                <strong>{{ $activeMentorship->mentor->name }}</strong>
+                                <span>
+                                    {{ $activeMentorship->mentor->mentorRegistration->designation
+                                        ?? 'Professional Mentor' }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="ms-mentor-right">
+
+                            <span class="ms-badge active">
+                                <span class="ms-online-dot"></span>
+                                Mentorship Active
+                            </span>
+
+                            <a href="{{ route('student.mentors.show', $activeMentorship->mentor) }}"
+                               class="ms-btn">
+                                <i class="fa-solid fa-user"></i>
+                                View Profile
+                            </a>
+
+                        </div>
 
                     </div>
-
-                    <span class="history-count">
-                        {{ $sessionHistory->count() }} Sessions
-                    </span>
 
                 </div>
 
 
-                <div class="table-wrap">
+                {{-- ---------- UPCOMING SESSION ---------- --}}
+                <div class="ms-section">
 
-                    <table class="modern-table">
+                    <div class="ms-section-header">
+
+                        <div>
+                            <h2 class="ms-section-title">Upcoming Session</h2>
+                            <div class="ms-section-subtitle">Your next mentorship session</div>
+                        </div>
+
+                        <a href="{{ route('student.sessions.upcoming') }}" class="ms-link">
+                            View All
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    @if($upcomingSession)
+
+                        <div class="ms-session-card">
+
+                            <div class="ms-session-top">
+
+                                <span class="ms-badge scheduled">
+                                    <span class="ms-online-dot"></span>
+                                    {{ ucfirst($upcomingSession->status) }}
+                                </span>
+
+                                <span class="ms-session-next">Next Session</span>
+
+                            </div>
+
+
+                            <div class="ms-session-topic">
+                                {{ $upcomingSession->topic }}
+                            </div>
+
+
+                            <div class="ms-session-meta">
+
+                                <div class="ms-session-meta-item">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    {{ $upcomingSession->session_date->format('d M Y') }}
+                                </div>
+
+                                <div class="ms-session-meta-item">
+                                    <i class="fa-regular fa-clock"></i>
+                                    {{ \Carbon\Carbon::parse($upcomingSession->start_time)->format('h:i A') }}
+                                </div>
+
+                                <div class="ms-session-meta-item">
+                                    <i class="fa-solid fa-video"></i>
+                                    {{ ucfirst($upcomingSession->meeting_type) }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="ms-session-actions">
+
+                                @if($upcomingSession->status === 'scheduled')
+
+                                    <form method="POST"
+                                          action="{{ route('student.sessions.confirm', $upcomingSession) }}">
+
+                                        @csrf
+
+                                        <button type="submit" class="ms-btn">
+                                            <i class="fa-solid fa-check"></i>
+                                            Confirm Attendance
+                                        </button>
+
+                                    </form>
+
+                                @endif
+
+
+                                @if($upcomingSession->meeting_link)
+
+                                    <a href="{{ $upcomingSession->meeting_link }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="ms-btn secondary">
+                                        <i class="fa-solid fa-video"></i>
+                                        Join Session
+                                    </a>
+
+                                @endif
+
+                            </div>
+
+                        </div>
+
+                    @else
+
+                        <div class="ms-empty">
+
+                            <div class="ms-empty-icon">
+                                <i class="fa-regular fa-calendar-xmark"></i>
+                            </div>
+
+                            <h5>No Upcoming Sessions</h5>
+
+                            <p>Your scheduled mentorship sessions will appear here.</p>
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+
+                {{-- ---------- SESSION HISTORY ---------- --}}
+                @if($sessionHistory && $sessionHistory->total() > 0)
+
+                    <div class="ms-section" id="session-history">
+
+                        <div class="ms-section-header">
+
+                            <div>
+                                <h2 class="ms-section-title">Session History</h2>
+                                <div class="ms-section-subtitle">Your previous mentorship sessions</div>
+                            </div>
+
+                        </div>
+
+
+                        <div class="ms-table-card">
+
+                            <div class="ms-table-header">
+
+                                <div class="ms-table-title">
+                                    <i class="fa-solid fa-list-check"></i>
+                                    Previous Sessions
+                                </div>
+
+                                <span class="ms-table-count">
+                                    Showing {{ $sessionHistory->firstItem() }}–{{ $sessionHistory->lastItem() }}
+                                    of {{ $sessionHistory->total() }} {{ Str::plural('Session', $sessionHistory->total()) }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="ms-table-wrap">
+
+                                <table class="ms-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Topic</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach($sessionHistory as $s)
+
+                                            <tr>
+
+                                                <td>
+                                                    <span class="ms-topic-cell">{{ $s->topic }}</span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="ms-date-cell">
+                                                        <i class="fa-regular fa-calendar" style="margin-right:5px;"></i>
+                                                        {{ $s->session_date->format('d M Y') }}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+
+                                                    @if($s->status === 'completed')
+
+                                                        <span class="ms-badge completed">
+                                                            <i class="fa-solid fa-check"></i>
+                                                            Completed
+                                                        </span>
+
+                                                    @elseif(in_array($s->status, ['scheduled', 'confirmed']))
+
+                                                        <span class="ms-badge scheduled">
+                                                            <i class="fa-regular fa-calendar"></i>
+                                                            Upcoming
+                                                        </span>
+
+                                                    @else
+
+                                                        <span class="ms-badge rejected">
+                                                            {{ ucfirst($s->status) }}
+                                                        </span>
+
+                                                    @endif
+
+                                                </td>
+
+                                                <td>
+                                                    <a href="{{ route('student.sessions.show', $s) }}" class="ms-link">
+                                                        View
+                                                        <i class="fa-solid fa-arrow-right"></i>
+                                                    </a>
+                                                </td>
+
+                                            </tr>
+
+                                        @endforeach
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            @if($sessionHistory->hasPages())
+                                <div class="ms-pagination">
+                                    {{ $sessionHistory->onEachSide(1)->links() }}
+                                </div>
+                            @endif
+
+                        </div>
+
+                    </div>
+
+                @endif
+
+            @else
+
+                {{-- ---------- NO ACTIVE MENTOR ---------- --}}
+                <div class="ms-section">
+
+                    <div class="ms-empty">
+
+                        <div class="ms-empty-icon">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+
+                        <h5>Start Your Mentorship Journey</h5>
+
+                        <p>
+                            You don't have an active mentor yet. Explore experienced
+                            professionals and find someone who can guide you toward
+                            your career goals.
+                        </p>
+
+                        <a href="{{ route('student.mentors.index') }}" class="ms-btn">
+                            <i class="fa-solid fa-user-plus"></i>
+                            Find a Mentor
+                        </a>
+
+                    </div>
+
+                </div>
+
+            @endif
+
+        </main>
+
+    </div>
+
+
+    {{-- =====================================================
+         REQUEST HISTORY (FULL WIDTH)
+    ====================================================== --}}
+    {{-- ---------- REQUEST HISTORY ---------- --}}
+    <div class="ms-section ms-full" id="request-history">
+
+        <div class="ms-section-header">
+
+            <div>
+                <h2 class="ms-section-title">Request History</h2>
+                <div class="ms-section-subtitle">
+                    Track the status of your mentorship requests
+                </div>
+            </div>
+
+            <span class="ms-showing">
+                @if($requests->total() > 0)
+                    Showing {{ $requests->firstItem() }}–{{ $requests->lastItem() }}
+                    of {{ $requests->total() }} {{ Str::plural('request', $requests->total()) }}
+                @endif
+            </span>
+
+        </div>
+
+
+        <div class="ms-table-card">
+
+            @if($requests->count())
+
+                <div class="ms-table-wrap">
+
+                    <table class="ms-table" style="min-width:760px;">
 
                         <thead>
-
                             <tr>
-
-                                <th>Topic</th>
-                                <th>Date</th>
+                                <th>Mentor</th>
+                                <th>Career Goal</th>
                                 <th>Status</th>
+                                <th>Requested</th>
                                 <th>Action</th>
-
                             </tr>
-
                         </thead>
-
 
                         <tbody>
 
-                            @foreach($sessionHistory as $s)
+                            @foreach($requests as $r)
 
                                 <tr>
 
+                                    {{-- MENTOR --}}
+                                    <td>
+                                        <div class="ms-person-cell">
+
+                                            <div class="ms-person-avatar">
+                                                {{ strtoupper(substr($r->mentor->name, 0, 1)) }}
+                                            </div>
+
+                                            <div class="ms-person-name">
+                                                {{ $r->mentor->name }}
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+
+                                    {{-- CAREER GOAL --}}
+                                    <td>
+                                        <div class="ms-career-goal">
+                                            {{ $r->career_goal }}
+                                        </div>
+                                    </td>
+
+
+                                    {{-- STATUS --}}
                                     <td>
 
-                                        <span class="topic-cell">
-                                            {{ $s->topic }}
-                                        </span>
+                                        @switch($r->status)
+
+                                            @case('pending')
+                                                <span class="ms-badge pending">
+                                                    <i class="fa-solid fa-hourglass-half"></i>
+                                                    Pending
+                                                </span>
+                                                @break
+
+                                            @case('accepted')
+                                                <span class="ms-badge accepted">
+                                                    <i class="fa-solid fa-check"></i>
+                                                    Accepted
+                                                </span>
+                                                @break
+
+                                            @case('rejected')
+                                                <span class="ms-badge rejected">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                    Rejected
+                                                </span>
+                                                @break
+
+                                            @case('time_suggested')
+                                                <span class="ms-badge time">
+                                                    <i class="fa-regular fa-clock"></i>
+                                                    New Time Suggested
+                                                </span>
+                                                @break
+
+                                            @case('cancelled')
+                                                <span class="ms-badge cancelled">
+                                                    <i class="fa-solid fa-ban"></i>
+                                                    Cancelled
+                                                </span>
+                                                @break
+
+                                            @default
+                                                <span class="ms-badge time">
+                                                    {{ ucfirst($r->status) }}
+                                                </span>
+
+                                        @endswitch
 
                                     </td>
 
 
+                                    {{-- DATE --}}
                                     <td>
-
-                                        <span class="date-cell">
-
-                                            <i class="fa-regular fa-calendar"
-                                               style="margin-right:5px;"></i>
-
-                                            {{ $s->session_date->format('d M Y') }}
-
+                                        <span class="ms-date-cell">
+                                            {{ $r->created_at->format('d M Y') }}
                                         </span>
-
                                     </td>
 
 
+                                    {{-- ACTION --}}
                                     <td>
 
-                                        @if($s->status === 'completed')
+                                        @if($r->status === 'time_suggested')
 
-                                            <span class="status-pill accepted">
+                                            <div class="ms-suggestion-box">
 
-                                                <i class="fa-solid fa-check"
-                                                   style="margin-right:5px;"></i>
+                                                <strong>
+                                                    <i class="fa-regular fa-calendar"></i>
+                                                    Suggested Time
+                                                </strong>
 
-                                                Completed
+                                                <br>
 
-                                            </span>
+                                                {{ optional($r->suggested_date)->format('d M Y') }}
 
-                                        @elseif(in_array($s->status, ['scheduled', 'confirmed']))
+                                                @if($r->suggested_time)
+                                                    at {{ $r->suggested_time }}
+                                                @endif
 
-                                            <span class="status-pill time">
+                                                @if($r->suggestion_note)
+                                                    <br>
+                                                    <em>"{{ $r->suggestion_note }}"</em>
+                                                @endif
 
-                                                <i class="fa-regular fa-calendar"
-                                                   style="margin-right:5px;"></i>
+                                            </div>
 
-                                                Upcoming
 
-                                            </span>
+                                            <form method="POST"
+                                                  action="{{ route('student.mentorship.accept-suggestion', $r) }}">
+
+                                                @csrf
+
+                                                <button type="submit" class="ms-btn small">
+                                                    <i class="fa-solid fa-check"></i>
+                                                    Accept Time
+                                                </button>
+
+                                            </form>
+
+
+                                        @elseif($r->status === 'pending')
+
+                                            <form method="POST"
+                                                  action="{{ route('student.mentorship.cancel', $r) }}"
+                                                  onsubmit="return confirm('Cancel this mentorship request?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="ms-btn danger">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                    Cancel
+                                                </button>
+
+                                            </form>
+
 
                                         @else
 
-                                            <span class="status-pill rejected">
-
-                                                {{ ucfirst($s->status) }}
-
-                                            </span>
+                                            <span class="ms-no-action">No action</span>
 
                                         @endif
-
-                                    </td>
-
-
-                                    <td>
-
-                                        <a href="{{ route('student.sessions.show', $s) }}"
-                                           class="view-all">
-
-                                            View
-                                            <i class="fa-solid fa-arrow-right"></i>
-
-                                        </a>
 
                                     </td>
 
@@ -2236,334 +1910,39 @@
 
                 </div>
 
-            </div>
+                @if($requests->hasPages())
+                    <div class="ms-pagination">
+                        {{ $requests->onEachSide(1)->links() }}
+                    </div>
+                @endif
+
+            @else
+
+                <div class="ms-empty flat">
+
+                    <div class="ms-empty-icon">
+                        <i class="fa-solid fa-inbox"></i>
+                    </div>
+
+                    <h5>No Mentorship Requests Yet</h5>
+
+                    <p>
+                        Find a mentor and send your first request
+                        to start your professional growth journey.
+                    </p>
+
+                    <a href="{{ route('student.mentors.index') }}" class="ms-btn">
+                        <i class="fa-solid fa-user-plus"></i>
+                        Explore Mentors
+                    </a>
+
+                </div>
+
+            @endif
 
         </div>
-
-    @endif
-
-@endif
-
-
-{{-- =====================================================
-     REQUEST HISTORY
-====================================================== --}}
-
-<div class="request-history-card"
-     id="request-history">
-
-    <div class="request-history-header">
-
-        <div class="request-history-title">
-
-            <i class="fa-solid fa-paper-plane"></i>
-
-            Request History
-
-        </div>
-
-        <span class="request-count">
-
-            {{ $requests->count() }} Requests
-
-        </span>
 
     </div>
-
-
-    @if($requests->count())
-
-        <div class="table-wrap">
-
-            <table class="history-table">
-
-                <thead>
-
-                    <tr>
-
-                        <th>Mentor</th>
-                        <th>Career Goal</th>
-                        <th>Status</th>
-                        <th>Requested</th>
-                        <th>Action</th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                    @foreach($requests as $r)
-
-                        <tr>
-
-                            {{-- MENTOR --}}
-
-                            <td>
-
-                                <div class="person-cell">
-
-                                    <div class="person-avatar">
-
-                                        {{ strtoupper(substr($r->mentor->name, 0, 1)) }}
-
-                                    </div>
-
-                                    <div class="person-name">
-
-                                        {{ $r->mentor->name }}
-
-                                    </div>
-
-                                </div>
-
-                            </td>
-
-
-                            {{-- CAREER GOAL --}}
-
-                            <td>
-
-                                <div class="career-goal">
-
-                                    {{ $r->career_goal }}
-
-                                </div>
-
-                            </td>
-
-
-                            {{-- STATUS --}}
-
-                            <td>
-
-                                @switch($r->status)
-
-                                    @case('pending')
-
-                                        <span class="status-pill pending">
-
-                                            <i class="fa-solid fa-hourglass-half"
-                                               style="margin-right:5px;"></i>
-
-                                            Pending
-
-                                        </span>
-
-                                        @break
-
-
-                                    @case('accepted')
-
-                                        <span class="status-pill accepted">
-
-                                            <i class="fa-solid fa-check"
-                                               style="margin-right:5px;"></i>
-
-                                            Accepted
-
-                                        </span>
-
-                                        @break
-
-
-                                    @case('rejected')
-
-                                        <span class="status-pill rejected">
-
-                                            <i class="fa-solid fa-xmark"
-                                               style="margin-right:5px;"></i>
-
-                                            Rejected
-
-                                        </span>
-
-                                        @break
-
-
-                                    @case('time_suggested')
-
-                                        <span class="status-pill time">
-
-                                            <i class="fa-regular fa-clock"
-                                               style="margin-right:5px;"></i>
-
-                                            New Time Suggested
-
-                                        </span>
-
-                                        @break
-
-
-                                    @case('cancelled')
-
-                                        <span class="status-pill cancelled">
-
-                                            <i class="fa-solid fa-ban"
-                                               style="margin-right:5px;"></i>
-
-                                            Cancelled
-
-                                        </span>
-
-                                        @break
-
-
-                                    @default
-
-                                        <span class="status-pill time">
-
-                                            {{ ucfirst($r->status) }}
-
-                                        </span>
-
-                                @endswitch
-
-                            </td>
-
-
-                            {{-- DATE --}}
-
-                            <td>
-
-                                <span class="date-cell">
-
-                                    {{ $r->created_at->format('d M Y') }}
-
-                                </span>
-
-                            </td>
-
-
-                            {{-- ACTION --}}
-
-                            <td>
-
-                                @if($r->status === 'time_suggested')
-
-                                    <div class="suggestion-box">
-
-                                        <strong>
-                                            <i class="fa-regular fa-calendar"></i>
-                                            Suggested Time
-                                        </strong>
-
-                                        <br>
-
-                                        {{ optional($r->suggested_date)->format('d M Y') }}
-
-                                        @if($r->suggested_time)
-
-                                            at {{ $r->suggested_time }}
-
-                                        @endif
-
-                                        @if($r->suggestion_note)
-
-                                            <br>
-
-                                            <em>
-                                                "{{ $r->suggestion_note }}"
-                                            </em>
-
-                                        @endif
-
-                                    </div>
-
-
-                                    <form method="POST"
-                                          action="{{ route('student.mentorship.accept-suggestion', $r) }}">
-
-                                        @csrf
-
-                                        <button type="submit"
-                                                class="accept-btn">
-
-                                            <i class="fa-solid fa-check"></i>
-                                            Accept Time
-
-                                        </button>
-
-                                    </form>
-
-
-                                @elseif($r->status === 'pending')
-
-                                    <form method="POST"
-                                          action="{{ route('student.mentorship.cancel', $r) }}"
-                                          onsubmit="return confirm('Cancel this mentorship request?')">
-
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit"
-                                                class="cancel-btn">
-
-                                            <i class="fa-solid fa-xmark"></i>
-                                            Cancel
-
-                                        </button>
-
-                                    </form>
-
-
-                                @else
-
-                                    <span style="
-                                        font-size:11px;
-                                        color:#A0A8B8;
-                                    ">
-                                        No action
-                                    </span>
-
-                                @endif
-
-                            </td>
-
-                        </tr>
-
-                    @endforeach
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    @else
-
-        <div class="no-requests"
-             style="padding:52px 20px;">
-
-            <i class="fa-solid fa-inbox"></i>
-
-            <strong>
-                No Mentorship Requests Yet
-            </strong>
-
-            <span>
-                Find a mentor and send your first request
-                to start your professional growth journey.
-            </span>
-
-            <div style="margin-top:18px;">
-
-                <a href="{{ route('student.mentors.index') }}"
-                   class="small-btn">
-
-                    <i class="fa-solid fa-user-plus"></i>
-                    Explore Mentors
-
-                </a>
-
-            </div>
-
-        </div>
-
-    @endif
-
-</div>
 
 
 </div>

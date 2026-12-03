@@ -11,11 +11,12 @@ use App\Models\SavedJob;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\JobAlertSubscription;
-
+use Illuminate\Support\Facades\Auth;
+use App\Helpers\EmployerPortalNotificationHelper;
 class JobController extends Controller
 {
    
-    protected int $perPage = 6;
+    protected int $perPage = 9;
 
     public function index(Request $request)
     {
@@ -142,15 +143,19 @@ class JobController extends Controller
         ]);
 
         $topCompanies = JobPost::active()
-            ->with('employer')
+            ->with('employer.employerRegistration')
             ->get()
             ->filter(fn($job) => $job->employer !== null)
             ->groupBy('employer_id')
             ->map(function ($group) {
-                $employer = $group->first()->employer;
+                $firstJob = $group->first();
+                $employer = $firstJob->employer;
+                $companyName = !empty($firstJob->company_name) && !filter_var(trim($firstJob->company_name), FILTER_VALIDATE_EMAIL)
+                    ? trim($firstJob->company_name)
+                    : $employer->displayCompanyName('Company');
 
                 return [
-                    'name'     => $employer->company_name ?? $employer->name ?? 'Company',
+                    'name'     => $companyName,
                     'openings' => $group->count(),
                 ];
             })
@@ -214,7 +219,51 @@ class JobController extends Controller
             'archivedCount'
         ));
     }
+public function apply(Request $request, JobPost $job)
+{
+    $userId = $request->user()->id;
 
+    // Check if already applied
+    $existing = JobApplication::where('user_id', $userId)
+        ->where('job_post_id', $job->id)
+        ->first();
+
+    if ($existing) {
+        return back()->with(
+            'error',
+            'You have already applied for this job.'
+        );
+    }
+
+    // Create application
+    $application = JobApplication::create([
+        'user_id'           => $userId,
+        'job_post_id'       => $job->id,
+        'status'            => JobApplication::STATUS_APPLIED,
+        'status_updated_at' => now(),
+    ]);
+
+    // Employee who applied
+$employee = $request->user();
+
+EmployerPortalNotificationHelper::send(
+    employerId: $job->employer_id,
+    type: 'application',
+    title: 'New Applicant',
+    message: ($employee->name ?? 'A candidate')
+        . ' has applied for your job "'
+        . $job->title
+        . '".',
+    url: route('employer.applicants.index'),
+    referenceId: $application->id,
+    referenceType: 'application'
+);
+
+    return back()->with(
+        'success',
+        'Application submitted successfully.'
+    );
+}
   public function inProgressJobs(Request $request)
 {
     $userId = $request->user()->id;
@@ -271,22 +320,36 @@ public function savedJobs(Request $request)
     return view('employees.jobs.saved', compact('jobs', 'appliedJobIds'));
 }
 
-public function save(Request $request, $jobId)
+public function toggleSave(Request $request, $jobId)
 {
     $userId = $request->user()->id;
 
-    $existing = SavedJob::where('user_id', $userId)->where('job_post_id', $jobId)->first();
+    $job = JobPost::findOrFail($jobId);
+
+    $existing = SavedJob::where('user_id', $userId)
+        ->where('job_post_id', $job->id)
+        ->first();
 
     if ($existing) {
         $existing->delete();
-    } else {
-        SavedJob::create([
-            'user_id' => $userId,
-            'job_post_id' => $jobId,
+
+        return response()->json([
+            'success' => true,
+            'saved' => false,
+            'message' => 'Job removed from saved jobs.',
         ]);
     }
 
-    return back();
+    SavedJob::create([
+        'user_id' => $userId,
+        'job_post_id' => $job->id,
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'saved' => true,
+        'message' => 'Job saved successfully.',
+    ]);
 }
 
 
@@ -346,7 +409,29 @@ public function archivedJobs(Request $request)
     return view('employees.jobs.archived', compact('jobs'));
 }
 
+public function show(Request $request, JobPost $job)
+{
+    $job->load([
+        'employer',
+        'employer.employerRegistration',
+    ]);
 
+    $userId = $request->user()->id;
+
+    $hasApplied = JobApplication::where('user_id', $userId)
+        ->where('job_post_id', $job->id)
+        ->exists();
+
+    $isSaved = SavedJob::where('user_id', $userId)
+        ->where('job_post_id', $job->id)
+        ->exists();
+
+    return view('employees.jobs.show', compact(
+        'job',
+        'hasApplied',
+        'isSaved'
+    ));
+}
 
 public function subscribe(Request $request)
 {

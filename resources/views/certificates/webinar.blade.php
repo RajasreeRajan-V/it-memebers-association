@@ -2,215 +2,521 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <title>Certificate – {{ $webinar->title }}</title>
+
     <style>
         @page {
+            size: A4 landscape;
             margin: 0;
         }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
         body {
-            font-family: 'DejaVu Sans', sans-serif;
             margin: 0;
             padding: 0;
             width: 297mm;
             height: 210mm;
-            position: relative;
             background: #ffffff;
         }
-        .frame {
-            box-sizing: border-box;
+
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            color: #0f172a;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .certificate {
+            position: relative;
             width: 297mm;
             height: 210mm;
-            position: relative;
+            background: #ffffff;
             overflow: hidden;
+            page-break-inside: avoid;
+            page-break-before: avoid;
+            page-break-after: avoid;
         }
 
-        /* Outer thin border */
-        .border-line {
+        /* =====================================================
+           LUXURY BLACK BORDER SYSTEM (100% SYMMETRICAL)
+        ====================================================== */
+
+        /* Outer Solid Frame */
+        .frame-outer {
             position: absolute;
-            top: 14mm;
-            left: 14mm;
-            right: 14mm;
-            bottom: 14mm;
-            border: 1.5px solid #1e293b;
+            top: 8mm;
+            left: 8mm;
+            right: 8mm;
+            bottom: 8mm;
+            border: 3.2mm solid #0f172a;
         }
 
-        /* ===== Corner triangles (top-left) ===== */
-        .tri-navy-tl {
+        /* Inner Accent Frame */
+        .frame-inner {
             position: absolute;
-            top: 0; left: 0;
-            width: 0; height: 0;
-            border-style: solid;
-            border-width: 95mm 95mm 0 0;
-            border-color: #1e293b transparent transparent transparent;
-        }
-        .tri-gold-tl {
-            position: absolute;
-            top: 0; left: 0;
-            width: 0; height: 0;
-            border-style: solid;
-            border-width: 78mm 78mm 0 0;
-            border-color: #c9a227 transparent transparent transparent;
-        }
-        .tri-white-tl {
-            position: absolute;
-            top: 0; left: 0;
-            width: 0; height: 0;
-            border-style: solid;
-            border-width: 70mm 70mm 0 0;
-            border-color: #ffffff transparent transparent transparent;
+            top: 13.5mm;
+            left: 13.5mm;
+            right: 13.5mm;
+            bottom: 13.5mm;
+            border: 0.8mm solid #0f172a;
         }
 
-        /* ===== Corner triangles (bottom-right) ===== */
-        .tri-navy-br {
+        /* Delicate Inset Hairline */
+        .frame-hairline {
             position: absolute;
-            bottom: 0; right: 0;
-            width: 0; height: 0;
-            border-style: solid;
-            border-width: 0 0 95mm 95mm;
-            border-color: transparent transparent #1e293b transparent;
-        }
-        .tri-gold-br {
-            position: absolute;
-            bottom: 0; right: 0;
-            width: 0; height: 0;
-            border-style: solid;
-            border-width: 0 0 78mm 78mm;
-            border-color: transparent transparent #c9a227 transparent;
-        }
-        .tri-white-br {
-            position: absolute;
-            bottom: 0; right: 0;
-            width: 0; height: 0;
-            border-style: solid;
-            border-width: 0 0 70mm 70mm;
-            border-color: transparent transparent #ffffff transparent;
+            top: 15.8mm;
+            left: 15.8mm;
+            right: 15.8mm;
+            bottom: 15.8mm;
+            border: 0.25mm solid #cbd5e1;
         }
 
-        /* ===== Content ===== */
+        /* Corner Architectural Ornaments */
+        .corner-ornament {
+            position: absolute;
+            width: 6mm;
+            height: 6mm;
+            line-height: 6mm;
+            text-align: center;
+            color: #0f172a;
+            font-size: 10px;
+        }
+
+        .co-tl { top: 17mm; left: 17mm; }
+        .co-tr { top: 17mm; right: 17mm; }
+        .co-bl { bottom: 17mm; left: 17mm; }
+        .co-br { bottom: 17mm; right: 17mm; }
+
+        /* =====================================================
+           CENTERED CERTIFICATE BODY
+        ====================================================== */
+
         .content {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 23mm;
+            left: 24mm;
+            right: 24mm;
             text-align: center;
-            padding-top: 32mm;
         }
 
-        h1 {
-            font-size: 46px;
-            letter-spacing: 10px;
-            color: #374151;
-            font-weight: bold;
-            margin: 0;
-        }
-        .subtitle {
-            font-size: 18px;
-            letter-spacing: 6px;
-            color: #c9a227;
-            font-weight: bold;
-            margin: 4px 0 20px;
+        /* Brand / Eyebrow Header */
+        .cert-crest {
+            margin: 0 auto 3mm;
+            text-align: center;
         }
 
-        .presented {
-            font-size: 12px;
-            letter-spacing: 2px;
-            color: #4b5563;
+        .cert-org-name {
+            color: #475569;
+            font-size: 9.5px;
             font-weight: bold;
-            margin-bottom: 14px;
+            letter-spacing: 5px;
+            text-indent: 5px;
+            text-transform: uppercase;
         }
 
-        .name {
-            font-family: 'DejaVu Serif', serif;
-            font-style: italic;
+        .cert-credential-tag {
+            margin-top: 1.5mm;
+            color: #64748b;
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-indent: 2.5px;
+            text-transform: uppercase;
+        }
+
+        /* Main Heading */
+        .certificate-title {
+            margin: 3mm 0 0;
+            color: #0f172a;
+            font-family: 'DejaVu Serif', Georgia, 'Times New Roman', serif;
             font-size: 40px;
-            color: #1e293b;
-            margin: 0 auto 6px;
-            display: inline-block;
-            padding: 0 30px 8px;
-            border-bottom: 1px solid #9ca3af;
-        }
-
-        .desc-title {
-            font-size: 13px;
-            letter-spacing: 1px;
-            color: #4b5563;
             font-weight: bold;
-            margin-top: 26px;
+            letter-spacing: 8px;
+            text-indent: 8px;
+            line-height: 1;
+            text-align: center;
         }
-        .desc-body {
+
+        .certificate-subtitle {
+            margin-top: 2.5mm;
+            color: #334155;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            text-indent: 5px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Symmetrical Ornamental Divider */
+        .cert-divider {
+            width: 85mm;
+            margin: 4.5mm auto;
+            text-align: center;
+            line-height: 0;
+        }
+
+        .cert-divider table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cert-divider td {
+            vertical-align: middle;
+        }
+
+        .cert-divider .d-line {
+            height: 1px;
+            border-top: 0.35mm solid #0f172a;
+        }
+
+        .cert-divider .d-star {
+            width: 6mm;
+            color: #0f172a;
+            font-size: 8px;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .cert-divider .d-gem {
+            width: 8mm;
+            color: #0f172a;
+            font-size: 10px;
+            line-height: 1;
+            text-align: center;
+        }
+
+        /* Presentation Prompt */
+        .cert-presented {
+            margin: 0 0 3.5mm;
+            color: #64748b;
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-indent: 3px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Recipient Name */
+        .student-name-wrap {
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .student-name {
+            display: inline-block;
+            min-width: 125mm;
+            max-width: 215mm;
+            margin: 0 auto;
+            padding: 0 16mm 2.5mm;
+            color: #0f172a;
+            font-family: 'DejaVu Serif', Georgia, 'Times New Roman', serif;
+            font-size: 33px;
+            font-style: italic;
+            font-weight: normal;
+            line-height: 1.2;
+            text-align: center;
+            border-bottom: 0.6mm solid #0f172a;
+        }
+
+        /* Completion & Event Details */
+        .cert-lead {
+            margin-top: 5mm;
+            color: #475569;
+            font-size: 10px;
+            letter-spacing: 0.8px;
+            text-align: center;
+        }
+
+        .program-label {
+            margin-top: 2.5mm;
+            color: #0f172a;
+            font-family: 'DejaVu Serif', Georgia, 'Times New Roman', serif;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-indent: 1.5px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .cert-narrative {
+            width: 185mm;
+            max-width: 100%;
+            margin: 3.5mm auto 0;
+            color: #475569;
+            font-size: 10px;
+            line-height: 1.65;
+            text-align: center;
+        }
+
+        .cert-narrative strong {
+            color: #0f172a;
+        }
+
+        /* =====================================================
+           FOOTER (Date | Certified Seal | Authorized Signature)
+        ====================================================== */
+
+        .footer-wrap {
+            position: absolute;
+            left: 24mm;
+            right: 24mm;
+            bottom: 20mm;
+            text-align: center;
+        }
+
+        .footer-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .footer-cell {
+            vertical-align: bottom;
+            text-align: center;
+            padding: 0 4mm;
+        }
+
+        .footer-cell.side {
+            width: 35%;
+        }
+
+        .footer-cell.center {
+            width: 30%;
+        }
+
+        .footer-value {
+            padding-bottom: 2mm;
+            color: #0f172a;
+            font-family: 'DejaVu Serif', Georgia, serif;
             font-size: 12px;
-            color: #6b7280;
-            max-width: 500px;
-            margin: 6px auto 0;
-            line-height: 1.5;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            text-align: center;
         }
 
-     .footer {
-    position: absolute;
-    bottom: 38mm;
-    left: 55mm;
-    right: 55mm;
-    width: auto;
-}
-.footer-block {
-    width: 45%;
-    text-align: center;
-    display: inline-block;
-}
-.footer-block.left {
-    float: left;
-}
-.footer-block.right {
-    float: right;
-}
-.footer-line {
-    border-top: 1px solid #9ca3af;
-    padding-top: 6px;
-    font-size: 13px;
-    color: #374151;
-}
-.footer-label {
-    font-size: 10px;
-    letter-spacing: 1px;
-    color: #9ca3af;
-    margin-top: 4px;
+        .footer-value.signature {
+            font-style: italic;
+            font-size: 13px;
+        }
 
+        .footer-line {
+            border-top: 0.45mm solid #0f172a;
+            width: 58mm;
+            margin: 0 auto;
+            padding-top: 2mm;
+            color: #64748b;
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 8px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-indent: 2px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Certified Official Seal */
+        .seal-outer {
+            width: 25mm;
+            height: 25mm;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 0.8mm solid #0f172a;
+            padding: 1mm;
+        }
+
+        .seal-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 0.35mm dashed #0f172a;
+            text-align: center;
+            padding-top: 2.8mm;
+        }
+
+        .seal-star {
+            color: #0f172a;
+            font-size: 11px;
+            line-height: 1;
+        }
+
+        .seal-text {
+            margin-top: 0.8mm;
+            color: #0f172a;
+            font-size: 6px;
+            font-weight: bold;
+            letter-spacing: 1.4px;
+            text-indent: 1.4px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .seal-text.sub {
+            margin-top: 0.3mm;
+            color: #475569;
+            font-size: 5px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-indent: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Certificate Verification ID Bottom Bar */
+        .verification-bar {
+            margin-top: 3.5mm;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 7.5px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-indent: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* =====================================================
+           PRINT SAFETY
+        ====================================================== */
+
+        .certificate,
+        .content,
+        .footer-wrap {
+            page-break-inside: avoid;
         }
     </style>
 </head>
+
 <body>
-    <div class="frame">
-        <div class="tri-navy-tl"></div>
-        <div class="tri-gold-tl"></div>
-        <div class="tri-white-tl"></div>
 
-        <div class="tri-navy-br"></div>
-        <div class="tri-gold-br"></div>
-        <div class="tri-white-br"></div>
+<div class="certificate">
 
-        <div class="border-line"></div>
+    {{-- Symmetrical Triple Black Border System --}}
+    <div class="frame-outer"></div>
+    <div class="frame-inner"></div>
+    <div class="frame-hairline"></div>
 
-        <div class="content">
-            <h1>CERTIFICATE</h1>
-            <div class="subtitle">OF ACHIEVEMENT</div>
+    {{-- Corner Geometric Accents --}}
+    <div class="corner-ornament co-tl">&#9670;</div>
+    <div class="corner-ornament co-tr">&#9670;</div>
+    <div class="corner-ornament co-bl">&#9670;</div>
+    <div class="corner-ornament co-br">&#9670;</div>
 
-            <div class="presented">THIS CERTIFICATE IS PROUDLY PRESENTED TO:</div>
-            <div class="name">{{ $student->name }}</div>
+    {{-- Main Centered Certificate Body --}}
+    <div class="content">
 
-            <div class="desc-title">{{ strtoupper($webinar->title) }}</div>
-            <div class="desc-body">
-                For successfully attending and completing the {{ $webinar->type }}
-                conducted by {{ $webinar->mentor->name ?? 'the mentor' }} on {{ $date }}.
-            </div>
-
-          <div class="footer">
-    <div class="footer-block left">
-        <div class="footer-line">{{ now()->format('d / m / Y') }}</div>
-        <div class="footer-label">DATE</div>
-    </div>
-    <div class="footer-block right">
-        <div class="footer-line">WB{{ $webinar->id }}-{{ $student->id }}</div>
-        <div class="footer-label">CERTIFICATE ID</div>
-    </div>
-</div>
+        {{-- Institution Header --}}
+        <div class="cert-crest">
+            <div class="cert-org-name">Tech Leaders Network</div>
+            <div class="cert-credential-tag">Professional Accreditation &bull; Verified Attestation</div>
         </div>
+
+        {{-- Certificate Title --}}
+        <h1 class="certificate-title">
+            CERTIFICATE
+        </h1>
+
+        <div class="certificate-subtitle">
+            OF PARTICIPATION &amp; EXCELLENCE
+        </div>
+
+        {{-- Symmetrical Ornamental Divider --}}
+        <div class="cert-divider">
+            <table>
+                <tr>
+                    <td class="d-line"></td>
+                    <td class="d-star">&#9733;</td>
+                    <td class="d-gem">&#9670;</td>
+                    <td class="d-star">&#9733;</td>
+                    <td class="d-line"></td>
+                </tr>
+            </table>
+        </div>
+
+        {{-- Presentation Lead --}}
+        <div class="cert-presented">
+            This is proudly conferred upon
+        </div>
+
+        {{-- Recipient Name --}}
+        <div class="student-name-wrap">
+            <div class="student-name">
+                {{ ucwords($student->name) }}
+            </div>
+        </div>
+
+        {{-- Completion Description --}}
+        <div class="cert-lead">
+            for actively participating in and successfully completing the technical masterclass on
+        </div>
+
+        <div class="program-label">
+            {{ strtoupper($webinar->title) }}
+        </div>
+
+        <div class="cert-narrative">
+            A comprehensive professional session on <strong>{{ $webinar->type ?? 'Technical Webinar' }}</strong> conducted by
+            <strong>{{ $webinar->mentor->name ?? 'Distinguished Industry Specialist' }}</strong> on
+            <strong>{{ $date }}</strong> through Tech Leaders Network, demonstrating dedication to continuous professional development, innovation, and technical skill mastery.
+        </div>
+
     </div>
+
+    {{-- Official Centered Certificate Footer --}}
+    <div class="footer-wrap">
+
+        <table class="footer-table">
+            <tr>
+                {{-- Date of Issue --}}
+                <td class="footer-cell side">
+                    <div class="footer-value">
+                        {{ $date }}
+                    </div>
+                    <div class="footer-line">
+                        Date of Issue
+                    </div>
+                </td>
+
+                {{-- Certified Official Seal --}}
+                <td class="footer-cell center">
+                    <div class="seal-outer">
+                        <div class="seal-inner">
+                            <div class="seal-star">&#9733;</div>
+                            <div class="seal-text">Certified</div>
+                            <div class="seal-text sub">Authentic</div>
+                        </div>
+                    </div>
+                </td>
+
+                {{-- Authorized Signatory --}}
+                <td class="footer-cell side">
+                    <div class="footer-value signature">
+                        {{ $webinar->mentor->name ?? 'Program Instructor' }}
+                    </div>
+                    <div class="footer-line">
+                        Authorized Signature
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        {{-- Verification Bar --}}
+        <div class="verification-bar">
+            Certificate ID: WB{{ $webinar->id }}-{{ $student->id }} &bull; Authenticity Verified &bull; Tech Leaders Network
+        </div>
+
+    </div>
+
+</div>
+
 </body>
 </html>

@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Tech Leaders Network — Global Responsive & Mobile Ergonomics Stylesheet
+   Preserves existing desktop design, branding, colors, and typography while
+   preventing iOS Safari input auto-zoom, horizontal overflow, and mobile
+   grid/table/modal breakage across 320px–1920px+ viewports.
+   ========================================================================== */
+
+/* 1. Global horizontal overflow protection (sticky-safe) */
+html {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+/* Keep media and flex/grid children bounded within containers */
+img,
+svg,
+video,
+canvas,
+iframe {
+    max-width: 100%;
+}
+
+[class*="-grid"] > *,
+.row > [class*="col-"],
+.container,
+.container-fluid {
+    min-width: 0;
+}
+
+/* Responsive table scroll helper */
+.tln-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Startup profile checkbox grids (2 columns on desktop, 1 column on mobile) */
+.sp-checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+}
+
+/* 2. iPhone / iOS Safari auto-zoom fix: enforce >= 16px on mobile/touch inputs */
+@media (max-width: 768.98px), (hover: none) and (pointer: coarse) {
+    html body input:not(#__tln_x):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    html body select:not(#__tln_x),
+    html body textarea:not(#__tln_x),
+    html body .form-control:not(#__tln_x),
+    html body .form-select:not(#__tln_x),
+    .tln-contact-input-wrap input:not(#__tln_x),
+    .tln-contact-textarea-wrap textarea:not(#__tln_x),
+    .input-wrapper .form-control:not(#__tln_x),
+    .modal-field input:not(#__tln_x),
+    .modal-field select:not(#__tln_x),
+    .modal-field textarea:not(#__tln_x),
+    .field input:not(#__tln_x):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    .field select:not(#__tln_x),
+    .field textarea:not(#__tln_x) {
+        font-size: 16px !important;
+    }
+}
+
+/* 3. Tablet & smaller viewports (<= 1024px) */
+@media (max-width: 1024px) {
+    .admin-wrapper .main-content,
+    .page-content {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+/* 4. Mobile viewports (<= 767.98px) */
+@media (max-width: 767.98px) {
+    /* Tables directly inside cards stay scrollable instead of pushing viewport wide */
+    .card > table,
+    .sidebar-card > table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Keep action buttons inside tables/bars usable without forced awkward full-width unless stacked */
+    td .btn,
+    td form .btn {
+        width: auto !important;
+    }
+
+    /* Prevent long unbroken emails/URLs/codes from forcing horizontal scroll */
+    .card,
+    .auth-card,
+    .payment-card,
+    .detail-card {
+        overflow-wrap: break-word;
+    }
+}
+
+/* 5. Small mobile viewports (<= 575.98px) */
+@media (max-width: 575.98px) {
+    .sp-checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Modals fit comfortably within narrow mobile screens */
+    .modal-box,
+    .modal-card,
+    .article-modal-card,
+    .wz-modal-card {
+        max-width: calc(100vw - 24px) !important;
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+    }
+}
+
+/* 6. Ultra-narrow mobile (<= 360px) spacing guard */
+@media (max-width: 360px) {
+    .container,
+    .container-fluid {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+
+/* Ensure single dropdown arrow on custom-styled selects */
+select.form-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+/* Prevent navbar action/bell icons from squishing on narrow viewports */
+.round-btn,
+.icon-btn,
+.ih-notification {
+    flex-shrink: 0;
+}

@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('webinars:send-reminders')->everyFiveMinutes();
+
+Schedule::command('notifications:reminders')->everyFiveMinutes();

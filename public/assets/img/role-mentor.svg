@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 512" width="960" height="512" fill="none">
+  <defs>
+    <style>
+      .f { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; }
+    </style>
+    <filter id="cardShadow" x="-15%" y="-15%" width="135%" height="145%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="#0f172a" fill-opacity="0.06"/>
+    </pattern>
+    
+    <linearGradient id="mnBg" x1="0" y1="0" x2="960" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f0feff"/>
+      <stop offset="55%" stop-color="#cffafe"/>
+      <stop offset="100%" stop-color="#a5f3fc"/>
+    </linearGradient>
+    <linearGradient id="mnTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+
+  </defs>
+  
+    <rect width="960" height="512" fill="url(#mnBg)"/>
+    <rect width="960" height="512" fill="url(#dotGrid)"/>
+    <circle cx="150" cy="110" r="150" fill="#22d3ee" fill-opacity="0.22"/>
+    <circle cx="800" cy="400" r="155" fill="#06b6d4" fill-opacity="0.18"/>
+
+    <!-- Center-Left Live 1:1 Mentoring & Webinar Stage -->
+    <g transform="translate(64 62)" filter="url(#cardShadow)">
+      <rect width="564" height="382" rx="26" fill="#ffffff" stroke="#67e8f9" stroke-width="2.5"/>
+      <rect x="2" y="2" width="560" height="56" rx="24" fill="#ecfeff"/>
+      <rect x="24" y="16" width="76" height="28" rx="14" fill="#ef4444"/>
+      <circle cx="40" cy="30" r="5" fill="#ffffff"/>
+      <text x="51" y="35" class="f" font-size="14" font-weight="800" fill="#ffffff">LIVE</text>
+      <text x="114" y="36" class="f" font-size="18" font-weight="800" fill="#164e63">1:1 Mentorship &amp; Workshop</text>
+
+      <!-- Main Video Tiles -->
+      <g transform="translate(24 76)">
+        <!-- Mentor Video Tile -->
+        <rect width="302" height="232" rx="20" fill="#0f2942"/>
+        <!-- Mentor Body -->
+        <path d="M90 232 C90 168, 118 144, 151 144 C184 144, 212 168, 212 232 Z" fill="url(#mnTeal)"/>
+        <path d="M132 146 L151 178 L170 146" fill="#ffffff"/>
+        <rect x="139" y="114" width="24" height="34" rx="12" fill="#f1b490"/>
+        <!-- Full top sculpted hair crown for Mentor -->
+        <ellipse cx="151" cy="76" rx="42" ry="44" fill="#1e293b"/>
+        <circle cx="115" cy="86" r="8" fill="#f7c4a5"/>
+        <circle cx="187" cy="86" r="8" fill="#f7c4a5"/>
+        <ellipse cx="151" cy="86" rx="35" ry="37" fill="#f7c4a5"/>
+        <!-- Natural swept hair top -->
+        <path d="M115 76 C116 40, 146 28, 174 36 C190 41, 190 62, 187 78 C176 58, 154 54, 132 60 C122 63, 118 69, 115 76 Z" fill="#1e293b"/>
+        <!-- Sleek Mentor Glasses -->
+        <rect x="128" y="78" width="18" height="12" rx="4" stroke="#0f172a" stroke-width="2.4" fill="#ffffff" fill-opacity="0.25"/>
+        <rect x="156" y="78" width="18" height="12" rx="4" stroke="#0f172a" stroke-width="2.4" fill="#ffffff" fill-opacity="0.25"/>
+        <line x1="146" y1="84" x2="156" y2="84" stroke="#0f172a" stroke-width="2.4"/>
+        <path d="M141 102 Q151 110 161 102" stroke="#9a3412" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Name pill bottom left -->
+        <rect x="16" y="186" width="136" height="32" rx="16" fill="#0f172a" fill-opacity="0.78"/>
+        <text x="32" y="207" class="f" font-size="14" font-weight="800" fill="#67e8f9">Lead Mentor</text>
+
+        <!-- Mentee Tile on Right (full hair + label cleanly separated below shirt) -->
+        <rect x="318" y="0" width="198" height="148" rx="18" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/>
+        <!-- Mentee shoulder hair & face -->
+        <ellipse cx="417" cy="46" rx="28" ry="30" fill="#334155"/>
+        <circle cx="417" cy="50" r="23" fill="#f8c4a4"/>
+        <path d="M394 44 C396 20, 438 20, 440 44 C429 32, 405 32, 394 44 Z" fill="#1e293b"/>
+        <circle cx="409" cy="50" r="2.6" fill="#0f172a"/>
+        <circle cx="425" cy="50" r="2.6" fill="#0f172a"/>
+        <path d="M411 59 Q417 64 423 59" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M380 112 C380 86, 396 78, 417 78 C438 78, 454 86, 454 112 Z" fill="#0284c7"/>
+        <rect x="352" y="116" width="130" height="24" rx="12" fill="#ffffff" stroke="#a5f3fc" stroke-width="1.5"/>
+        <text x="373" y="133" class="f" font-size="13" font-weight="800" fill="#0e7490">Mentee Q&amp;A</text>
+
+        <!-- Audio Waveform Box below Mentee -->
+        <rect x="318" y="160" width="198" height="72" rx="16" fill="#0891b2"/>
+        <rect x="340" y="186" width="8" height="20" rx="4" fill="#a5f3fc"/>
+        <rect x="356" y="176" width="8" height="40" rx="4" fill="#ffffff"/>
+        <rect x="372" y="182" width="8" height="28" rx="4" fill="#a5f3fc"/>
+        <rect x="388" y="172" width="8" height="48" rx="4" fill="#ffffff"/>
+        <text x="412" y="192" class="f" font-size="15" font-weight="800" fill="#ffffff">Mock</text>
+        <text x="412" y="212" class="f" font-size="13" font-weight="700" fill="#cffafe">Interview</text>
+      </g>
+
+      <!-- Bottom Action Pills -->
+      <g transform="translate(24 326)">
+        <rect width="164" height="36" rx="18" fill="#cffafe"/>
+        <text x="20" y="23" class="f" font-size="14" font-weight="800" fill="#0e7490">120+ Joined</text>
+        <rect x="176" width="168" height="36" rx="18" fill="#d1fae5"/>
+        <text x="196" y="23" class="f" font-size="14" font-weight="800" fill="#047857">Share Guides</text>
+        <rect x="356" width="160" height="36" rx="18" fill="url(#mnTeal)"/>
+        <text x="388" y="23" class="f" font-size="14" font-weight="800" fill="#ffffff">Host Live</text>
+      </g>
+    </g>
+
+    <!-- Right Floating Card: Resume Critique Checklist (safe within x <= 896) -->
+    <g transform="translate(646 110)" filter="url(#cardShadow)">
+      <rect width="250" height="222" rx="22" fill="#ffffff" stroke="#67e8f9" stroke-width="2.5"/>
+      <text x="22" y="42" class="f" font-size="18" font-weight="800" fill="#0f172a">Resume Critique</text>
+      <text x="22" y="64" class="f" font-size="14" font-weight="700" fill="#0891b2">Approved by Mentor</text>
+
+      <g transform="translate(22 88)">
+        <circle cx="14" cy="14" r="13" fill="#10b981"/>
+        <path d="M8 14 L12 18 L20 10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="38" y="7" width="154" height="14" rx="7" fill="#cbd5e1"/>
+      </g>
+      <g transform="translate(22 130)">
+        <circle cx="14" cy="14" r="13" fill="#10b981"/>
+        <path d="M8 14 L12 18 L20 10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="38" y="7" width="128" height="14" rx="7" fill="#cbd5e1"/>
+      </g>
+      <g transform="translate(22 172)">
+        <circle cx="14" cy="14" r="13" fill="#06b6d4"/>
+        <path d="M8 14 L12 18 L20 10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="38" y="7" width="166" height="14" rx="7" fill="#a5f3fc"/>
+      </g>
+    </g>
+
+</svg>

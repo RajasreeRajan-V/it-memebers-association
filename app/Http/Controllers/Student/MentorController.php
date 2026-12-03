@@ -29,7 +29,7 @@ class MentorController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(3)
+            ->paginate(4)
             ->withQueryString();
 
         return view('students.mentors.index', compact('mentors'));

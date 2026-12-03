@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\JobPost;
 use App\Models\JobApplication;
 use App\Models\SavedJob;
-use App\Helpers\EmployerPortalNotificationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Helpers\EmployerPortalNotificationHelper;
 
 class JobController extends Controller
 {
@@ -19,7 +19,19 @@ class JobController extends Controller
     {
         $userId = Auth::id();
 
-        $jobs = JobPost::with('employer')
+        /*
+        |--------------------------------------------------------------------------
+        | Load employer + employer registration
+        |--------------------------------------------------------------------------
+        |
+        | EmployerRegistration contains:
+        | profile_photo = company logo
+        |
+        */
+        $jobs = JobPost::with([
+                'employer',
+                'employer.employerRegistration',
+            ])
             ->where('is_active', true)
             ->when($request->search, function ($query, $search) {
                 $query->where('title', 'like', "%{$search}%");
@@ -28,21 +40,37 @@ class JobController extends Controller
                 $query->where('city', 'like', "%{$city}%");
             })
             ->latest()
-            ->paginate(4)
+            ->paginate(6)
             ->withQueryString();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Applied jobs
+        |--------------------------------------------------------------------------
+        */
         $appliedJobIds = JobApplication::where('user_id', $userId)
             ->pluck('job_post_id')
             ->toArray();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Saved jobs
+        |--------------------------------------------------------------------------
+        */
         $savedJobIds = SavedJob::where('user_id', $userId)
             ->pluck('job_post_id')
             ->toArray();
 
-        // Sidebar counts
-        $savedJobsCount = SavedJob::where('user_id', $userId)->count();
+        /*
+        |--------------------------------------------------------------------------
+        | Sidebar counts
+        |--------------------------------------------------------------------------
+        */
+        $savedJobsCount = SavedJob::where('user_id', $userId)
+            ->count();
 
-        $appliedJobsCount = JobApplication::where('user_id', $userId)->count();
+        $appliedJobsCount = JobApplication::where('user_id', $userId)
+            ->count();
 
         $interviewsCount = JobApplication::where('user_id', $userId)
             ->interview()
@@ -75,9 +103,6 @@ class JobController extends Controller
 
     /**
      * Apply to a job.
-     *
-     * Creates the application and sends a notification
-     * to the employer who owns the job.
      */
     public function apply(JobPost $job)
     {
@@ -112,7 +137,7 @@ class JobController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Send notification to employer
+        | Notify employer
         |--------------------------------------------------------------------------
         */
         $student = Auth::user();
@@ -120,18 +145,16 @@ class JobController extends Controller
         EmployerPortalNotificationHelper::send(
             employerId: $job->employer_id,
             type: 'application',
-            title: 'New Job Application',
-            message: ($student->name ?? 'A candidate') . ' applied for your job: ' . $job->title,
+            title: 'New Applicant',
+            message: ($student->name ?? 'A candidate')
+                . ' has applied for your job "'
+                . $job->title
+                . '".',
             url: route('employer.applicants.index'),
             referenceId: $application->id,
             referenceType: 'application'
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | Response
-        |--------------------------------------------------------------------------
-        */
         return response()->json([
             'message' => 'Applied successfully.',
         ]);
@@ -178,7 +201,10 @@ class JobController extends Controller
         $savedJobPostIds = SavedJob::where('user_id', $userId)
             ->pluck('job_post_id');
 
-        $jobs = JobPost::with('employer')
+        $jobs = JobPost::with([
+                'employer',
+                'employer.employerRegistration',
+            ])
             ->whereIn('id', $savedJobPostIds)
             ->latest()
             ->paginate(10);
@@ -194,7 +220,7 @@ class JobController extends Controller
     }
 
     /**
-     * Applied jobs list (every application regardless of status).
+     * Applied jobs list.
      */
     public function applied(Request $request)
     {
@@ -205,7 +231,10 @@ class JobController extends Controller
             ->get()
             ->keyBy('job_post_id');
 
-        $jobs = JobPost::with('employer')
+        $jobs = JobPost::with([
+                'employer',
+                'employer.employerRegistration',
+            ])
             ->whereIn('id', $applications->keys())
             ->latest()
             ->paginate(10);
@@ -222,7 +251,7 @@ class JobController extends Controller
     }
 
     /**
-     * Applications currently at the "interview" status.
+     * Applications currently at interview status.
      */
     public function interviews(Request $request)
     {
@@ -234,7 +263,10 @@ class JobController extends Controller
             ->get()
             ->keyBy('job_post_id');
 
-        $jobs = JobPost::with('employer')
+        $jobs = JobPost::with([
+                'employer',
+                'employer.employerRegistration',
+            ])
             ->whereIn('id', $applications->keys())
             ->latest()
             ->paginate(10);
@@ -259,7 +291,10 @@ class JobController extends Controller
             ->get()
             ->keyBy('job_post_id');
 
-        $jobs = JobPost::with('employer')
+        $jobs = JobPost::with([
+                'employer',
+                'employer.employerRegistration',
+            ])
             ->whereIn('id', $applications->keys())
             ->latest()
             ->paginate(10);
@@ -283,7 +318,10 @@ class JobController extends Controller
             ->hired()
             ->pluck('job_post_id');
 
-        $jobs = JobPost::with('employer')
+        $jobs = JobPost::with([
+                'employer',
+                'employer.employerRegistration',
+            ])
             ->whereIn('id', $jobPostIds)
             ->latest()
             ->paginate(10);
@@ -302,7 +340,10 @@ class JobController extends Controller
             ->archived()
             ->pluck('job_post_id');
 
-        $jobs = JobPost::with('employer')
+        $jobs = JobPost::with([
+                'employer',
+                'employer.employerRegistration',
+            ])
             ->whereIn('id', $jobPostIds)
             ->latest()
             ->paginate(10);
@@ -315,6 +356,11 @@ class JobController extends Controller
      */
     public function show(JobPost $job)
     {
+        $job->load([
+            'employer',
+            'employer.employerRegistration',
+        ]);
+
         $userId = Auth::id();
 
         $hasApplied = JobApplication::where('user_id', $userId)

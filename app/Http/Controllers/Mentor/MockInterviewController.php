@@ -4,15 +4,14 @@ namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
 use App\Models\MockInterview;
+use App\Services\MentorScheduleAvailability;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class MockInterviewController extends Controller
 {
-    /**
-     * List mock interview requests / sessions for the logged-in mentor.
-     * Optional ?status= filter (pending, scheduled, completed, cancelled).
-     */
     public function index(Request $request)
     {
         $query = MockInterview::forMentor(Auth::id())->with('student')->latest();
@@ -21,15 +20,11 @@ class MockInterviewController extends Controller
             $query->where('status', $request->query('status'));
         }
 
-        $interviews = $query->paginate(10)->withQueryString();
+        $interviews = $query->paginate(4)->withQueryString();
 
         return view('mentor.mock-interviews.index', compact('interviews'));
     }
 
-    /**
-     * Show a single request so the mentor can review details,
-     * schedule it, or leave feedback once completed.
-     */
     public function show(MockInterview $mockInterview)
     {
         abort_unless($mockInterview->mentor_id === Auth::id(), 403);
@@ -39,27 +34,58 @@ class MockInterviewController extends Controller
         return view('mentor.mock-interviews.show', compact('mockInterview'));
     }
 
-    /**
-     * Mentor confirms date/time + meeting link. This is what "Admin
-     * Verifies Slot Availability" precedes in the flow — the mentor
-     * submits the slot, admin (or a scheduling service) can validate
-     * it before it flips to 'scheduled'. Here we schedule directly;
-     * swap in an approval step if slot verification is required first.
-     */
+    private function validateSchedule(Request $request): array
+    {
+        return $request->validate([
+            'scheduled_at' => ['required', 'date', 'after:now'],
+            'duration_minutes' => ['required', 'integer', 'in:15,30,45,60,90,120'],
+            'meeting_link' => ['required', 'url', 'max:255'],
+        ]);
+    }
+
+    private function ensureAvailable(
+        int $mentorId,
+        string $scheduledAt,
+        int $durationMinutes,
+        ?int $ignoreMockInterviewId = null
+    ): Carbon {
+        $startsAt = Carbon::parse($scheduledAt);
+        $endsAt = $startsAt->copy()->addMinutes($durationMinutes);
+
+        $conflict = MentorScheduleAvailability::findConflict(
+            $mentorId,
+            $startsAt,
+            $endsAt,
+            ignoreMockInterviewId: $ignoreMockInterviewId
+        );
+
+        if ($conflict) {
+            throw ValidationException::withMessages([
+                'scheduled_at' => MentorScheduleAvailability::conflictMessage($conflict),
+            ]);
+        }
+
+        return $endsAt;
+    }
+
     public function schedule(Request $request, MockInterview $mockInterview)
     {
         abort_unless($mockInterview->mentor_id === Auth::id(), 403);
         abort_unless($mockInterview->status === 'pending', 422, 'Only pending requests can be scheduled.');
 
-        $validated = $request->validate([
-            'scheduled_at' => ['required', 'date', 'after:now'],
-            'meeting_link' => ['required', 'url', 'max:255'],
-        ]);
+        $validated = $this->validateSchedule($request);
+
+        $this->ensureAvailable(
+            Auth::id(),
+            $validated['scheduled_at'],
+            (int) $validated['duration_minutes']
+        );
 
         $mockInterview->update([
             'scheduled_at' => $validated['scheduled_at'],
+            'duration_minutes' => $validated['duration_minutes'],
             'meeting_link' => $validated['meeting_link'],
-            'status'       => 'scheduled',
+            'status' => 'scheduled',
         ]);
 
         return redirect()
@@ -67,10 +93,6 @@ class MockInterviewController extends Controller
             ->with('success', 'Mock interview scheduled and confirmed with the student.');
     }
 
-    /**
-     * Mentor marks an interview as completed once it has taken place,
-     * unlocking the feedback form for both sides.
-     */
     public function complete(MockInterview $mockInterview)
     {
         abort_unless($mockInterview->mentor_id === Auth::id(), 403);
@@ -81,9 +103,6 @@ class MockInterviewController extends Controller
         return back()->with('success', 'Marked as completed. You can now leave feedback.');
     }
 
-    /**
-     * Mentor cancels a pending or scheduled request.
-     */
     public function cancel(MockInterview $mockInterview)
     {
         abort_unless($mockInterview->mentor_id === Auth::id(), 403);
@@ -94,9 +113,6 @@ class MockInterviewController extends Controller
         return back()->with('success', 'Mock interview cancelled.');
     }
 
-    /**
-     * Mentor leaves feedback/rating for the student after completion.
-     */
     public function storeFeedback(Request $request, MockInterview $mockInterview)
     {
         abort_unless($mockInterview->mentor_id === Auth::id(), 403);
@@ -104,11 +120,55 @@ class MockInterviewController extends Controller
 
         $validated = $request->validate([
             'mentor_feedback' => ['required', 'string', 'max:2000'],
-            'mentor_rating'   => ['required', 'integer', 'min:1', 'max:5'],
+            'mentor_rating' => ['required', 'integer', 'min:1', 'max:5'],
         ]);
 
         $mockInterview->update($validated);
 
         return back()->with('success', 'Feedback submitted for the student.');
+    }
+
+    public function updateFeedback(Request $request, MockInterview $mockInterview)
+    {
+        abort_unless($mockInterview->mentor_id === Auth::id(), 403);
+        abort_unless($mockInterview->status === 'completed', 422, 'Feedback can only be edited for completed interviews.');
+        abort_unless($mockInterview->mentor_feedback, 422, 'No feedback to edit yet.');
+
+        $validated = $request->validate([
+            'mentor_feedback' => ['required', 'string', 'max:2000'],
+            'mentor_rating' => ['required', 'integer', 'min:1', 'max:5'],
+        ]);
+
+        $mockInterview->update($validated);
+
+        return redirect()
+            ->route('mentor.mock-interviews.show', $mockInterview)
+            ->with('success', 'Your feedback has been updated.');
+    }
+
+    public function reschedule(Request $request, MockInterview $mockInterview)
+    {
+        abort_unless($mockInterview->mentor_id === Auth::id(), 403);
+        abort_unless($mockInterview->status === 'scheduled', 422, 'Only scheduled interviews can be rescheduled.');
+
+        $validated = $this->validateSchedule($request);
+
+        $this->ensureAvailable(
+            Auth::id(),
+            $validated['scheduled_at'],
+            (int) $validated['duration_minutes'],
+            $mockInterview->id
+        );
+
+        $mockInterview->update([
+            'scheduled_at' => $validated['scheduled_at'],
+            'duration_minutes' => $validated['duration_minutes'],
+            'meeting_link' => $validated['meeting_link'],
+            'status' => 'scheduled',
+        ]);
+
+        return redirect()
+            ->route('mentor.mock-interviews.show', $mockInterview)
+            ->with('success', 'Mock interview successfully rescheduled.');
     }
 }

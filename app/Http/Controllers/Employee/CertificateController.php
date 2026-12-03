@@ -16,6 +16,7 @@ class CertificateController extends Controller
             ->where('student_id', Auth::id())
             ->first();
 
+abort_unless($webinar->certificate_enabled, 404, "Certificates are not enabled for this webinar.");
         abort_unless($registration, 404);
         abort_unless($registration->attendance_status === 'attended', 403, 'Certificate not available yet.');
         abort_unless($webinar->scheduled_date->lt(now()), 403, 'Webinar has not completed yet.');

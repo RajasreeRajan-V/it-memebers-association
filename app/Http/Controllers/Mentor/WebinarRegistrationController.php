@@ -15,17 +15,15 @@ class WebinarRegistrationController extends Controller
         $registrations = $webinar->registrations()
             ->with('student')
             ->orderByDesc('registered_at')
-            ->paginate(20);
+            ->paginate(5);
 
         return view('mentor.webinars.registrations', [
-            'webinar' => $webinar,
+            'webinar'       => $webinar,
             'registrations' => $registrations,
         ]);
     }
 
-    /**
-     * Download the full registration list as a CSV — the "Export Attendance" button.
-     */
+    /** CSV export: registrations + attendance. */
     public function export(Webinar $webinar)
     {
         abort_unless($webinar->mentor_id === Auth::id(), 403);
@@ -35,14 +33,17 @@ class WebinarRegistrationController extends Controller
 
         return response()->streamDownload(function () use ($registrations) {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Name', 'Email', 'Status', 'Registered At']);
+            fputcsv($handle, ['Name', 'Email', 'Status', 'Attendance', 'Joined At', 'Left At', 'Registered At']);
 
-            foreach ($registrations as $registration) {
+            foreach ($registrations as $r) {
                 fputcsv($handle, [
-                    $registration->student->name ?? '—',
-                    $registration->student->email ?? '—',
-                    ucfirst($registration->status),
-                    optional($registration->registered_at)->format('d M Y, h:i A'),
+                    $r->student->name ?? '—',
+                    $r->student->email ?? '—',
+                    ucfirst($r->status),
+                    ucfirst($r->attendance_status ?? 'registered'),
+                    optional($r->joined_at)->format('h:i A'),
+                    optional($r->left_at)->format('h:i A'),
+                    optional($r->registered_at)->format('d M Y, h:i A'),
                 ]);
             }
 

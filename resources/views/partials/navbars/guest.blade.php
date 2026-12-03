@@ -1,138 +1,79 @@
-<link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
->
-
-{{-- Font Awesome --}}
-<link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
->
-
 <header class="guest-site-header">
 
     {{-- ========================================================
-         FIRST NAVBAR
+         TOP BAR: LOGO + ACTIONS
     ========================================================= --}}
     <div class="guest-header-top">
-
         <div class="guest-container guest-top-inner">
 
-            {{-- LOGO + WEBSITE NAME --}}
-            <a
-                href="{{ route('home') }}"
-                class="guest-logo"
-            >
-
+            <a href="{{ route('home') }}" class="guest-logo" aria-label="Tech Leaders Network - Home">
                 <img
-                    src="{{ asset('assets/img/logo1.png') }}"
+                    src="{{ asset('assets/img/logo1.webp') }}"
                     alt="Tech Leaders Network"
                     class="guest-logo-image"
                 >
-
-             
-
             </a>
 
-
-            {{-- RIGHT SIDE BUTTONS --}}
             <div class="guest-header-actions">
 
-                {{-- MEMBERSHIP --}}
-                <a
-                    href="{{ route('registration') }}"
-                    class="guest-membership-btn"
-                >
-                    Membership
+                <a href="{{ route('registration') }}" class="guest-membership-btn">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Membership</span>
                 </a>
 
-                {{-- LOGIN --}}
+                <button type="button" id="loginBtn" class="guest-login-btn">
+                    <i class="fa-regular fa-user"></i>
+                    <span>Login</span>
+                </button>
+
                 <button
                     type="button"
-                    id="loginBtn"
-                    class="guest-login-btn"
+                    class="guest-nav-toggle"
+                    id="guestNavToggle"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false"
+                    aria-controls="guestHeaderBottom"
                 >
-                    Login
+                    <span></span>
+                    <span></span>
+                    <span></span>
                 </button>
 
             </div>
 
-
-            {{-- MOBILE MENU BUTTON --}}
-            <button
-                type="button"
-                class="guest-nav-toggle"
-                id="guestNavToggle"
-                aria-label="Toggle navigation"
-                aria-expanded="false"
-            >
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
         </div>
-
     </div>
 
 
     {{-- ========================================================
-         SECOND NAVBAR
+         MAIN NAVIGATION
     ========================================================= --}}
-    <div
-        class="guest-header-bottom"
-        id="guestHeaderBottom"
-    >
-
+    <div class="guest-header-bottom" id="guestHeaderBottom">
         <div class="guest-container">
 
-            <nav
-                class="guest-main-nav"
-                id="guestMainNav"
-                aria-label="Primary Navigation"
-            >
+            <nav class="guest-main-nav" id="guestMainNav" aria-label="Primary Navigation">
 
-                {{-- HOME --}}
-                <a
-                    href="{{ route('home') }}"
-                    class="{{ request()->routeIs('home') ? 'active' : '' }}"
-                >
+                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">
                     <i class="fa-solid fa-house"></i>
                     <span>Home</span>
                 </a>
 
-                {{-- ABOUT --}}
-                <a
-                    href="{{ route('about') }}"
-                    class="{{ request()->routeIs('about') ? 'active' : '' }}"
-                >
+                <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">
                     <i class="fa-solid fa-circle-info"></i>
                     <span>About</span>
                 </a>
 
-                {{-- FAQS --}}
-                <a
-                    href="{{ route('FAQs') }}"
-                    class="{{ request()->routeIs('FAQs') ? 'active' : '' }}"
-                >
+                <a href="{{ route('FAQs') }}" class="{{ request()->routeIs('FAQs') ? 'active' : '' }}">
                     <i class="fa-solid fa-circle-question"></i>
                     <span>FAQs</span>
                 </a>
 
-                {{-- HOW TO BE A MEMBER --}}
-                <a
-                    href="{{ route('members') }}"
-                    class="{{ request()->routeIs('members') ? 'active' : '' }}"
-                >
+                <a href="{{ route('members') }}" class="{{ request()->routeIs('members') ? 'active' : '' }}">
                     <i class="fa-solid fa-user-plus"></i>
                     <span>How to be a Member</span>
                 </a>
 
-                {{-- CONTACT --}}
-                <a
-                    href="{{ route('contact') }}"
-                    class="{{ request()->routeIs('contact') ? 'active' : '' }}"
-                >
+                <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">
                     <i class="fa-solid fa-envelope"></i>
                     <span>Contact</span>
                 </a>
@@ -140,7 +81,6 @@
             </nav>
 
         </div>
-
     </div>
 
 </header>
@@ -149,634 +89,167 @@
 {{-- ============================================================
      LOGIN MODAL
 ============================================================ --}}
+<div class="login-modal-overlay" id="loginModal">
 
-<div
-    class="login-modal-overlay"
-    id="loginModal"
->
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
 
-    <div class="login-modal">
-
-        {{-- CLOSE BUTTON --}}
-        <button
-            type="button"
-            class="modal-close"
-            id="modalCloseBtn"
-            aria-label="Close login"
-        >
-
-            <svg
-                viewBox="0 0 24 24"
-                width="24"
-                height="24"
-            >
-
-                <line
-                    x1="18"
-                    y1="6"
-                    x2="6"
-                    y2="18"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                />
-
-                <line
-                    x1="6"
-                    y1="6"
-                    x2="18"
-                    y2="18"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                />
-
-            </svg>
-
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close login">
+            <i class="fa-solid fa-xmark"></i>
         </button>
-
 
         <div class="login-modal-container">
 
-            {{-- =================================================
-                 LOGIN LEFT SIDE
-            ================================================== --}}
+            {{-- LEFT: BRANDING --}}
             <div class="login-modal-branding">
+                <div class="branding-scrim" aria-hidden="true"></div>
 
                 <div class="branding-content">
+                    <div class="branding-body">
+                        <span class="branding-kicker">Member Portal</span>
+                        <h2>Welcome Back</h2>
 
-                    {{-- YOUR LOGO --}}
-                    <div class="brand-logo">
-
-                        <img
-                            src="{{ asset('assets/img/logo1.png') }}"
-                            alt="Tech Leaders Network"
-                            class="modal-logo-image"
-                        >
-
+                        <p class="branding-subtitle">
+                            Sign in to continue your professional journey and unlock exclusive opportunities.
+                        </p>
                     </div>
-
-                    <h2>
-                        Welcome Back
-                    </h2>
-
-                    <p class="branding-subtitle">
-                        Sign in to continue your professional journey
-                        and unlock exclusive opportunities.
-                    </p>
-
-                    <div class="branding-features">
-
-                        {{-- FEATURE 1 --}}
-                        <div class="feature-item">
-
-                            <div class="feature-icon">
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width="18"
-                                    height="18"
-                                >
-
-                                    <path
-                                        d="M22 11.08V12a10 10 0 1 1-5.93-9.14"
-                                        stroke="white"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                    <path
-                                        d="M22 4L12 14.01l-3-3"
-                                        stroke="white"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                </svg>
-
-                            </div>
-
-                            <span>
-                                Secure access
-                            </span>
-
-                        </div>
-
-
-                        {{-- FEATURE 2 --}}
-                        <div class="feature-item">
-
-                            <div class="feature-icon">
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width="18"
-                                    height="18"
-                                >
-
-                                    <circle
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="white"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                    <path
-                                        d="M12 6v6l4 2"
-                                        stroke="white"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                </svg>
-
-                            </div>
-
-                            <span>
-                                Real-time updates
-                            </span>
-
-                        </div>
-
-
-                        {{-- FEATURE 3 --}}
-                        <div class="feature-item">
-
-                            <div class="feature-icon">
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width="18"
-                                    height="18"
-                                >
-
-                                    <path
-                                        d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
-                                        stroke="white"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                    <circle
-                                        cx="9"
-                                        cy="7"
-                                        r="4"
-                                        stroke="white"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                    <path
-                                        d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
-                                        stroke="white"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                </svg>
-
-                            </div>
-
-                            <span>
-                                Connect with leaders
-                            </span>
-
-                        </div>
-
-                    </div>
-
                 </div>
-
             </div>
 
 
-            {{-- =================================================
-                 LOGIN RIGHT SIDE
-            ================================================== --}}
+            {{-- RIGHT: FORM --}}
             <div class="login-modal-form">
-
                 <div class="login-form-wrapper">
 
-                    {{-- FORM HEADER --}}
-                    <div class="form-header-login">
-
-                        <h3>
-                            Sign In
-                        </h3>
-
-                        <p>
-                            Enter your credentials to access your account
-                        </p>
-
+                    <div class="login-form-brand">
+                        <img
+                            src="{{ asset('assets/img/logo1.webp') }}"
+                            alt="Tech Leaders Network"
+                            class="login-form-logo"
+                        >
                     </div>
 
+                    <div class="form-header-login">
+                        <span class="form-header-pill">Account Access</span>
+                        <h3 id="loginModalTitle">Sign In</h3>
+                        <p>Enter your credentials to access your TLN portal</p>
+                    </div>
 
                     {{-- SUCCESS --}}
                     @if (session('status'))
-
-                        <div class="login-alert login-alert-success">
-
-                            <svg
-                                viewBox="0 0 24 24"
-                                width="18"
-                                height="18"
-                            >
-
-                                <path
-                                    d="M22 11.08V12a10 10 0 1 1-5.93-9.14"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-
-                                <path
-                                    d="M22 4L12 14.01l-3-3"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-
-                            </svg>
-
-                            <span>
-                                {{ session('status') }}
-                            </span>
-
+                        <div class="login-alert login-alert-success" role="status">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>{{ session('status') }}</span>
                         </div>
-
                     @endif
 
-
-                    {{-- ERRORS --}}
-                    @if ($errors->any())
-
-                        <div class="login-alert login-alert-error">
-
-                            <svg
-                                viewBox="0 0 24 24"
-                                width="18"
-                                height="18"
-                            >
-
-                                <circle
-                                    cx="12"
-                                    cy="12"
-                                    r="10"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-
-                                <path
-                                    d="M12 8v4M12 16h.01"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-
-                            </svg>
-
-                            <div>
-
-                                <strong>
-                                    Please fix the following errors:
-                                </strong>
-
-                                <ul>
-
-                                    @foreach ($errors->all() as $error)
-
-                                        <li>
-                                            {{ $error }}
-                                        </li>
-
-                                    @endforeach
-
-                                </ul>
-
-                            </div>
-
+                    {{-- VALIDATION ERRORS --}}
+                   @if ($errors->login->any())
+                    <div class="login-alert login-alert-error" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <div>
+                            <strong>Please fix the following errors:</strong>
+                            <ul>
+                                @foreach ($errors->login->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
-
-                    @endif
-
+                    </div>
+                @endif
 
                     {{-- SESSION ERROR --}}
                     @if (session('error'))
-
-                        <div class="login-alert login-alert-error">
-
-                            <svg
-                                viewBox="0 0 24 24"
-                                width="18"
-                                height="18"
-                            >
-
-                                <circle
-                                    cx="12"
-                                    cy="12"
-                                    r="10"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-
-                                <path
-                                    d="M12 8v4M12 16h.01"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-
-                            </svg>
-
-                            <span>
-                                {{ session('error') }}
-                            </span>
-
+                        <div class="login-alert login-alert-error" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>{{ session('error') }}</span>
                         </div>
-
                     @endif
 
 
-                    {{-- LOGIN FORM --}}
-                    <form
-                        method="POST"
-                        action="{{ route('do_login') }}"
-                        class="login-form"
-                    >
+                    <form method="POST" action="{{ route('do_login') }}" class="login-form">
 
                         @csrf
 
                         {{-- EMAIL --}}
                         <div class="form-group-login">
-
-                            <label class="form-label-login">
-                                Email Address
-                            </label>
+                            <label class="form-label-login" for="loginEmail">Email Address</label>
 
                             <div class="input-wrapper-login">
-
-                                <svg
-                                    class="input-icon-login"
-                                    viewBox="0 0 24 24"
-                                    width="18"
-                                    height="18"
-                                >
-
-                                    <path
-                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                    <polyline
-                                        points="22,6 12,13 2,6"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                </svg>
-
+                                <i class="fa-regular fa-envelope input-icon-login"></i>
                                 <input
                                     type="email"
                                     name="email"
+                                    id="loginEmail"
                                     value="{{ old('email') }}"
                                     required
+                                    autocomplete="email"
                                     placeholder="your@email.com"
-                                />
-
+                                >
                             </div>
 
-                            @error('email')
-
-                                <span class="error-message-login">
-                                    {{ $message }}
-                                </span>
-
+                            @error('email', 'login')
+                                <span class="error-message-login">{{ $message }}</span>
                             @enderror
-
                         </div>
-
 
                         {{-- PASSWORD --}}
                         <div class="form-group-login">
-
-                            <label class="form-label-login">
-                                Password
-                            </label>
+                            <label class="form-label-login" for="loginPassword">Password</label>
 
                             <div class="input-wrapper-login">
-
-                                <svg
-                                    class="input-icon-login"
-                                    viewBox="0 0 24 24"
-                                    width="18"
-                                    height="18"
-                                >
-
-                                    <rect
-                                        x="3"
-                                        y="11"
-                                        width="18"
-                                        height="11"
-                                        rx="2"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                    <path
-                                        d="M7 11V7a5 5 0 0 1 10 0v4"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        fill="none"
-                                    />
-
-                                </svg>
-
+                                <i class="fa-solid fa-lock input-icon-login"></i>
                                 <input
                                     type="password"
                                     name="password"
                                     id="loginPassword"
                                     required
+                                    autocomplete="current-password"
                                     placeholder="Enter your password"
-                                />
-
+                                >
                                 <button
                                     type="button"
                                     class="password-toggle"
                                     id="passwordToggle"
                                     aria-label="Show password"
                                 >
-
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        width="18"
-                                        height="18"
-                                    >
-
-                                        <path
-                                            d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            fill="none"
-                                        />
-
-                                        <circle
-                                            cx="12"
-                                            cy="12"
-                                            r="3"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            fill="none"
-                                        />
-
-                                    </svg>
-
+                                    <i class="fa-regular fa-eye"></i>
                                 </button>
-
                             </div>
 
-                            @error('password')
-
-                                <span class="error-message-login">
-                                    {{ $message }}
-                                </span>
-
+                            @error('password', 'login')
+                                <span class="error-message-login">{{ $message }}</span>
                             @enderror
-
                         </div>
-
 
                         {{-- OPTIONS --}}
                         <div class="login-options-login">
 
                             <label class="checkbox-label-login">
-
-                                <input
-                                    type="checkbox"
-                                    name="remember"
-                                    {{ old('remember') ? 'checked' : '' }}
-                                >
-
-                                <span class="checkbox-custom-login">
-
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        width="12"
-                                        height="12"
-                                    >
-
-                                        <polyline
-                                            points="20 6 9 17 4 12"
-                                            stroke="white"
-                                            stroke-width="3"
-                                            fill="none"
-                                            stroke-linecap="round"
-                                        />
-
-                                    </svg>
-
-                                </span>
-
-                                <span class="checkbox-text-login">
-                                    Remember me
-                                </span>
-
+                                <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                                <span class="checkbox-custom-login"><i class="fa-solid fa-check"></i></span>
+                                <span class="checkbox-text-login">Remember me</span>
                             </label>
 
-                            <a
-                                href="#"
-                                class="forgot-link-login"
-                            >
-                                Forgot Password?
-                            </a>
+                            <a href="{{ route('password.request') }}" class="forgot-link-login">
+    Forgot Password?
+</a>
 
                         </div>
 
-
-                        {{-- LOGIN BUTTON --}}
-                        <button
-                            type="submit"
-                            class="login-submit-btn-login"
-                        >
-
-                            <span>
-                                Sign In
-                            </span>
-
-                            <svg
-                                viewBox="0 0 24 24"
-                                width="18"
-                                height="18"
-                            >
-
-                                <path
-                                    d="M5 12h14M13 6l6 6-6 6"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    fill="none"
-                                    stroke-linecap="round"
-                                />
-
-                            </svg>
-
+                        {{-- SUBMIT --}}
+                        <button type="submit" class="login-submit-btn-login">
+                            <span>Sign In</span>
+                            <i class="fa-solid fa-arrow-right"></i>
                         </button>
 
-
-                        {{-- DIVIDER --}}
-                        <div class="login-divider-login">
-
-                            <span>
-                                Or continue with
-                            </span>
-
-                        </div>
-
-
-                        {{-- SOCIAL BUTTONS --}}
-                        <div class="social-login-login">
-
-                            <button
-                                type="button"
-                                class="social-btn-login"
-                            >
-                                Google
-                            </button>
-
-                            <button
-                                type="button"
-                                class="social-btn-login"
-                            >
-                                GitHub
-                            </button>
-
-                        </div>
-
-
-                        {{-- REGISTER --}}
                         <p class="signup-text-login">
-
                             Don't have an account?
-
-                            <a
-                                href="{{ route('registration') }}"
-                                class="signup-link-login"
-                            >
-                                Create one now
-                            </a>
-
+                            <a href="{{ route('registration') }}" class="signup-link-login">Create one now</a>
                         </p>
 
                     </form>
 
                 </div>
-
             </div>
 
         </div>
@@ -789,1184 +262,777 @@
 {{-- ============================================================
      CSS
 ============================================================ --}}
-
 <style>
 
-* {
+/* ------------------------------------------------------------
+   DESIGN TOKENS
+------------------------------------------------------------ */
+.guest-site-header,
+.login-modal-overlay {
+    --tl-navy-900: #0f1d4a;
+    --tl-navy-700: #1e3a8a;
+    --tl-blue-600: #2f57c9;
+    --tl-blue-500: #3b6be0;
+    --tl-indigo:   #4f46e5;
+    --tl-indigo-d: #4338ca;
+    --tl-ink:      #111827;
+    --tl-text:     #374151;
+    --tl-muted:    #6b7280;
+    --tl-line:     #e5e9f0;
+    --tl-soft:     #f5f7fb;
+    --tl-ring:     rgba(79, 70, 229, 0.18);
+    font-family: 'Poppins', sans-serif;
+}
+
+.guest-site-header *,
+.guest-site-header *::before,
+.guest-site-header *::after,
+.login-modal-overlay *,
+.login-modal-overlay *::before,
+.login-modal-overlay *::after {
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
+.guest-site-header a:focus-visible,
+.guest-site-header button:focus-visible,
+.login-modal-overlay a:focus-visible,
+.login-modal-overlay button:focus-visible {
+    outline: 2px solid var(--tl-indigo);
+    outline-offset: 2px;
 }
 
-body {
-    margin: 0;
-}
 
-
-/* ============================================================
-   HEADER
-============================================================ */
-
+/* ------------------------------------------------------------
+   HEADER SHELL
+------------------------------------------------------------ */
 .guest-site-header {
     width: 100%;
     position: sticky;
     top: 0;
     z-index: 5000;
-    font-family: 'Poppins', sans-serif;
     background: #ffffff;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 1px 0 var(--tl-line), 0 8px 24px rgba(15, 23, 42, 0.06);
 }
-
-
-/* ============================================================
-   CONTAINER
-============================================================ */
 
 .guest-container {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1320px;
     margin: 0 auto;
     padding-left: 32px;
     padding-right: 32px;
 }
 
 
-/* ============================================================
-   FIRST WHITE NAVBAR
-   REDUCED HEIGHT
-============================================================ */
-
+/* ------------------------------------------------------------
+   TOP BAR
+------------------------------------------------------------ */
 .guest-header-top {
-    width: 100%;
     background: #ffffff;
-    border-bottom: 1px solid #edf0f5;
 }
 
-
-/* REDUCED FROM 100px TO 78px */
-
 .guest-top-inner {
-    min-height: 78px;
-
+    min-height: 96px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    gap: 25px;
+    gap: 24px;
 }
-
-
-/* ============================================================
-   LOGO
-============================================================ */
 
 .guest-logo {
     display: flex;
     align-items: center;
-    gap: 12px;
-
+    flex: 0 1 auto;
+    min-width: 0;
     text-decoration: none;
-    flex-shrink: 0;
 }
 
-
-/* INCREASED LOGO */
-
+/* LOGO SIZE (increased) */
 .guest-logo-image {
-    width: 245px;
+    width: 330px;
+    max-width: 100%;
     height: auto;
-
-    max-height: 62px;
-
+    max-height: 82px;
     object-fit: contain;
     object-position: left center;
-
     display: block;
 }
-
-
-/* ============================================================
-   LOGO TEXT
-============================================================ */
-
-.guest-logo-text {
-    color: #172554;
-
-    font-size: 18px;
-    font-weight: 700;
-
-    letter-spacing: -0.3px;
-    white-space: nowrap;
-}
-
-
-/* ============================================================
-   RIGHT SIDE BUTTONS
-============================================================ */
 
 .guest-header-actions {
     display: flex;
     align-items: center;
-
-    gap: 10px;
+    flex-shrink: 0;
+    gap: 12px;
     margin-left: auto;
 }
 
 
-/* ============================================================
-   MEMBERSHIP BUTTON
-============================================================ */
-
-.guest-membership-btn {
-    min-height: 40px;
-
-    padding: 0 20px;
-
+/* BUTTONS */
+.guest-membership-btn,
+.guest-login-btn {
+    min-height: 42px;
+    padding: 0 22px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
+    gap: 8px;
     border-radius: 999px;
-
-    background: #4f46e5;
-    color: #ffffff;
-
-    text-decoration: none;
-
-    font-size: 13px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13.5px;
     font-weight: 600;
+    letter-spacing: 0.1px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
+                border-color 0.2s ease, color 0.2s ease;
+}
 
-    transition: all 0.25s ease;
+.guest-membership-btn i,
+.guest-login-btn i {
+    font-size: 13px;
+}
+
+.guest-membership-btn {
+    color: #ffffff;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, var(--tl-indigo) 0%, var(--tl-blue-600) 100%);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
 }
 
 .guest-membership-btn:hover {
-    background: #4338ca;
     color: #ffffff;
-
     transform: translateY(-1px);
-
-    box-shadow:
-        0 8px 20px rgba(79,70,229,0.22);
+    box-shadow: 0 10px 22px rgba(79, 70, 229, 0.32);
 }
 
-
-/* ============================================================
-   LOGIN BUTTON
-============================================================ */
-
 .guest-login-btn {
-    min-height: 40px;
-
-    padding: 0 20px;
-
-    border-radius: 999px;
-
+    color: var(--tl-ink);
     background: #ffffff;
-
-    border: 1px solid #d9deea;
-
-    color: #263246;
-
-    font-family: 'Poppins', sans-serif;
-
-    font-size: 13px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition: all 0.25s ease;
+    border: 1.5px solid #d5dbe6;
 }
 
 .guest-login-btn:hover {
-    border-color: #4f46e5;
-
-    color: #4f46e5;
-
-    background: #f8f7ff;
+    color: var(--tl-indigo);
+    border-color: var(--tl-indigo);
+    background: #f7f6ff;
+    transform: translateY(-1px);
 }
 
 
-/* ============================================================
-   SECOND BLUE NAVBAR
-============================================================ */
-
+/* ------------------------------------------------------------
+   MAIN NAV BAR
+------------------------------------------------------------ */
 .guest-header-bottom {
     width: 100%;
-
-    background:
-        linear-gradient(
-            90deg,
-            #2f57c9 0%,
-            #3364d7 50%,
-            #2f57c9 100%
-        );
+    background: linear-gradient(90deg, var(--tl-navy-700) 0%, var(--tl-blue-600) 50%, var(--tl-navy-700) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-
 .guest-main-nav {
-    min-height: 55px;
-
+    min-height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 8px;
+    gap: 6px;
 }
 
-
 .guest-main-nav a {
-    min-height: 38px;
-
-    padding: 7px 17px;
-
+    position: relative;
+    min-height: 40px;
+    padding: 8px 18px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
-    gap: 8px;
-
-    border-radius: 8px;
-
-    color: rgba(255,255,255,0.88);
-
+    gap: 9px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.86);
     text-decoration: none;
-
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 500;
-
     white-space: nowrap;
-
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease;
 }
-
 
 .guest-main-nav a i {
     font-size: 13px;
-    color: rgba(255,255,255,0.72);
+    color: rgba(255, 255, 255, 0.65);
+    transition: color 0.2s ease;
 }
-
 
 .guest-main-nav a:hover {
     color: #ffffff;
-
-    background:
-        rgba(255,255,255,0.14);
+    background: rgba(255, 255, 255, 0.13);
 }
-
 
 .guest-main-nav a:hover i {
     color: #ffffff;
 }
 
-
-/* ACTIVE */
-
 .guest-main-nav a.active {
-    color: #1f2937;
-
+    color: var(--tl-navy-900);
     background: #ffffff;
-
     font-weight: 600;
-
-    box-shadow:
-        0 3px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 14px rgba(8, 18, 60, 0.22);
 }
-
 
 .guest-main-nav a.active i {
-    color: #4f46e5;
+    color: var(--tl-indigo);
 }
 
 
-/* ============================================================
-   MOBILE MENU BUTTON
-============================================================ */
-
+/* ------------------------------------------------------------
+   MOBILE TOGGLE
+------------------------------------------------------------ */
 .guest-nav-toggle {
     display: none;
-
     width: 42px;
     height: 42px;
-
-    padding: 8px;
-
-    border: 1px solid #e1e5ed;
-
-    border-radius: 9px;
-
-    background: #ffffff;
-
-    cursor: pointer;
-
+    padding: 0;
     flex-direction: column;
-
     align-items: center;
     justify-content: center;
-
     gap: 5px;
+    border: 1.5px solid #d5dbe6;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
 }
-
 
 .guest-nav-toggle span {
     display: block;
-
-    width: 21px;
+    width: 20px;
     height: 2px;
-
     border-radius: 3px;
-
-    background: #374151;
+    background: var(--tl-text);
+    transition: transform 0.25s ease, opacity 0.2s ease;
 }
 
+.guest-nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.guest-nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.guest-nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-/* ============================================================
-   LOGIN MODAL OVERLAY
-============================================================ */
 
+/* ------------------------------------------------------------
+   LOGIN MODAL: OVERLAY + SHELL
+------------------------------------------------------------ */
 .login-modal-overlay {
+    --tl-indigo: #2563eb;
+    --tl-indigo-d: #1d4ed8;
+    --tl-ring: rgba(37, 99, 235, 0.14);
+
     position: fixed;
-
     inset: 0;
-
     display: none;
-
     align-items: center;
     justify-content: center;
-
     padding: 20px;
-
-    background:
-        rgba(15,23,42,0.62);
-
+    background: rgba(10, 18, 48, 0.66);
     backdrop-filter: blur(8px);
-
+    -webkit-backdrop-filter: blur(8px);
     z-index: 99999;
 }
-
 
 .login-modal-overlay.visible {
     display: flex;
 }
 
-
-/* ============================================================
-   LOGIN MODAL
-============================================================ */
-
 .login-modal {
     position: relative;
-
     width: 100%;
-
-    max-width: 900px;
-
-    max-height: 92vh;
-
+    max-width: 960px;
+    max-height: calc(100vh - 32px);
     overflow-y: auto;
-
     background: #ffffff;
-
     border-radius: 24px;
-
-    box-shadow:
-        0 40px 100px rgba(0,0,0,0.28);
-
-    animation:
-        loginModalOpen 0.35s ease;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 36px 90px -16px rgba(10, 18, 48, 0.48);
+    animation: loginModalOpen 0.35s ease;
 }
-
 
 @keyframes loginModalOpen {
-
-    from {
-        opacity: 0;
-
-        transform:
-            translateY(25px)
-            scale(0.96);
-    }
-
-    to {
-        opacity: 1;
-
-        transform:
-            translateY(0)
-            scale(1);
-    }
-
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-
-/* ============================================================
-   MODAL CLOSE
-============================================================ */
 
 .modal-close {
     position: absolute;
-
     top: 16px;
     right: 16px;
-
-    width: 40px;
-    height: 40px;
-
+    width: 38px;
+    height: 38px;
     display: flex;
-
     align-items: center;
     justify-content: center;
-
-    border: none;
-
+    border: 1px solid #e2e8f0;
     border-radius: 50%;
-
-    background:
-        rgba(255,255,255,0.94);
-
-    color: #374151;
-
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    color: var(--tl-text);
+    font-size: 16px;
     cursor: pointer;
-
     z-index: 20;
-
-    box-shadow:
-        0 3px 14px rgba(0,0,0,0.10);
-
-    transition: all 0.25s ease;
+    transition: background 0.2s ease, transform 0.25s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-
 .modal-close:hover {
-    background: #f1f3f7;
-
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: var(--tl-indigo);
     transform: rotate(90deg);
 }
 
-
-/* ============================================================
-   MODAL GRID
-============================================================ */
-
 .login-modal-container {
     display: grid;
-
-    grid-template-columns: 1fr 1fr;
-
-    min-height: 520px;
+    grid-template-columns: 1.05fr 0.95fr;
+    min-height: 500px;
 }
 
 
-/* ============================================================
-   BRANDING
-============================================================ */
-
+/* ------------------------------------------------------------
+   BRANDING PANEL (IMAGE SIDEBAR)
+------------------------------------------------------------ */
 .login-modal-branding {
     position: relative;
-
-    padding: 45px 38px;
-
+    padding: 36px 32px;
     display: flex;
-
-    align-items: center;
-
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
     overflow: hidden;
-
     background:
-        linear-gradient(
-            135deg,
-            #263b86 0%,
-            #2f57c9 55%,
-            #3364d7 100%
-        );
-
-    border-radius:
-        24px 0 0 24px;
+        #0f172a
+        url("{{ asset('assets/img/login-panel-bg.jpg') }}")
+        center right / cover no-repeat;
+    border-radius: 24px 0 0 24px;
 }
 
-
-.login-modal-branding::before {
-    content: "";
-
+.branding-scrim {
     position: absolute;
-
-    width: 400px;
-    height: 400px;
-
-    top: -180px;
-    right: -170px;
-
-    border-radius: 50%;
-
-    background:
-        rgba(255,255,255,0.08);
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        rgba(10, 17, 36, 0.88) 0%,
+        rgba(10, 17, 36, 0.72) 42%,
+        rgba(10, 17, 36, 0.20) 75%,
+        rgba(10, 17, 36, 0.25) 100%
+    ),
+    linear-gradient(
+        180deg,
+        rgba(10, 17, 36, 0.35) 0%,
+        transparent 35%,
+        transparent 65%,
+        rgba(10, 17, 36, 0.55) 100%
+    );
 }
-
-
-.login-modal-branding::after {
-    content: "";
-
-    position: absolute;
-
-    width: 280px;
-    height: 280px;
-
-    bottom: -150px;
-    left: -120px;
-
-    border-radius: 50%;
-
-    background:
-        rgba(255,255,255,0.06);
-}
-
 
 .branding-content {
     position: relative;
-
     z-index: 2;
-}
-
-
-/* ============================================================
-   MODAL LOGO
-============================================================ */
-
-.brand-logo {
     display: flex;
+    flex-direction: column;
+    max-width: 235px;
+}
 
+.branding-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.branding-kicker {
+    display: inline-flex;
     align-items: center;
-
-    margin-bottom: 35px;
+    align-self: flex-start;
+    margin-bottom: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.40);
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    color: #dbeafe;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
-
-
-.modal-logo-image {
-    width: 190px;
-
-    max-width: 100%;
-
-    height: auto;
-
-    max-height: 65px;
-
-    object-fit: contain;
-
-    object-position: left center;
-
-    background: #ffffff;
-
-    padding: 8px 12px;
-
-    border-radius: 8px;
-}
-
-
-/* ============================================================
-   BRANDING TEXT
-============================================================ */
 
 .login-modal-branding h2 {
     margin: 0 0 10px;
-
     color: #ffffff;
-
-    font-size: 32px;
-
+    font-size: 28px;
     font-weight: 700;
-
-    line-height: 1.2;
+    line-height: 1.18;
+    letter-spacing: -0.4px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
-
 
 .branding-subtitle {
-    max-width: 350px;
-
-    margin: 0 0 32px;
-
-    color:
-        rgba(255,255,255,0.78);
-
-    font-size: 14px;
-
-    line-height: 1.7;
-}
-
-
-/* ============================================================
-   FEATURES
-============================================================ */
-
-.branding-features {
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 14px;
-}
-
-
-.feature-item {
-    display: flex;
-
-    align-items: center;
-
-    gap: 12px;
-
-    color:
-        rgba(255,255,255,0.88);
-
+    max-width: 230px;
+    margin: 0;
+    color: rgba(241, 245, 249, 0.92);
     font-size: 13px;
-
-    font-weight: 500;
+    line-height: 1.6;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }
 
 
-.feature-icon {
-    width: 34px;
-    height: 34px;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 50%;
-
-    background:
-        rgba(255,255,255,0.12);
-}
-
-
-/* ============================================================
-   FORM SIDE
-============================================================ */
-
+/* ------------------------------------------------------------
+   FORM PANEL
+------------------------------------------------------------ */
 .login-modal-form {
     display: flex;
-
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    padding: 42px 38px;
-
+    padding: 24px 36px;
     background: #ffffff;
-
-    border-radius:
-        0 24px 24px 0;
+    border-radius: 0 24px 24px 0;
 }
-
 
 .login-form-wrapper {
     width: 100%;
-
-    max-width: 370px;
+    max-width: 365px;
 }
 
+.login-form-brand {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
 
-/* ============================================================
-   FORM HEADER
-============================================================ */
+.login-form-logo {
+    display: block;
+    width: auto;
+    height: 44px;
+    max-width: 220px;
+    object-fit: contain;
+}
 
 .form-header-login {
-    margin-bottom: 25px;
+    margin-bottom: 16px;
 }
 
+.form-header-pill {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid rgba(37, 99, 235, 0.18);
+    color: #1d4ed8;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
 
 .form-header-login h3 {
-    margin: 0 0 5px;
-
-    color: #1f2937;
-
-    font-size: 25px;
-
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 26px;
     font-weight: 700;
+    letter-spacing: -0.3px;
 }
-
 
 .form-header-login p {
     margin: 0;
-
-    color: #737b8c;
-
-    font-size: 13px;
+    color: var(--tl-muted);
+    font-size: 13.5px;
 }
-
-
-/* ============================================================
-   FORM GROUP
-============================================================ */
 
 .form-group-login {
     display: flex;
-
     flex-direction: column;
-
     gap: 6px;
-
-    margin-bottom: 17px;
+    margin-bottom: 14px;
 }
-
 
 .form-label-login {
-    color: #303846;
-
+    color: #1f2937;
     font-size: 13px;
-
     font-weight: 600;
 }
-
 
 .input-wrapper-login {
     position: relative;
 }
 
-
 .input-icon-login {
     position: absolute;
-
-    left: 13px;
-
+    left: 15px;
     top: 50%;
-
-    transform:
-        translateY(-50%);
-
-    color: #9aa2b2;
-
+    transform: translateY(-50%);
+    color: #9aa3b5;
+    font-size: 14px;
     pointer-events: none;
+    transition: color 0.2s ease;
 }
 
+.input-wrapper-login:focus-within .input-icon-login {
+    color: var(--tl-indigo);
+}
 
 .input-wrapper-login input {
     width: 100%;
-
-    height: 46px;
-
-    padding:
-        0 42px;
-
-    border: 1px solid #e1e5ed;
-
-    border-radius: 10px;
-
+    height: 44px;
+    padding: 0 44px;
+    border: 1.5px solid var(--tl-line);
+    border-radius: 11px;
     outline: none;
-
-    background: #fafbfc;
-
-    color: #1f2937;
-
+    background: #fafbfd;
+    color: var(--tl-ink);
     font-family: 'Poppins', sans-serif;
-
-    font-size: 13px;
-
-    transition: all 0.25s ease;
+    font-size: 13.5px;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
+.input-wrapper-login input::placeholder {
+    color: #a3abbb;
+}
 
 .input-wrapper-login input:focus {
-    border-color: #4f46e5;
-
+    border-color: var(--tl-indigo);
     background: #ffffff;
-
-    box-shadow:
-        0 0 0 4px rgba(79,70,229,0.08);
+    box-shadow: 0 0 0 4px var(--tl-ring);
 }
-
 
 .password-toggle {
     position: absolute;
-
-    right: 10px;
-
+    right: 8px;
     top: 50%;
-
-    transform:
-        translateY(-50%);
-
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
     display: flex;
-
+    align-items: center;
+    justify-content: center;
     border: none;
-
+    border-radius: 8px;
     background: transparent;
-
-    color: #9aa2b2;
-
+    color: #9aa3b5;
+    font-size: 14px;
     cursor: pointer;
-
-    padding: 5px;
+    transition: color 0.2s ease, background 0.2s ease;
 }
-
 
 .password-toggle:hover {
-    color: #4f46e5;
+    color: var(--tl-indigo);
+    background: #f1f0ff;
 }
-
 
 .error-message-login {
     color: #dc2626;
-
-    font-size: 11px;
+    font-size: 11.5px;
 }
 
 
-/* ============================================================
-   OPTIONS
-============================================================ */
-
+/* OPTIONS */
 .login-options-login {
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
-
-    margin:
-        3px 0 20px;
+    margin: 2px 0 22px;
 }
-
 
 .checkbox-label-login {
     display: flex;
-
     align-items: center;
-
-    gap: 8px;
-
+    gap: 9px;
     cursor: pointer;
 }
 
-
 .checkbox-label-login input {
-    display: none;
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
-
 
 .checkbox-custom-login {
     width: 18px;
     height: 18px;
-
     display: flex;
-
     align-items: center;
     justify-content: center;
-
-    border:
-        1.5px solid #d4d9e3;
-
+    border: 1.5px solid #cbd2df;
     border-radius: 5px;
+    background: #ffffff;
+    color: #ffffff;
+    font-size: 10px;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-
-.checkbox-custom-login svg {
+.checkbox-custom-login i {
     opacity: 0;
+    transition: opacity 0.15s ease;
 }
 
-
-.checkbox-label-login input:checked
-+ .checkbox-custom-login {
-    background: #4f46e5;
-
-    border-color: #4f46e5;
+.checkbox-label-login input:checked + .checkbox-custom-login {
+    background: var(--tl-indigo);
+    border-color: var(--tl-indigo);
 }
 
-
-.checkbox-label-login input:checked
-+ .checkbox-custom-login svg {
+.checkbox-label-login input:checked + .checkbox-custom-login i {
     opacity: 1;
 }
 
+.checkbox-label-login input:focus-visible + .checkbox-custom-login {
+    box-shadow: 0 0 0 4px var(--tl-ring);
+}
 
 .checkbox-text-login {
-    color: #687184;
-
-    font-size: 12px;
+    color: var(--tl-muted);
+    font-size: 12.5px;
 }
-
 
 .forgot-link-login {
-    color: #4f46e5;
-
-    font-size: 12px;
-
+    color: var(--tl-indigo);
+    font-size: 12.5px;
     font-weight: 600;
-
     text-decoration: none;
 }
 
+.forgot-link-login:hover {
+    color: var(--tl-indigo-d);
+    text-decoration: underline;
+}
 
-/* ============================================================
-   SUBMIT BUTTON
-============================================================ */
 
+/* SUBMIT */
 .login-submit-btn-login {
     width: 100%;
-
-    min-height: 46px;
-
+    min-height: 48px;
     display: flex;
-
     align-items: center;
     justify-content: center;
-
-    gap: 8px;
-
+    gap: 10px;
     border: none;
-
-    border-radius: 10px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #4f46e5,
-            #3364d7
-        );
-
+    border-radius: 12px;
+    background: #2563eb;
     color: #ffffff;
-
     font-family: 'Poppins', sans-serif;
-
-    font-size: 14px;
-
+    font-size: 14.5px;
     font-weight: 600;
-
     cursor: pointer;
-
-    transition: all 0.25s ease;
+    box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.45);
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.login-submit-btn-login i {
+    font-size: 13px;
+    transition: transform 0.2s ease;
+}
 
 .login-submit-btn-login:hover {
+    background: #1d4ed8;
     transform: translateY(-2px);
+    box-shadow: 0 14px 28px -6px rgba(37, 99, 235, 0.55);
+}
 
-    box-shadow:
-        0 10px 25px rgba(79,70,229,0.25);
+.login-submit-btn-login:hover i {
+    transform: translateX(3px);
 }
 
 
-/* ============================================================
-   DIVIDER
-============================================================ */
-
-.login-divider-login {
-    display: flex;
-
-    align-items: center;
-
-    gap: 12px;
-
-    margin:
-        21px 0 16px;
-}
-
-
-.login-divider-login::before,
-.login-divider-login::after {
-    content: "";
-
-    flex: 1;
-
-    height: 1px;
-
-    background: #e5e8ee;
-}
-
-
-.login-divider-login span {
-    color: #9aa1af;
-
-    font-size: 11px;
-}
-
-
-/* ============================================================
-   SOCIAL
-============================================================ */
-
-.social-login-login {
-    display: flex;
-
-    gap: 10px;
-
-    margin-bottom: 20px;
-}
-
-
-.social-btn-login {
-    flex: 1;
-
-    height: 43px;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    border:
-        1px solid #e0e4eb;
-
-    border-radius: 9px;
-
-    background: #ffffff;
-
-    color: #303846;
-
-    font-family: 'Poppins', sans-serif;
-
-    font-size: 12px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-}
-
-
-.social-btn-login:hover {
-    background: #f8f9fb;
-
-    border-color: #cdd3df;
-}
-
-
-/* ============================================================
-   SIGNUP
-============================================================ */
-
+/* SIGN UP */
 .signup-text-login {
-    margin: 0;
-
+    margin: 16px 0 0;
     text-align: center;
-
-    color: #737b8c;
-
-    font-size: 12px;
+    color: var(--tl-muted);
+    font-size: 12.5px;
 }
-
 
 .signup-link-login {
-    color: #4f46e5;
-
+    color: var(--tl-indigo);
     font-weight: 700;
-
     text-decoration: none;
 }
 
+.signup-link-login:hover {
+    text-decoration: underline;
+}
 
-/* ============================================================
-   ALERTS
-============================================================ */
 
+/* ALERTS */
 .login-alert {
     display: flex;
-
     align-items: flex-start;
-
-    gap: 9px;
-
-    padding: 11px 13px;
-
-    margin-bottom: 16px;
-
-    border-radius: 9px;
-
-    font-size: 12px;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
 }
 
+.login-alert > i {
+    margin-top: 3px;
+}
 
 .login-alert-success {
-    color: #24603c;
-
-    background: #e9f6ed;
-
-    border: 1px solid #c7e7d0;
+    color: #166534;
+    background: #ecf8f0;
+    border: 1px solid #c3e6cf;
 }
-
 
 .login-alert-error {
     color: #b4233e;
-
-    background: #fff0f2;
-
-    border: 1px solid #f2c8d0;
+    background: #fff1f3;
+    border: 1px solid #f4cbd3;
 }
 
-
 .login-alert ul {
-    margin: 5px 0 0;
-
+    margin: 4px 0 0;
     padding-left: 16px;
 }
 
 
-/* ============================================================
-   TABLET
-============================================================ */
-
+/* ------------------------------------------------------------
+   RESPONSIVE: TABLET
+------------------------------------------------------------ */
 @media (max-width: 1100px) {
 
     .guest-container {
-        padding-left: 25px;
-        padding-right: 25px;
+        padding-left: 24px;
+        padding-right: 24px;
     }
 
     .guest-logo-image {
-        width: 215px;
-        max-height: 58px;
-    }
-
-    .guest-logo-text {
-        font-size: 16px;
+        width: 280px;
+        max-height: 74px;
     }
 
     .guest-main-nav a {
-        padding-left: 12px;
-        padding-right: 12px;
-
-        font-size: 12px;
+        padding-left: 13px;
+        padding-right: 13px;
+        font-size: 12.5px;
     }
-
 }
 
 
-/* ============================================================
-   MOBILE
-============================================================ */
-
+/* ------------------------------------------------------------
+   RESPONSIVE: MOBILE
+------------------------------------------------------------ */
 @media (max-width: 768px) {
 
     .guest-top-inner {
-        min-height: 72px;
-
+        min-height: 80px;
         gap: 10px;
     }
 
-    .guest-logo {
-        gap: 8px;
-    }
-
     .guest-logo-image {
-        width: 175px;
-
-        max-height: 55px;
-    }
-
-    .guest-logo-text {
-        display: none;
+        width: 210px;
+        max-height: 66px;
     }
 
     .guest-header-actions {
-        gap: 7px;
+        gap: 8px;
     }
 
     .guest-membership-btn,
     .guest-login-btn {
-
-        min-height: 36px;
-
-        padding-left: 14px;
-        padding-right: 14px;
-
-        font-size: 11px;
+        min-height: 38px;
+        padding: 0 14px;
+        font-size: 12px;
     }
 
     .guest-nav-toggle {
@@ -1982,170 +1048,197 @@ body {
     }
 
     .guest-main-nav {
-
         flex-direction: column;
-
         align-items: stretch;
-
         justify-content: flex-start;
-
         gap: 4px;
-
-        padding:
-            12px 0;
+        padding: 12px 0 14px;
     }
 
     .guest-main-nav a {
-
         width: 100%;
-
         justify-content: flex-start;
-
-        padding:
-            12px 15px;
-
-        font-size: 13px;
+        padding: 12px 16px;
+        font-size: 13.5px;
     }
 
-
-    /* LOGIN MODAL */
-
-    .login-modal-container {
-
-        grid-template-columns: 1fr;
-    }
-
-    .login-modal-branding {
-
-        min-height: 260px;
-
-        padding: 30px;
-
-        border-radius:
-            24px 24px 0 0;
-    }
-
-    .login-modal-form {
-
-        padding: 30px;
-
-        border-radius:
-            0 0 24px 24px;
-    }
-
+    /* modal */
     .login-modal {
-
         max-width: 520px;
     }
 
+    .login-modal-container {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .login-modal-branding {
+        min-height: auto;
+        padding: 24px 24px 22px;
+        border-radius: 24px 24px 0 0;
+        justify-content: flex-start;
+    }
+
+    .branding-content {
+        max-width: 100%;
+    }
+
+    .login-modal-form {
+        padding: 24px 26px;
+        border-radius: 0 0 24px 24px;
+    }
+
+    .login-form-brand {
+        margin-bottom: 14px;
+    }
+
+    .login-form-logo {
+        height: 46px;
+        max-width: 215px;
+    }
+
+    /* Prevents iOS/Android from auto-zooming when a field is focused */
+    .input-wrapper-login input {
+        font-size: 16px;
+    }
 }
 
 
-/* ============================================================
-   SMALL MOBILE
-============================================================ */
-
+/* ------------------------------------------------------------
+   RESPONSIVE: SMALL MOBILE
+------------------------------------------------------------ */
 @media (max-width: 560px) {
 
     .guest-container {
-
-        padding-left: 15px;
-        padding-right: 15px;
+        padding-left: 14px;
+        padding-right: 14px;
     }
 
     .guest-top-inner {
-
         min-height: 68px;
+        gap: 8px;
     }
 
     .guest-logo-image {
+        width: clamp(118px, 34vw, 160px);
+        max-height: 48px;
+    }
 
-        width: 150px;
+    .guest-membership-btn i,
+    .guest-login-btn i {
+        display: none;
+    }
 
-        max-height: 50px;
+    .guest-header-actions {
+        gap: 6px;
     }
 
     .guest-membership-btn,
     .guest-login-btn {
-
-        padding-left: 10px;
-        padding-right: 10px;
-
-        font-size: 10px;
+        min-height: 36px;
+        padding: 0 11px;
+        font-size: 11.5px;
+        white-space: nowrap;
     }
 
     .guest-nav-toggle {
-
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
     }
 
     .login-modal-overlay {
-
         padding: 10px;
     }
 
     .login-modal {
-
         border-radius: 18px;
-
         max-height: 96vh;
     }
 
     .login-modal-branding {
+        padding: 20px 20px 22px;
+        min-height: auto;
+        border-radius: 18px 18px 0 0;
+    }
 
-        padding: 25px 20px;
+    .branding-content {
+        gap: 8px;
+    }
 
-        min-height: 230px;
-
-        border-radius:
-            18px 18px 0 0;
+    .branding-kicker {
+        display: none;
     }
 
     .login-modal-branding h2 {
-
-        font-size: 24px;
+        font-size: 22px;
+        margin-bottom: 4px;
     }
 
     .branding-subtitle {
-
+        margin-bottom: 0;
         font-size: 12px;
     }
 
     .login-modal-form {
-
-        padding: 25px 20px;
-
-        border-radius:
-            0 0 18px 18px;
+        padding: 20px 18px 24px;
+        border-radius: 0 0 18px 18px;
     }
 
-    .social-login-login {
+    .login-form-brand {
+        margin-bottom: 12px;
+    }
 
-        flex-direction: column;
+    .login-form-logo {
+        height: 38px;
+        max-width: 185px;
     }
 
 }
 
 
-/* ============================================================
-   VERY SMALL MOBILE
-============================================================ */
-
 @media (max-width: 400px) {
 
-    .guest-logo-image {
+    .guest-container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
 
-        width: 125px;
+    .guest-top-inner {
+        min-height: 64px;
+        gap: 6px;
+    }
+
+    .guest-logo-image {
+        width: clamp(102px, 31vw, 134px);
+        max-height: 44px;
+    }
+
+    .guest-header-actions {
+        gap: 5px;
     }
 
     .guest-membership-btn,
     .guest-login-btn {
-
-        padding-left: 8px;
-        padding-right: 8px;
+        min-height: 34px;
+        padding: 0 9px;
+        font-size: 11px;
     }
 
+    .guest-nav-toggle {
+        width: 34px;
+        height: 34px;
+        gap: 4px;
+    }
+
+    .guest-nav-toggle span {
+        width: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-modal { animation: none; }
+    .guest-site-header *,
+    .login-modal-overlay * { transition: none !important; }
 }
 
 </style>
@@ -2154,380 +1247,173 @@ body {
 {{-- ============================================================
      JAVASCRIPT
 ============================================================ --}}
-
 <script>
 
-document.addEventListener(
-    'DOMContentLoaded',
-    function () {
+document.addEventListener('DOMContentLoaded', function () {
 
+    /* ---------------- MOBILE NAVIGATION ---------------- */
 
-    /* ========================================================
-       MOBILE NAVIGATION
-    ======================================================== */
+    const guestSiteHeader   = document.querySelector('.guest-site-header');
+    const guestNavToggle    = document.getElementById('guestNavToggle');
+    const guestHeaderBottom = document.getElementById('guestHeaderBottom');
 
-    const guestNavToggle =
-        document.getElementById('guestNavToggle');
-
-    const guestHeaderBottom =
-        document.getElementById('guestHeaderBottom');
-
-
-    if (
-        guestNavToggle &&
-        guestHeaderBottom
-    ) {
-
-        guestNavToggle.addEventListener(
-            'click',
-            function () {
-
-                const isOpen =
-                    guestHeaderBottom.classList.toggle(
-                        'mobile-open'
-                    );
-
-
-                guestNavToggle.setAttribute(
-                    'aria-expanded',
-                    isOpen ? 'true' : 'false'
-                );
-
-            }
-        );
-
+    function closeMobileNav() {
+        if (guestHeaderBottom) guestHeaderBottom.classList.remove('mobile-open');
+        if (guestNavToggle) guestNavToggle.setAttribute('aria-expanded', 'false');
     }
 
+    if (guestNavToggle && guestHeaderBottom) {
+        guestNavToggle.addEventListener('click', function () {
+            const isOpen = guestHeaderBottom.classList.toggle('mobile-open');
+            guestNavToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    }
 
-    /* ========================================================
-       CLOSE MOBILE MENU
-    ======================================================== */
+    document.querySelectorAll('.guest-main-nav a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (window.innerWidth <= 768) {
+                closeMobileNav();
+            }
+        });
+    });
 
-    const mobileNavLinks =
-        document.querySelectorAll(
-            '.guest-main-nav a'
-        );
-
-
-    mobileNavLinks.forEach(
-        function (link) {
-
-            link.addEventListener(
-                'click',
-                function () {
-
-                    if (
-                        window.innerWidth <= 768 &&
-                        guestHeaderBottom
-                    ) {
-
-                        guestHeaderBottom.classList.remove(
-                            'mobile-open'
-                        );
-
-                    }
-
-                    if (guestNavToggle) {
-
-                        guestNavToggle.setAttribute(
-                            'aria-expanded',
-                            'false'
-                        );
-
-                    }
-
-                }
-            );
-
+    document.addEventListener('click', function (event) {
+        if (window.innerWidth <= 768 && guestSiteHeader && guestHeaderBottom && guestHeaderBottom.classList.contains('mobile-open')) {
+            if (!guestSiteHeader.contains(event.target)) {
+                closeMobileNav();
+            }
         }
-    );
+    });
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 768) {
+            closeMobileNav();
+        }
+    });
 
 
-    /* ========================================================
-       LOGIN MODAL
-    ======================================================== */
+    /* ---------------- LOGIN MODAL ---------------- */
+    /* ---------------- LOGIN MODAL ---------------- */
 
-    const loginBtn =
-        document.getElementById('loginBtn');
-
-    const loginModal =
-        document.getElementById('loginModal');
-
-    const modalCloseBtn =
-        document.getElementById('modalCloseBtn');
-
+    const loginBtn      = document.getElementById('loginBtn');
+    const loginModal    = document.getElementById('loginModal');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
 
     function showLoginModal() {
-
-        if (!loginModal) {
-            return;
-        }
+        if (!loginModal) return;
 
         loginModal.classList.add('visible');
+        document.body.style.overflow = 'hidden';
 
-        document.body.style.overflow =
-            'hidden';
-
-        setTimeout(
-            function () {
-
-                const emailInput =
-                    loginModal.querySelector(
-                        'input[name="email"]'
-                    );
-
-                if (emailInput) {
-
-                    emailInput.focus();
-
-                }
-
-            },
-            300
-        );
-
+        setTimeout(function () {
+            const emailInput = loginModal.querySelector('input[name="email"]');
+            if (emailInput) emailInput.focus();
+        }, 300);
     }
 
+    function clearLoginState() {
+        if (!loginModal) return;
+
+        // Remove server-rendered alerts (errors + status message)
+        loginModal.querySelectorAll('.login-alert').forEach(function (el) {
+            el.remove();
+        });
+
+        // Remove inline field errors
+        loginModal.querySelectorAll('.error-message-login').forEach(function (el) {
+            el.remove();
+        });
+
+        // Reset the form fields
+        const form = loginModal.querySelector('form.login-form');
+        if (form) {
+            form.reset();
+
+            const email    = form.querySelector('input[name="email"]');
+            const pass     = form.querySelector('input[name="password"]');
+            const remember = form.querySelector('input[name="remember"]');
+
+            if (email) email.value = '';
+            if (pass) {
+                pass.value = '';
+                pass.type = 'password';
+            }
+            if (remember) remember.checked = false;
+        }
+
+        // Reset the eye icon
+        const toggle = document.getElementById('passwordToggle');
+        if (toggle) {
+            toggle.setAttribute('aria-label', 'Show password');
+            const icon = toggle.querySelector('i');
+            if (icon) icon.className = 'fa-regular fa-eye';
+        }
+    }
 
     function hideLoginModal() {
+        if (!loginModal) return;
 
-        if (!loginModal) {
-            return;
-        }
-
-        loginModal.classList.remove(
-            'visible'
-        );
-
+        loginModal.classList.remove('visible');
         document.body.style.overflow = '';
 
+        clearLoginState();
     }
-
-
-    /* ========================================================
-       LOGIN BUTTON
-    ======================================================== */
 
     if (loginBtn) {
-
-        loginBtn.addEventListener(
-            'click',
-            function (event) {
-
-                event.preventDefault();
-
-                showLoginModal();
-
-            }
-        );
-
+        loginBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            showLoginModal();
+        });
     }
-
-
-    /* ========================================================
-       CLOSE BUTTON
-    ======================================================== */
 
     if (modalCloseBtn) {
-
-        modalCloseBtn.addEventListener(
-            'click',
-            function () {
-
-                hideLoginModal();
-
-            }
-        );
-
+        modalCloseBtn.addEventListener('click', hideLoginModal);
     }
-
-
-    /* ========================================================
-       CLICK OUTSIDE MODAL
-    ======================================================== */
 
     if (loginModal) {
-
-        loginModal.addEventListener(
-            'click',
-            function (event) {
-
-                if (
-                    event.target === loginModal
-                ) {
-
-                    hideLoginModal();
-
-                }
-
-            }
-        );
-
+        loginModal.addEventListener('click', function (event) {
+            if (event.target === loginModal) hideLoginModal();
+        });
     }
 
-
-    /* ========================================================
-       ESCAPE KEY
-    ======================================================== */
-
-    document.addEventListener(
-        'keydown',
-        function (event) {
-
-            if (
-                event.key === 'Escape' &&
-                loginModal &&
-                loginModal.classList.contains(
-                    'visible'
-                )
-            ) {
-
-                hideLoginModal();
-
-            }
-
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && loginModal && loginModal.classList.contains('visible')) {
+            hideLoginModal();
         }
-    );
+    });
 
+    /* ---------------- PASSWORD SHOW / HIDE ---------------- */
 
-    /* ========================================================
-       PASSWORD SHOW / HIDE
-    ======================================================== */
+    const passwordToggle = document.getElementById('passwordToggle');
+    const loginPassword  = document.getElementById('loginPassword');
 
-    const passwordToggle =
-        document.getElementById(
-            'passwordToggle'
-        );
+    if (passwordToggle && loginPassword) {
+        passwordToggle.addEventListener('click', function () {
+            const showing = loginPassword.type === 'text';
+            const icon    = passwordToggle.querySelector('i');
 
-    const loginPassword =
-        document.getElementById(
-            'loginPassword'
-        );
+            loginPassword.type = showing ? 'password' : 'text';
+            passwordToggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
 
-
-    if (
-        passwordToggle &&
-        loginPassword
-    ) {
-
-        passwordToggle.addEventListener(
-            'click',
-            function () {
-
-                if (
-                    loginPassword.type ===
-                    'password'
-                ) {
-
-                    loginPassword.type =
-                        'text';
-
-                    passwordToggle.setAttribute(
-                        'aria-label',
-                        'Hide password'
-                    );
-
-                    passwordToggle.innerHTML = `
-
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="18"
-                            height="18"
-                        >
-
-                            <path
-                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                fill="none"
-                                stroke-linecap="round"
-                            />
-
-                            <path
-                                d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                fill="none"
-                                stroke-linecap="round"
-                            />
-
-                            <line
-                                x1="1"
-                                y1="1"
-                                x2="23"
-                                y2="23"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                            />
-
-                        </svg>
-
-                    `;
-
-                }
-
-                else {
-
-                    loginPassword.type =
-                        'password';
-
-                    passwordToggle.setAttribute(
-                        'aria-label',
-                        'Show password'
-                    );
-
-                    passwordToggle.innerHTML = `
-
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="18"
-                            height="18"
-                        >
-
-                            <path
-                                d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                fill="none"
-                            />
-
-                            <circle
-                                cx="12"
-                                cy="12"
-                                r="3"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                fill="none"
-                            />
-
-                        </svg>
-
-                    `;
-
-                }
-
+            if (icon) {
+                icon.className = showing ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
             }
-        );
-
+        });
     }
 
 
-    /* ========================================================
-       OPEN LOGIN AFTER ERROR
-    ======================================================== */
+    /* ---------------- OPEN LOGIN AFTER ERROR ---------------- */
 
-    @if (
-        $errors->any() ||
+    const shouldOpenLogin = @json(
+        $errors->login->any() ||
         session('error') ||
         session('status') ||
         session('open_login_modal')
-    )
+    );
 
+    if (shouldOpenLogin) {
         showLoginModal();
-
-    @endif
-
+    }
 
 });
 

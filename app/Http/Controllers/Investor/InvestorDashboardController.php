@@ -14,6 +14,6 @@ class InvestorDashboardController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        return view('investors.dashboard');
+        return view('investment.investor.dashboard');
     }
 }

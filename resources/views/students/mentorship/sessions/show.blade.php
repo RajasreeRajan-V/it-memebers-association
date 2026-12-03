@@ -8,1333 +8,999 @@
 
 <style>
     /* =========================================================
-       TECH LEADERS NETWORK - SESSION DETAIL
-       Matches the "My Mentorship" / mentor profile design system.
+       STUDENT SESSION DETAIL ¡ª SCOPED STYLES
+       Everything lives under .session-page so nothing leaks
+       into the rest of the app.
     ========================================================= */
 
-    :root {
-        --tl-primary: #3376F2;
-        --tl-primary-dark: #245ED1;
-        --tl-bg: #F6F8FC;
-        --tl-white: #FFFFFF;
-        --tl-text: #172033;
-        --tl-muted: #718096;
-        --tl-light-text: #8A94A8;
-        --tl-border: #E5EAF2;
-        --tl-soft-blue: #EEF4FF;
-        --tl-soft-purple: #F2EDFF;
-        --tl-purple: #7C4DFF;
-        --tl-green: #18A957;
-        --tl-soft-green: #EAF9F0;
-        --tl-orange: #D99000;
-        --tl-soft-orange: #FFF6E5;
-        --tl-amber: #B4690E;
-        --tl-soft-amber: #FFF3E5;
-        --tl-red: #D13B40;
-        --tl-soft-red: #FFF0F0;
-        --tl-shadow: 0 4px 20px rgba(35, 60, 110, .06);
-        --tl-gap-lg: 28px;
-        --tl-gap-md: 20px;
+    .session-page {
+        --sp-primary: #2f6fed;
+        --sp-primary-dark: #2159c9;
+        --sp-primary-soft: #eef4ff;
+        --sp-purple: #7c4dff;
+        --sp-purple-soft: #f3efff;
+        --sp-green: #16a05a;
+        --sp-green-soft: #eaf8f0;
+        --sp-amber: #b4690e;
+        --sp-amber-soft: #fff4e5;
+        --sp-star: #f5a524;
+        --sp-text: #1b2a41;
+        --sp-text-2: #4a5a73;
+        --sp-muted: #7b879b;
+        --sp-border: #e6eaf1;
+        --sp-bg: #f6f8fb;
+
+        width: 100%;
+        min-height: calc(100vh - 130px);
+        padding: 28px 0 64px;
+        background: var(--sp-bg);
+        color: var(--sp-text);
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 15px;
+        -webkit-text-size-adjust: 100%;
     }
 
-    * {
+    .session-page *,
+    .session-page *::before,
+    .session-page *::after {
         box-sizing: border-box;
     }
 
-    html, body {
-        overflow-x: hidden;
-        max-width: 100%;
+    .session-page .sp-container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
     }
 
-    .session-page {
-        width: 100%;
-        min-height: calc(100vh - 130px);
-        background: var(--tl-bg);
-        color: var(--tl-text);
-        font-family: 'Inter', sans-serif;
-        padding: 24px 0 56px;
-        overflow-x: hidden;
-    }
+    /* ---------- Back link ---------- */
 
-    /* =========================================================
-       BACK BUTTON
-    ========================================================= */
-
-    .back-button {
+    .session-page .sp-back {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
-        color: #718096;
-        text-decoration: none;
-        font-size: 13px;
+        gap: 8px;
+        margin-bottom: 20px;
+        color: var(--sp-muted);
+        font-size: 14px;
         font-weight: 600;
-        margin: 0 var(--tl-gap-lg) 18px;
-        transition: .2s ease;
+        text-decoration: none;
+        transition: color .15s, transform .15s;
     }
 
-    .back-button:hover {
-        color: var(--tl-primary);
+    .session-page .sp-back:hover {
+        color: var(--sp-primary);
         transform: translateX(-2px);
     }
 
-    .back-button i {
-        font-size: 12px;
+    /* ---------- Cards ---------- */
+
+    .session-page .sp-card {
+        overflow: hidden;
+        margin-bottom: 24px;
+        border: 1px solid var(--sp-border);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(20, 40, 80, .04), 0 8px 24px rgba(20, 40, 80, .04);
+    }
+
+    .session-page .sp-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .session-page .sp-card-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 22px 28px;
+        border-bottom: 1px solid var(--sp-border);
+    }
+
+    .session-page .sp-card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--sp-primary-soft);
+        color: var(--sp-primary);
+        font-size: 16px;
+    }
+
+    .session-page .sp-card-icon.amber {
+        background: var(--sp-amber-soft);
+        color: var(--sp-star);
+    }
+
+    .session-page .sp-card-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .session-page .sp-card-subtitle {
+        margin: 3px 0 0;
+        color: var(--sp-muted);
+        font-size: 13.5px;
+        line-height: 1.5;
+    }
+
+    .session-page .sp-card-body {
+        padding: 28px;
     }
 
     /* =========================================================
        HERO
     ========================================================= */
 
-    .session-hero {
-        width: 100%;
-        min-height: 260px;
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 16px;
-        overflow: hidden;
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
+    .session-page .sp-hero {
         position: relative;
+        overflow: hidden;
+        margin-bottom: 24px;
+        border: 1px solid var(--sp-border);
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(20, 40, 80, .04), 0 12px 32px rgba(20, 40, 80, .06);
     }
 
-    .session-hero-inner {
-        min-height: 260px;
-        display: grid;
-        grid-template-columns: 1fr auto;
+    .session-page .sp-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--sp-primary), var(--sp-purple));
+    }
+
+    .session-page .sp-hero.is-completed::before {
+        background: linear-gradient(90deg, #16a05a, #3cc884);
+    }
+
+    .session-page .sp-hero-main {
+        padding: 40px 40px 34px;
+    }
+
+    .session-page .sp-hero-tags {
+        display: flex;
         align-items: center;
-        padding: 40px 44px;
-        gap: 36px;
-    }
-
-    .hero-left {
-        min-width: 0;
-    }
-
-    .hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        width: fit-content;
-        padding: 8px 16px;
-        border-radius: 30px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        font-size: 13px;
-        font-weight: 600;
+        flex-wrap: wrap;
+        gap: 10px;
         margin-bottom: 18px;
     }
 
-    .hero-badge i {
-        font-size: 12px;
-    }
-
-    .hero-title {
-        margin: 0 0 12px;
-        font-family: 'Inter', sans-serif;
-        font-size: clamp(26px, 3.2vw, 36px);
-        line-height: 1.2;
-        letter-spacing: -0.6px;
-        font-weight: 800;
-        color: #172033;
-        max-width: 620px;
-        word-break: break-word;
-    }
-
-    .hero-subtitle {
-        margin: 0 0 20px;
-        color: #66748B;
-        font-size: 15px;
-        line-height: 1.7;
-    }
-
-    .hero-subtitle strong {
-        color: var(--tl-text);
-        font-weight: 700;
-    }
-
-    /* status pills (shared language across the app) */
-
-    .status-pill {
+    .session-page .sp-tag {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border-radius: 50px;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: .2px;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--sp-primary-soft);
+        color: var(--sp-primary);
+        font-size: 13px;
+        font-weight: 600;
     }
 
-    .status-pill .dot {
+    .session-page .sp-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .session-page .sp-status::before {
+        content: "";
         width: 7px;
         height: 7px;
         border-radius: 50%;
         background: currentColor;
     }
 
-    .status-pill.completed {
-        color: #148548;
-        background: var(--tl-soft-green);
+    .session-page .sp-status.completed {
+        background: var(--sp-green-soft);
+        color: var(--sp-green);
     }
 
-    .status-pill.scheduled {
-        color: var(--tl-primary-dark);
-        background: var(--tl-soft-blue);
+    .session-page .sp-status.scheduled {
+        background: var(--sp-purple-soft);
+        color: var(--sp-purple);
     }
 
-    .status-pill.other {
-        color: var(--tl-amber);
-        background: var(--tl-soft-amber);
+    .session-page .sp-status.other {
+        background: var(--sp-amber-soft);
+        color: var(--sp-amber);
     }
 
-    /* hero icon (right side, simple — no illustration) */
-
-    .hero-icon {
-        width: 84px;
-        height: 84px;
-        flex-shrink: 0;
-        border-radius: 20px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 30px;
-    }
-
-    .hero-icon.done {
-        background: var(--tl-soft-green);
-        color: var(--tl-green);
-    }
-
-    /* =========================================================
-       META GRID
-    ========================================================= */
-
-    .meta-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
-    }
-
-    .meta-card {
-        display: flex;
-        align-items: flex-start;
-        gap: 13px;
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 12px;
-        padding: 18px;
-        box-shadow: var(--tl-shadow);
-        transition: .2s ease;
-    }
-
-    .meta-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 26px rgba(31,56,110,.08);
-        border-color: #D9E2F3;
-    }
-
-    .meta-icon {
-        width: 38px;
-        height: 38px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        font-size: 14px;
-    }
-
-    .meta-card:nth-child(2) .meta-icon {
-        background: var(--tl-soft-purple);
-        color: var(--tl-purple);
-    }
-
-    .meta-card:nth-child(3) .meta-icon {
-        background: var(--tl-soft-green);
-        color: var(--tl-green);
-    }
-
-    .meta-label {
-        color: #8A94A8;
-        font-size: 11px;
-        font-weight: 600;
-        margin-bottom: 4px;
-    }
-
-    .meta-value {
-        color: var(--tl-text);
-        font-size: 14.5px;
-        line-height: 1.4;
+    .session-page .sp-hero-title {
+        max-width: 760px;
+        margin: 0 0 20px;
+        font-size: clamp(26px, 3.4vw, 36px);
         font-weight: 800;
+        line-height: 1.22;
+        letter-spacing: -.6px;
+        overflow-wrap: anywhere;
     }
 
-    .meta-value .meta-sub {
-        font-weight: 500;
-        color: #8792A7;
-    }
-
-    /* =========================================================
-       MAIN LAYOUT
-    ========================================================= */
-
-    .session-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 330px;
-        gap: var(--tl-gap-md);
-        align-items: start;
-        margin: 0 var(--tl-gap-lg) var(--tl-gap-lg);
-    }
-
-    .ui-card {
-        background: #fff;
-        border: 1px solid var(--tl-border);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: var(--tl-shadow);
-        margin-bottom: var(--tl-gap-md);
-    }
-
-    .ui-card:last-child {
-        margin-bottom: 0;
-    }
-
-    .ui-card-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 15px;
-        padding: 20px 20px 18px;
-        border-bottom: 1px solid var(--tl-border);
-    }
-
-    .ui-card-title {
+    .session-page .sp-hero-mentor {
         display: flex;
         align-items: center;
         gap: 12px;
+        color: var(--sp-text-2);
+        font-size: 15px;
     }
 
-    .card-icon {
-        width: 38px;
-        height: 38px;
-        flex-shrink: 0;
-        border-radius: 10px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
+    .session-page .sp-avatar-sm {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 14px;
-    }
-
-    .card-icon.purple {
-        background: var(--tl-soft-purple);
-        color: var(--tl-purple);
-    }
-
-    .card-icon.orange {
-        background: var(--tl-soft-orange);
-        color: var(--tl-orange);
-    }
-
-    .ui-card-title-text {
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--sp-primary), var(--sp-purple));
+        color: #fff;
         font-size: 15px;
-        font-weight: 800;
-        color: #263752;
+        font-weight: 700;
+    }
+
+    .session-page .sp-hero-mentor strong {
+        color: var(--sp-text);
+        font-weight: 700;
+    }
+
+    /* info strip */
+
+    .session-page .sp-info-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1px solid var(--sp-border);
+        background: #fbfcfe;
+    }
+
+    .session-page .sp-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 22px 28px;
+        border-right: 1px solid var(--sp-border);
+    }
+
+    .session-page .sp-info:last-child {
+        border-right: 0;
+    }
+
+    .session-page .sp-info-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #fff;
+        border: 1px solid var(--sp-border);
+        color: var(--sp-primary);
+        font-size: 15px;
+    }
+
+    .session-page .sp-info-label {
+        margin-bottom: 2px;
+        color: var(--sp-muted);
+        font-size: 12.5px;
+        font-weight: 500;
+    }
+
+    .session-page .sp-info-value {
+        font-size: 15px;
+        font-weight: 700;
         line-height: 1.3;
     }
 
-    .ui-card-subtitle {
-        color: #8A94A8;
-        font-size: 11.5px;
-        margin-top: 4px;
-        line-height: 1.5;
-    }
-
-    .ui-card-body {
-        padding: 20px;
-    }
-
     /* =========================================================
-       AGENDA
+       LAYOUT
     ========================================================= */
 
-    .agenda-box {
-        display: flex;
-        gap: 14px;
-        padding: 18px;
-        border-radius: 10px;
-        background: #F8FAFE;
-        border: 1px solid #EAF0FA;
+    .session-page .sp-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+        align-items: start;
     }
 
-    .agenda-icon {
+    .session-page .sp-sidebar {
+        position: sticky;
+        top: 24px;
+    }
+
+    /* ---------- Agenda ---------- */
+
+    .session-page .sp-text-block {
+        margin: 0;
+        color: var(--sp-text-2);
+        font-size: 15px;
+        line-height: 1.8;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    /* ---------- Takeaways ---------- */
+
+    .session-page .sp-note {
+        display: flex;
+        gap: 16px;
+        padding: 24px 0;
+        border-bottom: 1px solid var(--sp-border);
+    }
+
+    .session-page .sp-note:first-child {
+        padding-top: 0;
+    }
+
+    .session-page .sp-note:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .session-page .sp-note-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 38px;
         width: 38px;
         height: 38px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         border-radius: 10px;
-        background: #fff;
-        color: var(--tl-primary);
-        box-shadow: 0 4px 12px rgba(40,64,120,.06);
-        font-size: 13px;
+        background: var(--sp-primary-soft);
+        color: var(--sp-primary);
+        font-size: 14px;
     }
 
-    .agenda-label {
-        color: var(--tl-text);
-        font-size: 12.5px;
+    .session-page .sp-note-icon.amber {
+        background: var(--sp-amber-soft);
+        color: var(--sp-amber);
+    }
+
+    .session-page .sp-note-icon.purple {
+        background: var(--sp-purple-soft);
+        color: var(--sp-purple);
+    }
+
+    .session-page .sp-note-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .session-page .sp-note-title {
+        margin: 0 0 8px;
+        font-size: 15px;
         font-weight: 700;
-        margin-bottom: 7px;
-    }
-
-    .agenda-text {
-        color: #66748B;
-        font-size: 13px;
-        line-height: 1.75;
-        white-space: pre-line;
-    }
-
-    /* =========================================================
-       NOTES
-    ========================================================= */
-
-    .notes-grid {
-        display: grid;
-        gap: 14px;
-    }
-
-    .notes-card {
-        padding: 18px;
-        border-radius: 10px;
-        background: #F8FAFE;
-        border: 1px solid #EAF0FA;
-        transition: .2s ease;
-    }
-
-    .notes-card:hover {
-        border-color: #D9E2F3;
-        transform: translateY(-1px);
-        box-shadow: 0 8px 22px rgba(40,64,120,.05);
-    }
-
-    .notes-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 11px;
-    }
-
-    .notes-icon {
-        width: 34px;
-        height: 34px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 9px;
-        background: var(--tl-soft-blue);
-        color: var(--tl-primary);
-        font-size: 12px;
-    }
-
-    .notes-icon.amber {
-        background: var(--tl-soft-amber);
-        color: var(--tl-amber);
-    }
-
-    .notes-icon.purple {
-        background: var(--tl-soft-purple);
-        color: var(--tl-purple);
-    }
-
-    .notes-title {
-        color: var(--tl-text);
-        font-size: 12.5px;
-        font-weight: 700;
-    }
-
-    .notes-text {
-        margin: 0;
-        color: #66748B;
-        font-size: 12.5px;
-        line-height: 1.75;
-        white-space: pre-line;
     }
 
     /* =========================================================
        FEEDBACK FORM
     ========================================================= */
 
-    .feedback-form-group {
-        margin-bottom: 17px;
+    .session-page .sp-field {
+        margin-bottom: 24px;
     }
 
-    .form-label {
+    .session-page .sp-label {
         display: block;
-        color: #47536A;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
+        color: var(--sp-text);
+        font-size: 14px;
+        font-weight: 600;
     }
 
-    .form-label .optional {
-        color: #9AA3B3;
-        font-weight: 500;
+    .session-page .sp-label .optional {
+        color: var(--sp-muted);
+        font-weight: 400;
     }
 
-    .session-form-control {
-        width: 100%;
-        min-height: 46px;
-        padding: 10px 13px;
-        border-radius: 8px;
-        border: 1px solid #D9E1EE;
-        background: #fff;
-        color: var(--tl-text);
-        font-size: 13px;
-        outline: none;
-        transition: .2s ease;
+    /* star picker (CSS only, radios stay in the form) */
+
+    .session-page .sp-stars {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        gap: 6px;
     }
 
-    .session-form-control:hover {
-        border-color: #C9D4E7;
+    .session-page .sp-stars input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
     }
 
-    .session-form-control:focus {
-        border-color: var(--tl-primary);
-        box-shadow: 0 0 0 4px rgba(51,118,242,.08);
-    }
-
-    textarea.session-form-control {
-        min-height: 120px;
-        resize: vertical;
-        line-height: 1.65;
-    }
-
-    .rating-select {
-        max-width: 220px;
+    .session-page .sp-stars label {
+        margin: 0;
+        color: #d5dbe6;
+        font-size: 32px;
+        line-height: 1;
         cursor: pointer;
+        transition: color .15s, transform .15s;
     }
 
-    .full-btn {
-        min-height: 46px;
-        border: 0;
-        border-radius: 8px;
+    .session-page .sp-stars label:hover {
+        transform: scale(1.12);
+    }
+
+    .session-page .sp-stars input:checked ~ label,
+    .session-page .sp-stars label:hover,
+    .session-page .sp-stars label:hover ~ label {
+        color: var(--sp-star);
+    }
+
+    .session-page .sp-stars input:focus-visible + label {
+        outline: 3px solid rgba(47, 111, 237, .3);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+
+    .session-page .sp-textarea {
+        width: 100%;
+        min-height: 140px;
+        padding: 14px 16px;
+        border: 1px solid #d9e0ec;
+        border-radius: 12px;
+        background: #fff;
+        color: var(--sp-text);
+        font-family: inherit;
+        font-size: 15px;
+        line-height: 1.7;
+        resize: vertical;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    .session-page .sp-textarea::placeholder {
+        color: #a3adbd;
+    }
+
+    .session-page .sp-textarea:hover {
+        border-color: #c4cfe0;
+    }
+
+    .session-page .sp-textarea:focus {
+        border-color: var(--sp-primary);
+        box-shadow: 0 0 0 4px rgba(47, 111, 237, .1);
+    }
+
+    .session-page .sp-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        padding: 0 22px;
-        background: var(--tl-primary);
+        gap: 10px;
+        min-height: 48px;
+        padding: 0 26px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--sp-primary);
         color: #fff;
-        font-size: 13px;
-        font-weight: 700;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
         cursor: pointer;
-        transition: .2s ease;
+        box-shadow: 0 6px 16px rgba(47, 111, 237, .22);
+        transition: background .15s, transform .15s, box-shadow .15s;
     }
 
-    .full-btn:hover {
-        background: var(--tl-primary-dark);
-        color: #fff;
+    .session-page .sp-btn:hover {
+        background: var(--sp-primary-dark);
         transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(47, 111, 237, .28);
+    }
+
+    .session-page .sp-btn:focus-visible {
+        outline: 3px solid rgba(47, 111, 237, .35);
+        outline-offset: 3px;
     }
 
     /* =========================================================
        SIDEBAR
     ========================================================= */
 
-    .mentor-side-profile {
+    .session-page .sp-mentor {
+        padding: 32px 24px;
         text-align: center;
     }
 
-    .mentor-avatar-large {
-        width: 70px;
-        height: 70px;
-        margin: 0 auto 14px;
+    .session-page .sp-avatar-lg {
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 18px;
-        background: linear-gradient(135deg, #3376F2, #7C4DFF);
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--sp-primary), var(--sp-purple));
         color: #fff;
-        font-size: 25px;
-        font-weight: 800;
-        box-shadow: 0 10px 22px rgba(51,118,242,.20);
+        font-size: 30px;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(47, 111, 237, .25);
     }
 
-    .mentor-side-name {
-        color: var(--tl-text);
-        font-size: 16px;
-        font-weight: 800;
-        margin-bottom: 5px;
+    .session-page .sp-mentor-name {
+        margin: 0 0 4px;
+        font-size: 18px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
     }
 
-    .mentor-side-role {
-        color: #8A94A8;
-        font-size: 11.5px;
-        margin-bottom: 16px;
+    .session-page .sp-mentor-role {
+        margin: 0 0 16px;
+        color: var(--sp-muted);
+        font-size: 14px;
     }
 
-    .mentor-active {
+    .session-page .sp-mentor-badge {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 7px 12px;
-        border-radius: 50px;
-        background: var(--tl-soft-green);
-        color: #148548;
-        font-size: 10px;
-        font-weight: 800;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--sp-green-soft);
+        color: var(--sp-green);
+        font-size: 13px;
+        font-weight: 600;
     }
 
-    .mentor-active-dot {
+    .session-page .sp-mentor-badge::before {
+        content: "";
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: var(--tl-green);
+        background: currentColor;
     }
 
-    .side-title {
+    .session-page .sp-side-title {
         display: flex;
         align-items: center;
-        gap: 9px;
-        color: var(--tl-text);
-        font-size: 13.5px;
-        font-weight: 800;
-        margin-bottom: 15px;
-    }
-
-    .side-title i {
-        color: var(--tl-primary);
-        font-size: 13px;
-    }
-
-    .detail-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 0;
-        border-bottom: 1px solid var(--tl-border);
-    }
-
-    .detail-row:last-child {
-        border-bottom: 0;
-        padding-bottom: 0;
-    }
-
-    .detail-label {
-        color: #8993A6;
-        font-size: 11.5px;
-    }
-
-    .detail-value {
-        color: #354157;
-        font-size: 11.5px;
-        font-weight: 700;
-        text-align: right;
-    }
-
-    /* feedback status */
-
-    .feedback-status-score {
-        text-align: center;
-        padding: 9px 0 4px;
-    }
-
-    .feedback-score-number {
-        font-size: 28px;
-        font-weight: 800;
-        color: var(--tl-text);
-        margin-bottom: 7px;
-    }
-
-    .feedback-stars {
-        color: var(--tl-orange);
+        gap: 10px;
+        margin: 0 0 18px;
         font-size: 15px;
-        letter-spacing: 2px;
-    }
-
-    .feedback-submitted {
-        margin-top: 9px;
-        color: var(--tl-green);
-        font-size: 11.5px;
         font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
     }
 
-    .feedback-empty {
+    .session-page .sp-side-title i {
+        color: var(--sp-star);
+    }
+
+    .session-page .sp-score {
         text-align: center;
-        padding: 10px 0 4px;
-        color: #8792A7;
-        font-size: 11.5px;
-        line-height: 1.65;
     }
 
-    .feedback-empty i {
+    .session-page .sp-score-number {
+        margin-bottom: 8px;
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -1px;
+    }
+
+    .session-page .sp-score-number span {
+        color: var(--sp-muted);
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .session-page .sp-score-stars {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        margin-bottom: 14px;
+        font-size: 18px;
+    }
+
+    .session-page .sp-score-stars .on {
+        color: var(--sp-star);
+    }
+
+    .session-page .sp-score-stars .off {
+        color: #dde2eb;
+    }
+
+    .session-page .sp-submitted {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--sp-green);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .session-page .sp-empty {
+        padding: 6px 0;
+        color: var(--sp-muted);
+        font-size: 14px;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    .session-page .sp-empty i {
         display: block;
-        font-size: 24px;
-        color: var(--tl-orange);
-        margin-bottom: 9px;
+        margin-bottom: 10px;
+        color: var(--sp-star);
+        font-size: 28px;
     }
 
     /* =========================================================
        RESPONSIVE
     ========================================================= */
 
-    @media (max-width: 1150px) {
-
-        .session-layout {
+    @media (max-width: 1024px) {
+        .session-page .sp-layout {
             grid-template-columns: 1fr;
         }
-    }
 
-    @media (max-width: 900px) {
+        .session-page .sp-sidebar {
+            position: static;
+        }
 
-        .meta-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+        .session-page .sp-info-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .session-page .sp-info:nth-child(2) {
+            border-right: 0;
+        }
+
+        .session-page .sp-info:nth-child(-n+2) {
+            border-bottom: 1px solid var(--sp-border);
         }
     }
 
-    @media (max-width: 760px) {
-
-        :root {
-            --tl-gap-lg: 16px;
-            --tl-gap-md: 16px;
+    @media (max-width: 768px) {
+        /* 16px stops iOS Safari from zooming into fields */
+        .session-page .sp-textarea {
+            font-size: 16px;
         }
 
-        .session-hero {
-            border-radius: 12px;
+        .session-page .sp-container {
+            padding: 0 16px;
         }
 
-        .session-hero-inner {
-            grid-template-columns: 1fr;
-            padding: 30px 24px;
+        .session-page .sp-hero-main {
+            padding: 30px 22px 26px;
         }
 
-        .hero-icon {
-            display: none;
+        .session-page .sp-card-header {
+            padding: 18px 20px;
+        }
+
+        .session-page .sp-card-body {
+            padding: 22px 20px;
         }
     }
 
-    @media (max-width: 650px) {
-
+    @media (max-width: 560px) {
         .session-page {
-            padding: 16px 0 32px;
+            padding: 20px 0 40px;
         }
 
-        .back-button {
-            margin-bottom: 13px;
-            font-size: 12px;
-        }
-
-        .hero-title {
+        .session-page .sp-hero-title {
             font-size: 24px;
         }
 
-        .hero-subtitle {
-            font-size: 13px;
+        .session-page .sp-info {
+            padding: 16px 18px;
+            gap: 12px;
         }
 
-        .meta-grid {
-            grid-template-columns: 1fr;
-            gap: 11px;
+        .session-page .sp-info-icon {
+            flex-basis: 36px;
+            width: 36px;
+            height: 36px;
         }
 
-        .meta-card {
-            padding: 16px;
-        }
-
-        .ui-card-header {
-            padding: 17px;
-        }
-
-        .ui-card-body {
-            padding: 17px;
-        }
-
-        .section-title,
-        .ui-card-title-text {
+        .session-page .sp-info-value {
             font-size: 14px;
         }
 
-        .feedback-button,
-        .full-btn {
+        .session-page .sp-note {
+            gap: 12px;
+        }
+
+        .session-page .sp-stars label {
+            font-size: 36px;
+        }
+
+        .session-page .sp-btn {
             width: 100%;
-        }
-    }
-
-    @media (max-width: 420px) {
-
-        .session-hero-inner {
-            padding: 24px 18px;
-        }
-
-        .hero-title {
-            font-size: 22px;
-        }
-
-        .ui-card-header,
-        .ui-card-body {
-            padding: 15px;
         }
     }
 </style>
 
 <div class="session-page">
+    <div class="sp-container">
 
+        {{-- BACK --}}
+        <a href="{{ route('student.sessions.upcoming') }}" class="sp-back">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Sessions
+        </a>
 
-{{-- =====================================================
-     BACK
-====================================================== --}}
 
-<a href="{{ route('student.sessions.upcoming') }}"
-   class="back-button">
+        {{-- HERO --}}
+        <section class="sp-hero {{ $session->status === 'completed' ? 'is-completed' : '' }}">
 
-    <i class="fa-solid fa-arrow-left"></i>
-    Back to Sessions
+            <div class="sp-hero-main">
 
-</a>
-
-
-{{-- =====================================================
-     HERO
-====================================================== --}}
-
-<section class="session-hero">
-
-    <div class="session-hero-inner">
-
-        <div class="hero-left">
-
-            <div class="hero-badge">
-                <i class="fa-solid fa-chalkboard-user"></i>
-                Mentorship Session
-            </div>
-
-            <h1 class="hero-title">
-                {{ $session->topic }}
-            </h1>
-
-            <p class="hero-subtitle">
-                Session with
-                <strong>{{ $session->mentor->name }}</strong>
-            </p>
-
-            @if($session->status === 'completed')
-
-                <span class="status-pill completed">
-                    <span class="dot"></span>
-                    Completed
-                </span>
-
-            @elseif(in_array($session->status, ['scheduled', 'confirmed']))
-
-                <span class="status-pill scheduled">
-                    <span class="dot"></span>
-                    {{ ucfirst($session->status) }}
-                </span>
-
-            @else
-
-                <span class="status-pill other">
-                    <span class="dot"></span>
-                    {{ ucfirst($session->status) }}
-                </span>
-
-            @endif
-
-        </div>
-
-
-        <div class="hero-icon {{ $session->status === 'completed' ? 'done' : '' }}">
-
-            @if($session->status === 'completed')
-
-                <i class="fa-solid fa-circle-check"></i>
-
-            @else
-
-                <i class="fa-solid fa-video"></i>
-
-            @endif
-
-        </div>
-
-    </div>
-
-</section>
-
-
-{{-- =====================================================
-     SESSION META
-====================================================== --}}
-
-<div class="meta-grid">
-
-    <div class="meta-card">
-
-        <div class="meta-icon">
-            <i class="fa-regular fa-calendar"></i>
-        </div>
-
-        <div>
-            <div class="meta-label">Session Date</div>
-            <div class="meta-value">
-                {{ $session->session_date->format('d M Y') }}
-            </div>
-        </div>
-
-    </div>
-
-
-    <div class="meta-card">
-
-        <div class="meta-icon">
-            <i class="fa-regular fa-clock"></i>
-        </div>
-
-        <div>
-            <div class="meta-label">Time & Duration</div>
-            <div class="meta-value">
-                {{ \Carbon\Carbon::parse($session->start_time)->format('h:i A') }}
-                <span class="meta-sub">· {{ $session->duration_minutes }} min</span>
-            </div>
-        </div>
-
-    </div>
-
-
-    <div class="meta-card">
-
-        <div class="meta-icon">
-            <i class="fa-solid fa-video"></i>
-        </div>
-
-        <div>
-            <div class="meta-label">Meeting Type</div>
-            <div class="meta-value">
-                {{ ucfirst($session->meeting_type) }}
-            </div>
-        </div>
-
-    </div>
-
-</div>
-
-
-{{-- =====================================================
-     MAIN LAYOUT
-====================================================== --}}
-
-<div class="session-layout">
-
-
-    {{-- =================================================
-         LEFT CONTENT
-    ================================================== --}}
-
-    <div>
-
-
-        {{-- AGENDA --}}
-
-        @if($session->agenda)
-
-            <div class="ui-card">
-
-                <div class="ui-card-header">
-
-                    <div class="ui-card-title">
-
-                        <span class="card-icon">
-                            <i class="fa-solid fa-list-check"></i>
-                        </span>
-
-                        <div>
-                            <div class="ui-card-title-text">Session Agenda</div>
-                            <div class="ui-card-subtitle">Topics covered during this session</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="ui-card-body">
-
-                    <div class="agenda-box">
-
-                        <div class="agenda-icon">
-                            <i class="fa-solid fa-list"></i>
-                        </div>
-
-                        <div>
-                            <div class="agenda-label">Discussion Agenda</div>
-                            <div class="agenda-text">{{ $session->agenda }}</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        @endif
-
-
-        {{-- COMPLETED SESSION CONTENT --}}
-
-        @if($session->status === 'completed')
-
-            @if($session->mentor_notes || $session->homework || $session->resources)
-
-                <div class="ui-card">
-
-                    <div class="ui-card-header">
-
-                        <div class="ui-card-title">
-
-                            <span class="card-icon">
-                                <i class="fa-solid fa-file-lines"></i>
-                            </span>
-
-                            <div>
-                                <div class="ui-card-title-text">Session Takeaways</div>
-                                <div class="ui-card-subtitle">Notes and resources shared by your mentor</div>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="ui-card-body">
-
-                        <div class="notes-grid">
-
-                            @if($session->mentor_notes)
-
-                                <div class="notes-card">
-
-                                    <div class="notes-header">
-
-                                        <div class="notes-icon">
-                                            <i class="fa-solid fa-note-sticky"></i>
-                                        </div>
-
-                                        <div class="notes-title">Mentor Notes</div>
-
-                                    </div>
-
-                                    <p class="notes-text">{{ $session->mentor_notes }}</p>
-
-                                </div>
-
-                            @endif
-
-
-                            @if($session->homework)
-
-                                <div class="notes-card">
-
-                                    <div class="notes-header">
-
-                                        <div class="notes-icon amber">
-                                            <i class="fa-solid fa-list-check"></i>
-                                        </div>
-
-                                        <div class="notes-title">Homework / Action Items</div>
-
-                                    </div>
-
-                                    <p class="notes-text">{{ $session->homework }}</p>
-
-                                </div>
-
-                            @endif
-
-
-                            @if($session->resources)
-
-                                <div class="notes-card">
-
-                                    <div class="notes-header">
-
-                                        <div class="notes-icon purple">
-                                            <i class="fa-solid fa-book-open"></i>
-                                        </div>
-
-                                        <div class="notes-title">Resources</div>
-
-                                    </div>
-
-                                    <p class="notes-text">{{ $session->resources }}</p>
-
-                                </div>
-
-                            @endif
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            @endif
-
-
-            {{-- FEEDBACK --}}
-
-            <div class="ui-card">
-
-                <div class="ui-card-header">
-
-                    <div class="ui-card-title">
-
-                        <span class="card-icon orange">
-                            <i class="fa-solid fa-star"></i>
-                        </span>
-
-                        <div>
-
-                            <div class="ui-card-title-text">
-                                {{ $session->feedback ? 'Your Feedback' : 'Give Session Feedback' }}
-                            </div>
-
-                            <div class="ui-card-subtitle">
-                                {{ $session->feedback
-                                    ? 'You can update your feedback anytime.'
-                                    : 'Tell us how your mentorship session went.'
-                                }}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="ui-card-body">
-
-                    <form method="POST" action="{{ route('student.sessions.feedback', $session) }}">
-
-                        @csrf
-
-                        <div class="feedback-form-group">
-
-                            <label class="form-label">Rate your mentor</label>
-
-                            <select name="rating" class="session-form-control rating-select" required>
-
-                                @for($i = 5; $i >= 1; $i--)
-
-                                    <option
-                                        value="{{ $i }}"
-                                        {{ optional($session->feedback)->rating == $i ? 'selected' : '' }}
-                                    >
-                                        {{ $i }} star{{ $i > 1 ? 's' : '' }}
-                                    </option>
-
-                                @endfor
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="feedback-form-group">
-
-                            <label class="form-label">
-                                Comments
-                                <span class="optional">(optional)</span>
-                            </label>
-
-                            <textarea
-                                name="comment"
-                                class="session-form-control"
-                                placeholder="How was this session? Share your experience or feedback..."
-                            >{{ optional($session->feedback)->comment }}</textarea>
-
-                        </div>
-
-
-                        <button type="submit" class="full-btn">
-
-                            @if($session->feedback)
-
-                                <i class="fa-solid fa-rotate"></i>
-                                Update Feedback
-
-                            @else
-
-                                <i class="fa-solid fa-paper-plane"></i>
-                                Submit Feedback
-
-                            @endif
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-        @endif
-
-    </div>
-
-
-    {{-- =================================================
-         RIGHT SIDEBAR
-    ================================================== --}}
-
-    <aside>
-
-
-        {{-- MENTOR CARD --}}
-
-        <div class="ui-card">
-
-            <div class="ui-card-body">
-
-                <div class="mentor-side-profile">
-
-                    <div class="mentor-avatar-large">
-                        {{ strtoupper(substr($session->mentor->name, 0, 1)) }}
-                    </div>
-
-                    <div class="mentor-side-name">
-                        {{ $session->mentor->name }}
-                    </div>
-
-                    <div class="mentor-side-role">
-                        Professional Mentor
-                    </div>
-
-                    <span class="mentor-active">
-                        <span class="mentor-active-dot"></span>
-                        Mentor
+                <div class="sp-hero-tags">
+                    <span class="sp-tag">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        Mentorship Session
                     </span>
 
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- SESSION INFORMATION --}}
-
-        <div class="ui-card">
-
-            <div class="ui-card-body">
-
-                <div class="side-title">
-                    <i class="fa-solid fa-circle-info"></i>
-                    Session Information
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Status</span>
-                    <span class="detail-value">{{ ucfirst($session->status) }}</span>
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Date</span>
-                    <span class="detail-value">{{ $session->session_date->format('d M Y') }}</span>
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Start Time</span>
-                    <span class="detail-value">
-                        {{ \Carbon\Carbon::parse($session->start_time)->format('h:i A') }}
-                    </span>
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Duration</span>
-                    <span class="detail-value">{{ $session->duration_minutes }} minutes</span>
-                </div>
-
-                <div class="detail-row">
-                    <span class="detail-label">Meeting</span>
-                    <span class="detail-value">{{ ucfirst($session->meeting_type) }}</span>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- FEEDBACK STATUS --}}
-
-        @if($session->status === 'completed')
-
-            <div class="ui-card">
-
-                <div class="ui-card-body">
-
-                    <div class="side-title">
-                        <i class="fa-solid fa-star"></i>
-                        Feedback Status
-                    </div>
-
-
-                    @if($session->feedback)
-
-                        <div class="feedback-status-score">
-
-                            <div class="feedback-score-number">
-                                {{ $session->feedback->rating }}/5
-                            </div>
-
-                            <div class="feedback-stars">
-
-                                @for($i = 1; $i <= 5; $i++)
-
-                                    <i
-                                        class="fa-solid fa-star"
-                                        style="color:{{ $i <= $session->feedback->rating ? '#D99000' : '#E4E7EC' }};"
-                                    ></i>
-
-                                @endfor
-
-                            </div>
-
-                            <div class="feedback-submitted">
-                                <i class="fa-solid fa-circle-check"></i>
-                                Feedback Submitted
-                            </div>
-
-                        </div>
-
+                    @if($session->status === 'completed')
+                        <span class="sp-status completed">Completed</span>
+                    @elseif(in_array($session->status, ['scheduled', 'confirmed']))
+                        <span class="sp-status scheduled">{{ ucfirst($session->status) }}</span>
                     @else
+                        <span class="sp-status other">{{ ucfirst($session->status) }}</span>
+                    @endif
+                </div>
 
-                        <div class="feedback-empty">
-                            <i class="fa-regular fa-star"></i>
-                            You haven't rated this session yet.
+                <h1 class="sp-hero-title">{{ $session->topic }}</h1>
+
+                <div class="sp-hero-mentor">
+                    <span class="sp-avatar-sm">
+                        {{ strtoupper(substr($session->mentor->name, 0, 1)) }}
+                    </span>
+                    <span>
+                        Session with <strong>{{ $session->mentor->name }}</strong>
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="sp-info-strip">
+
+                <div class="sp-info">
+                    <span class="sp-info-icon"><i class="fa-regular fa-calendar"></i></span>
+                    <div>
+                        <div class="sp-info-label">Date</div>
+                        <div class="sp-info-value">{{ $session->session_date->format('d M Y') }}</div>
+                    </div>
+                </div>
+
+                <div class="sp-info">
+                    <span class="sp-info-icon"><i class="fa-regular fa-clock"></i></span>
+                    <div>
+                        <div class="sp-info-label">Start time</div>
+                        <div class="sp-info-value">
+                            {{ \Carbon\Carbon::parse($session->start_time)->format('h:i A') }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sp-info">
+                    <span class="sp-info-icon"><i class="fa-regular fa-hourglass-half"></i></span>
+                    <div>
+                        <div class="sp-info-label">Duration</div>
+                        <div class="sp-info-value">{{ $session->duration_minutes }} minutes</div>
+                    </div>
+                </div>
+
+                <div class="sp-info">
+                    <span class="sp-info-icon"><i class="fa-solid fa-video"></i></span>
+                    <div>
+                        <div class="sp-info-label">Meeting type</div>
+                        <div class="sp-info-value">{{ ucfirst($session->meeting_type) }}</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        {{-- MAIN LAYOUT --}}
+        <div class="sp-layout">
+
+            {{-- LEFT CONTENT --}}
+            <div>
+
+                {{-- AGENDA --}}
+                @if($session->agenda)
+                    <div class="sp-card">
+                        <div class="sp-card-header">
+                            <span class="sp-card-icon"><i class="fa-solid fa-list-check"></i></span>
+                            <div>
+                                <h2 class="sp-card-title">Session Agenda</h2>
+                                <p class="sp-card-subtitle">Topics covered during this session</p>
+                            </div>
                         </div>
 
+                        <div class="sp-card-body">
+                            <p class="sp-text-block">{{ $session->agenda }}</p>
+                        </div>
+                    </div>
+                @endif
+
+
+                {{-- COMPLETED SESSION CONTENT --}}
+                @if($session->status === 'completed')
+
+                    @if($session->mentor_notes || $session->homework || $session->resources)
+                        <div class="sp-card">
+                            <div class="sp-card-header">
+                                <span class="sp-card-icon"><i class="fa-solid fa-file-lines"></i></span>
+                                <div>
+                                    <h2 class="sp-card-title">Session Takeaways</h2>
+                                    <p class="sp-card-subtitle">Notes and resources shared by your mentor</p>
+                                </div>
+                            </div>
+
+                            <div class="sp-card-body">
+
+                                @if($session->mentor_notes)
+                                    <div class="sp-note">
+                                        <span class="sp-note-icon"><i class="fa-solid fa-note-sticky"></i></span>
+                                        <div class="sp-note-content">
+                                            <h3 class="sp-note-title">Mentor Notes</h3>
+                                            <p class="sp-text-block">{{ $session->mentor_notes }}</p>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if($session->homework)
+                                    <div class="sp-note">
+                                        <span class="sp-note-icon amber"><i class="fa-solid fa-list-check"></i></span>
+                                        <div class="sp-note-content">
+                                            <h3 class="sp-note-title">Homework / Action Items</h3>
+                                            <p class="sp-text-block">{{ $session->homework }}</p>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if($session->resources)
+                                    <div class="sp-note">
+                                        <span class="sp-note-icon purple"><i class="fa-solid fa-book-open"></i></span>
+                                        <div class="sp-note-content">
+                                            <h3 class="sp-note-title">Resources</h3>
+                                            <p class="sp-text-block">{{ $session->resources }}</p>
+                                        </div>
+                                    </div>
+                                @endif
+
+                            </div>
+                        </div>
                     @endif
 
-                </div>
+
+                    {{-- FEEDBACK --}}
+                    <div class="sp-card">
+                        <div class="sp-card-header">
+                            <span class="sp-card-icon amber"><i class="fa-solid fa-star"></i></span>
+                            <div>
+                                <h2 class="sp-card-title">
+                                    {{ $session->feedback ? 'Your Feedback' : 'Give Session Feedback' }}
+                                </h2>
+                                <p class="sp-card-subtitle">
+                                    {{ $session->feedback
+                                        ? 'You can update your feedback anytime.'
+                                        : 'Tell us how your mentorship session went.' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="sp-card-body">
+                            <form method="POST" action="{{ route('student.sessions.feedback', $session) }}">
+                                @csrf
+
+                                <div class="sp-field">
+                                    <span class="sp-label" id="rating-label">Rate your mentor</span>
+
+                                    <div class="sp-stars" role="radiogroup" aria-labelledby="rating-label">
+                                        @for($i = 5; $i >= 1; $i--)
+                                            <input type="radio"
+                                                   name="rating"
+                                                   id="rating-{{ $i }}"
+                                                   value="{{ $i }}"
+                                                   required
+                                                   {{ optional($session->feedback)->rating == $i ? 'checked' : '' }}>
+                                            <label for="rating-{{ $i }}"
+                                                   title="{{ $i }} star{{ $i > 1 ? 's' : '' }}">
+                                                <i class="fa-solid fa-star"></i>
+                                                <span class="visually-hidden">{{ $i }} star{{ $i > 1 ? 's' : '' }}</span>
+                                            </label>
+                                        @endfor
+                                    </div>
+                                </div>
+
+                                <div class="sp-field">
+                                    <label class="sp-label" for="comment">
+                                        Comments <span class="optional">(optional)</span>
+                                    </label>
+
+                                    <textarea id="comment"
+                                              name="comment"
+                                              class="sp-textarea"
+                                              placeholder="How was this session? Share your experience or feedback...">{{ optional($session->feedback)->comment }}</textarea>
+                                </div>
+
+                                <button type="submit" class="sp-btn">
+                                    @if($session->feedback)
+                                        <i class="fa-solid fa-rotate"></i>
+                                        Update Feedback
+                                    @else
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        Submit Feedback
+                                    @endif
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                @endif
 
             </div>
 
-        @endif
 
-    </aside>
+            {{-- RIGHT SIDEBAR --}}
+            <aside class="sp-sidebar">
 
-</div>
+                {{-- MENTOR --}}
+                <div class="sp-card">
+                    <div class="sp-mentor">
+                        <div class="sp-avatar-lg">
+                            {{ strtoupper(substr($session->mentor->name, 0, 1)) }}
+                        </div>
+
+                        <h2 class="sp-mentor-name">{{ $session->mentor->name }}</h2>
+                        <p class="sp-mentor-role">Professional Mentor</p>
+
+                        <span class="sp-mentor-badge">Mentor</span>
+                    </div>
+                </div>
 
 
+                {{-- FEEDBACK STATUS --}}
+                @if($session->status === 'completed')
+                    <div class="sp-card">
+                        <div class="sp-card-body">
+
+                            <h2 class="sp-side-title">
+                                <i class="fa-solid fa-star"></i>
+                                Feedback Status
+                            </h2>
+
+                            @if($session->feedback)
+                                <div class="sp-score">
+                                    <div class="sp-score-number">
+                                        {{ $session->feedback->rating }}<span>/5</span>
+                                    </div>
+
+                                    <div class="sp-score-stars" aria-label="{{ $session->feedback->rating }} out of 5 stars">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <i class="fa-solid fa-star {{ $i <= $session->feedback->rating ? 'on' : 'off' }}"></i>
+                                        @endfor
+                                    </div>
+
+                                    <div class="sp-submitted">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        Feedback Submitted
+                                    </div>
+                                </div>
+                            @else
+                                <div class="sp-empty">
+                                    <i class="fa-regular fa-star"></i>
+                                    You haven't rated this session yet.
+                                </div>
+                            @endif
+
+                        </div>
+                    </div>
+                @endif
+
+            </aside>
+
+        </div>
+
+    </div>
 </div>
 
 @endsection

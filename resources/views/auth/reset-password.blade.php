@@ -6,6 +6,7 @@
     <title>Reset Password — Tech Leaders Network</title>
     <!-- Font Awesome 6 (solid + regular) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="{{ asset('css/tln-responsive.css') }}" />
     <style>
         /* ----- GLOBAL / VARIABLES (dark background preserved) ----- */
         * {
@@ -298,7 +299,7 @@
             }
             .input-wrapper .form-control {
                 padding: 12px 12px 12px 10px;
-                font-size: 0.9rem;
+                font-size: 16px;
             }
             .input-wrapper .input-icon {
                 padding-left: 12px;

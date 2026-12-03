@@ -1,24 +1,30 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Mentor\WorkshopController as MentorWorkshopController;
+use App\Http\Controllers\Mentor\WorkshopParticipantController;
 use App\Http\Controllers\Mentor\MentorDashboardController;
 use App\Http\Controllers\Mentor\MenteeController;
 use App\Http\Controllers\Mentor\ResumeReviewController;
 use App\Http\Controllers\Mentor\WebinarController;
 use App\Http\Controllers\Mentor\WebinarAttendanceController;
+use App\Http\Controllers\Mentor\WebinarQuestionController as MentorWebinarQuestionController;
 use App\Http\Controllers\Mentor\SessionSchedulingController;
 use App\Http\Controllers\Mentor\SessionLifecycleController;
 use App\Http\Controllers\Mentor\CompleteMentorshipController;
-use App\Http\Controllers\Mentor\TrainingController as MentorTrainingController;
+use App\Http\Controllers\Mentor\TrainingController as MentorTraining;
 use App\Http\Controllers\Mentor\MockInterviewController as MentorMockInterviewController;
 use App\Http\Controllers\Mentor\ArticleController;
-
-
+use App\Http\Controllers\Mentor\WebinarRegistrationController;
+use App\Http\Controllers\Mentor\WebinarFeedbackController as MentorWebinarFeedbackController;
+use App\Http\Controllers\Mentor\NotificationController;
+use App\Http\Controllers\PortalEventController;
+use App\Http\Controllers\Shared\WorkshopQuestionController;
 Route::middleware(['member.auth'])
-    ->prefix('mentor')
     ->name('mentor.')
     ->group(function () {
+
+        Route::get('/', fn () => redirect()->route('mentor.dashboard'));
 
         /*
         |--------------------------------------------------------------------------
@@ -62,7 +68,9 @@ Route::middleware(['member.auth'])
             '/mentees/requests/{mentorshipRequest}/suggest-time',
             [MenteeController::class, 'suggestTime']
         )->name('requests.suggest-time');
-
+        
+Route::post('/mentees/{mentee}/remove', [MenteeController::class, 'remove'])
+    ->name('mentees.remove');   // becomes mentor.mentees.remove
 
         /*
         |--------------------------------------------------------------------------
@@ -101,9 +109,18 @@ Route::middleware(['member.auth'])
             '/sessions/{session}/cancel',
             [SessionSchedulingController::class, 'cancel']
         )->name('sessions.cancel');
+        
+        Route::get(
+    '/sessions/{session}/edit',
+    [SessionSchedulingController::class, 'edit']
+)->name('sessions.edit');
 
+Route::put(
+    '/sessions/{session}',
+    [SessionSchedulingController::class, 'update']
+)->name('sessions.update');
 
-     /* 
+/*
 |--------------------------------------------------------------------------
 | Articles
 |--------------------------------------------------------------------------
@@ -226,29 +243,76 @@ Route::delete(
             [WebinarController::class, 'destroy']
         )->name('webinars.destroy');
 
-        Route::get(
-            '/webinars/{webinar}/registrations',
-            [WebinarController::class, 'registrations']
-        )->name('webinars.registrations.index');
+      Route::get(
+    '/webinars/{webinar}/registrations',
+    [WebinarRegistrationController::class, 'index']
+)->name('webinars.registrations.index');
+
+Route::get(
+    '/webinars/{webinar}/registrations/export',
+    [WebinarRegistrationController::class, 'export']
+)->name('webinars.registrations.export');
+
+Route::get(
+    '/webinars/{webinar}/feedback',
+    [MentorWebinarFeedbackController::class, 'index']
+)->name('webinars.feedback');
 
 
+
+
+
+
+
+
+Route::prefix('workshops')->name('workshops.')->group(function () {
+    Route::get('/',                 [MentorWorkshopController::class, 'index'])->name('index');
+    Route::get('/create',           [MentorWorkshopController::class, 'create'])->name('create');
+    Route::post('/',                [MentorWorkshopController::class, 'store'])->name('store');
+    Route::get('/{workshop}',       [MentorWorkshopController::class, 'show'])->name('show');
+    Route::get('/{workshop}/edit',  [MentorWorkshopController::class, 'edit'])->name('edit');
+    Route::put('/{workshop}',       [MentorWorkshopController::class, 'update'])->name('update');
+    Route::delete('/{workshop}',    [MentorWorkshopController::class, 'destroy'])->name('destroy');
+    Route::patch('/{workshop}/meeting-link', [MentorWorkshopController::class, 'updateMeetingLink'])->name('meeting-link');
+    Route::post('/{workshop}/complete',      [MentorWorkshopController::class, 'markCompleted'])->name('complete');
+    
+    Route::post('{workshop}/questions/{question}/answer', [WorkshopQuestionController::class, 'answer'])->name('questions.answer');
+Route::post('{workshop}/questions/{question}/toggle', [WorkshopQuestionController::class, 'toggle'])->name('questions.toggle');
+
+
+
+    // Participants, attendance, submissions
+    Route::get('/{workshop}/participants',   [WorkshopParticipantController::class, 'index'])->name('participants');
+    Route::put('/{workshop}/attendance',     [WorkshopParticipantController::class, 'updateAttendance'])->name('attendance');
+    Route::post('/submissions/{submission}/evaluate', [WorkshopParticipantController::class, 'evaluate'])->name('submissions.evaluate');
+
+    // Recording and resources (added after the workshop)
+    Route::post('/{workshop}/resources',     [WorkshopParticipantController::class, 'storeResource'])->name('resources.store');
+    Route::delete('/resources/{resource}',   [WorkshopParticipantController::class, 'destroyResource'])->name('resources.destroy');
+    Route::patch('/{workshop}/recording',    [WorkshopParticipantController::class, 'updateRecording'])->name('recording');
+});
         /*
         |--------------------------------------------------------------------------
         | Trainings
         |--------------------------------------------------------------------------
         */
 
-        Route::prefix('trainings')->name('trainings.')->group(function () {
-            Route::get('/',              [MentorTrainingController::class, 'index'])->name('index');
-            Route::get('/create',        [MentorTrainingController::class, 'create'])->name('create');
-            Route::post('/',             [MentorTrainingController::class, 'store'])->name('store');
-            Route::get('/{training}',    [MentorTrainingController::class, 'show'])->name('show');
-            Route::get('/{training}/edit', [MentorTrainingController::class, 'edit'])->name('edit');
-            Route::put('/{training}',    [MentorTrainingController::class, 'update'])->name('update');
-            Route::delete('/{training}', [MentorTrainingController::class, 'destroy'])->name('destroy');
-            Route::post('/{training}/submit', [MentorTrainingController::class, 'submit'])->name('submit');
-        });
+   /*
+|--------------------------------------------------------------------------
+| Trainings
+|--------------------------------------------------------------------------
+*/
 
+Route::post('trainings/upload-file', [MentorTraining::class, 'uploadFile'])->name('trainings.upload-file');
+
+Route::get   ('trainings/{training}/manage',                       [MentorTraining::class, 'manage'])->name('trainings.manage');
+Route::post  ('trainings/{training}/learners/{enrollment}/verify', [MentorTraining::class, 'verifyLearner'])->name('trainings.learners.verify');
+Route::post  ('trainings/{training}/resources',                    [MentorTraining::class, 'storeResource'])->name('trainings.resources.store');
+Route::delete('trainings/{training}/resources/{resource}',         [MentorTraining::class, 'destroyResource'])->name('trainings.resources.destroy');
+
+Route::post('trainings/{training}/submit', [MentorTraining::class, 'submit'])->name('trainings.submit');
+
+Route::resource('trainings', MentorTraining::class);
 
         /*
         |--------------------------------------------------------------------------
@@ -275,6 +339,10 @@ Route::delete(
             '/webinar-resources/{resource}',
             [WebinarAttendanceController::class, 'destroyResource']
         )->name('webinar-resources.destroy');
+Route::get('/webinars/{webinar}/questions', [MentorWebinarQuestionController::class, 'index'])->name('webinars.questions');
+Route::post('/webinars/{webinar}/questions/{question}/answer', [MentorWebinarQuestionController::class, 'answer'])->name('webinars.questions.answer');
+Route::post('/webinars/{webinar}/questions/{question}/toggle', [MentorWebinarQuestionController::class, 'toggleHidden'])->name('webinars.questions.toggle');
+Route::patch('/webinars/{webinar}/meeting-link', [WebinarController::class, 'updateMeetingLink'])->name('webinars.meeting-link');
 
 
         /*
@@ -287,14 +355,41 @@ Route::delete(
         |   mentor.mock-interviews.show    -> GET  /mentor/mock-interviews/{mockInterview}
         |   etc.
         */
+Route::prefix('mock-interviews')->name('mock-interviews.')->group(function () {
+    Route::get('/', [MentorMockInterviewController::class, 'index'])->name('index');
 
-        Route::prefix('mock-interviews')->name('mock-interviews.')->group(function () {
-            Route::get('/', [MentorMockInterviewController::class, 'index'])->name('index');
-            Route::get('/{mockInterview}', [MentorMockInterviewController::class, 'show'])->name('show');
-            Route::patch('/{mockInterview}/schedule', [MentorMockInterviewController::class, 'schedule'])->name('schedule');
-            Route::patch('/{mockInterview}/complete', [MentorMockInterviewController::class, 'complete'])->name('complete');
-            Route::patch('/{mockInterview}/cancel', [MentorMockInterviewController::class, 'cancel'])->name('cancel');
-            Route::post('/{mockInterview}/feedback', [MentorMockInterviewController::class, 'storeFeedback'])->name('feedback');
-        });
+    Route::get('/{mockInterview}', [MentorMockInterviewController::class, 'show'])->name('show');
+
+    Route::patch('/{mockInterview}/schedule', [MentorMockInterviewController::class, 'schedule'])->name('schedule');
+
+    Route::patch('/{mockInterview}/reschedule', [MentorMockInterviewController::class, 'reschedule'])->name('reschedule');
+
+    Route::patch('/{mockInterview}/complete', [MentorMockInterviewController::class, 'complete'])->name('complete');
+
+    Route::patch('/{mockInterview}/cancel', [MentorMockInterviewController::class, 'cancel'])->name('cancel');
+
+    Route::post('/{mockInterview}/feedback', [MentorMockInterviewController::class, 'storeFeedback'])->name('feedback');
+
+    Route::patch('/{mockInterview}/feedback', [MentorMockInterviewController::class, 'updateFeedback'])->name('feedback.update');
+});
+        
+        
+Route::prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/',                     [NotificationController::class, 'index'])->name('index');
+    Route::get('/count',                [NotificationController::class, 'count'])->name('count');
+    Route::post('/read-all',            [NotificationController::class, 'markAllRead'])->name('readAll');
+    Route::get('/{notification}/open',  [NotificationController::class, 'open'])->name('open');
+    Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
+});
+
+
+Route::get('events', [PortalEventController::class, 'index'])
+    ->defaults('audience', 'mentor')->name('events.index');
 
     });
+
+Route::get('/mentor/{any?}', function ($any = '') {
+    $target = '/mentor/' . ltrim($any, '/');
+    $qs = request()->getQueryString();
+    return redirect($qs ? "{$target}?{$qs}" : $target, 301);
+})->where('any', '.*');

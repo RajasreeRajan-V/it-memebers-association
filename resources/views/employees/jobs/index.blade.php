@@ -5,95 +5,228 @@
 @include('employees.jobs._styles')
 @include('employees.jobs._scripts')
 
+{{-- ================= FLASH / GLITCH FIX (must run before first paint) ================= --}}
+<style>
+    html.jobs-booting #jobs-page{opacity:0}
+    #jobs-page{transition:opacity .18s ease}
+</style>
+<script>document.documentElement.classList.add('jobs-booting');</script>
+
 {{-- Holds the CSRF token for the AJAX apply/save calls below --}}
 <div id="csrf-holder" data-token="{{ csrf_token() }}" class="hidden"></div>
+
+@php
+    use Illuminate\Support\Str;
+
+    // Mobile "My Job Activity" tiles (same destinations as the desktop sidebar)
+    $activityTiles = [
+        [
+            'label' => 'Saved Jobs', 'desc' => 'Jobs you bookmarked',
+            'route' => 'employee.jobs.saved', 'count' => $savedJobsCount ?? 0,
+            'tint'  => 'bg-blue-50 text-blue-600', 'badge' => 'bg-blue-600 text-white',
+            'icon'  => 'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4V5Z',
+        ],
+        [
+            'label' => 'Applied Jobs', 'desc' => 'Applications you sent',
+            'route' => 'employee.jobs.applied', 'count' => $appliedJobsCount ?? 0,
+            'tint'  => 'bg-emerald-50 text-emerald-600', 'badge' => 'bg-emerald-600 text-white',
+            'icon'  => 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+        ],
+        [
+            'label' => 'My Proposals', 'desc' => 'Bids on contract projects',
+            'route' => 'employee.projects.proposals', 'count' => $proposalsCount ?? 0,
+            'tint'  => 'bg-amber-50 text-amber-600', 'badge' => 'bg-amber-500 text-white',
+            'icon'  => 'M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 0h2a2 2 0 0 1 2 2v3m-6 4h6m-6 4h6',
+        ],
+        [
+            'label' => 'Interviews', 'desc' => 'Scheduled interviews',
+            'route' => 'employee.jobs.interviews', 'count' => $interviewsCount ?? 0,
+            'tint'  => 'bg-violet-50 text-violet-600', 'badge' => 'bg-violet-600 text-white',
+            'icon'  => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z',
+        ],
+        [
+            'label' => 'In Progress', 'desc' => 'Being reviewed by employer',
+            'route' => 'employee.jobs.inProgress', 'count' => $inprogress ?? 0,
+            'tint'  => 'bg-orange-50 text-orange-600', 'badge' => 'bg-orange-500 text-white',
+            'icon'  => 'M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+        ],
+        [
+            'label' => 'Hired', 'desc' => 'Jobs you got selected for',
+            'route' => 'employee.jobs.hired', 'count' => $hiredJobsCount ?? 0,
+            'tint'  => 'bg-emerald-50 text-emerald-600', 'badge' => 'bg-emerald-600 text-white',
+            'icon'  => 'M9 6V5a3 3 0 0 1 3-3 3 3 0 0 1 3 3v1m-9 3h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4 2 2 4-4',
+        ],
+    ];
+
+    // Number of active filters (shown on the mobile "Filters" button)
+    $activeFilterCount = collect(['category', 'employment_type', 'work_mode'])
+        ->filter(fn ($k) => !empty($filters[$k] ?? null))
+        ->count();
+@endphp
 
 {{-- ================= PAGE STYLES ================= --}}
 <style>
     .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .job-card{transition:box-shadow .15s ease,border-color .15s ease}
+
+    .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    .no-scrollbar::-webkit-scrollbar{display:none}
+
+    /* Safety net: nothing explodes in size if Tailwind is late */
+    :where(#jobs-page svg){width:1rem;height:1rem;flex-shrink:0}
+    :where(#jobs-page img){max-width:100%;height:auto}
+
+    #job-modal.hidden{display:none !important}
+    #csrf-holder{display:none}
+    @media (max-width:1023px){
+        #filters-panel.hidden{display:none}
+    }
+
+    .activity-summary{list-style:none}
+    .activity-summary::-webkit-details-marker{display:none}
+    .activity-summary::marker{content:''}
+
+    #jobs-page{overflow-x:clip}
+
+    #hero-img-wrap{min-height:220px}
+    @media (min-width:640px){#hero-img-wrap{min-height:320px}}
+
+    /* iOS Safari: stop zoom on focus */
+    @media (max-width:1023px){
+        input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+        select,
+        textarea{
+            font-size:16px !important;
+        }
+    }
+
+    /* ===== Job modal: always sits BELOW the navbar, never runs under it ===== */
+    #job-modal{
+        overscroll-behavior:contain;
+    }
+    /* Centered in the viewport with equal space on top and bottom.
+       The dark overlay (z-9999) covers the navbar, so no navbar offset is needed. */
+    #job-modal-sheet{
+        max-height:calc(100vh - 2rem);
+    }
+    @supports (height:100dvh){
+        #job-modal-sheet{
+            max-height:calc(100dvh - 2rem);
+        }
+    }
+    @media (max-width:639px){
+        #job-modal-sheet{max-height:92vh}
+        @supports (height:100dvh){
+            #job-modal-sheet{max-height:92dvh}
+        }
+    }
+    #job-modal-content{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    @media (max-width:639px){
+        #job-modal-content{padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))}
+    }
+
+    /* ---------- Pagination ---------- */
+    .pg-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+    @media (min-width:640px){
+        .pg-wrap{flex-direction:row;justify-content:space-between}
+    }
+    .pg-info{font-size:14px;font-weight:500;color:#94a3b8}
+    .pg-list{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+    .pg-btn{
+        display:inline-flex;align-items:center;justify-content:center;
+        min-width:40px;height:40px;padding:0 12px;
+        border-radius:6px;border:1px solid #e2e8f0;background:#fff;
+        font-size:15px;font-weight:600;color:#334155;line-height:1;
+        transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
+    }
+    a.pg-btn:hover{border-color:#93c5fd;color:#2563eb;background:#f8fbff}
+    .pg-btn.is-active{background:#2563eb;border-color:#2563eb;color:#fff;cursor:default;box-shadow:0 1px 2px rgba(37,99,235,.35)}
+    .pg-btn.is-disabled{background:#f8fafc;border-color:#eef2f7;color:#cbd5e1;cursor:default}
+    .pg-btn svg{width:16px;height:16px}
+
+    @media (prefers-reduced-motion:reduce){
+        #jobs-page,.job-card,.pg-btn{transition:none}
+    }
 </style>
 
-<div class="bg-white min-h-screen">
+<div id="jobs-page" class="bg-white min-h-screen">
 
     {{-- ============ HERO (content left, image right) ============ --}}
     <div class="bg-gradient-to-b from-[#F5F8FF] to-white border-b border-slate-100">
-        <div class="max-w-6xl mx-auto px-6 py-14 grid md:grid-cols-2 gap-10 items-center">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
 
             {{-- Left: text content --}}
-            <div class="flex flex-col items-start text-left">
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-100/70 px-3.5 py-1.5 rounded-full mb-5">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 11-14h-7l0-6z"/></svg>
+            <div class="flex flex-col items-start text-left min-w-0">
+                <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-blue-700 bg-blue-100/70 px-3 sm:px-3.5 py-1.5 rounded-full mb-4 sm:mb-5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 11-14h-7l0-6z"/></svg>
                     {{ number_format($jobsCount) }}+ OPEN ROLES THIS WEEK
                 </span>
 
-                <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 leading-tight mb-4">
+                <h1 class="text-3xl sm:text-5xl font-bold text-slate-900 leading-tight mb-3 sm:mb-4">
                     Find the Right Job,<br>
                     <span class="text-blue-600">Build Your Future</span>
                 </h1>
 
-                <p class="text-slate-500 text-base mb-7 max-w-md">
+                <p class="text-slate-500 text-[15px] sm:text-base mb-6 sm:mb-7 max-w-md">
                     Explore thousands of opportunities from vetted employers and take the
                     next step in your career journey.
                 </p>
 
+                {{-- SLIM SEARCH BAR --}}
                 <form action="{{ route('employee.jobs.index') }}#jobs-list" method="GET"
-                      class="w-full flex items-stretch bg-white rounded-xl shadow-lg shadow-blue-900/5 border border-slate-100 p-1.5 mb-6 gap-1">
-                    <div class="relative flex-[1.3]">
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      class="w-full flex flex-col sm:flex-row sm:items-center bg-white rounded-lg border border-slate-200 shadow-sm p-1 mb-4 gap-1">
+
+                    <div class="relative sm:flex-[1.3] border border-slate-200 sm:border-0 rounded-md">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/>
                         </svg>
-                        <input
-                            type="text" name="q" value="{{ $filters['q'] ?? '' }}"
-                            placeholder="Job title, keywords or company"
-                            class="w-full h-full pl-9 pr-3 py-2.5 rounded-lg text-sm text-slate-700 placeholder-slate-400 focus:outline-none"
-                        >
+                        <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="100"
+                               placeholder="Job title, keywords or company"
+                               class="w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-md text-[13px] text-slate-700 placeholder-slate-400 focus:outline-none">
                     </div>
 
-                    <div class="w-px bg-slate-200 my-1.5"></div>
+                    <div class="hidden sm:block w-px h-5 bg-slate-200"></div>
 
-                    <div class="relative flex-1">
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="relative sm:flex-1 border border-slate-200 sm:border-0 rounded-md">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17.657 16.657 13.414 20.9a2 2 0 0 1-2.828 0l-4.243-4.243a8 8 0 1 1 11.314 0Z"/>
                             <circle cx="12" cy="11" r="3"/>
                         </svg>
-                        <input
-                            type="text" name="location" value="{{ $filters['location'] ?? '' }}"
-                            placeholder="Location"
-                            class="w-full h-full pl-9 pr-3 py-2.5 rounded-lg text-sm text-slate-700 placeholder-slate-400 focus:outline-none"
-                        >
+                        <input type="text" name="location" value="{{ $filters['location'] ?? '' }}" maxlength="100"
+                               placeholder="Location"
+                               class="w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-md text-[13px] text-slate-700 placeholder-slate-400 focus:outline-none">
                     </div>
 
-                    <div class="w-px bg-slate-200 my-1.5"></div>
+                    <div class="hidden sm:block w-px h-5 bg-slate-200"></div>
 
-                    <div class="relative flex-1">
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="relative sm:flex-1 border border-slate-200 sm:border-0 rounded-md">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 6h16M7 12h10M10 18h4"/>
                         </svg>
-                        <select name="category" class="w-full h-full appearance-none pl-9 pr-6 py-2.5 rounded-lg text-sm text-slate-700 bg-transparent focus:outline-none cursor-pointer">
+                        <select name="category" class="w-full appearance-none pl-8 pr-7 py-2 sm:py-1.5 rounded-md text-[13px] text-slate-700 bg-transparent focus:outline-none cursor-pointer">
                             <option value="">All Categories</option>
                             @foreach (config('job_categories') as $value => $category)
                                 <option value="{{ $value }}" @selected(($filters['category'] ?? '') === $value)>{{ $category['label'] }}</option>
                             @endforeach
                         </select>
-                        <svg class="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </div>
 
                     <input type="hidden" name="employment_type" value="{{ $filters['employment_type'] ?? '' }}">
                     <input type="hidden" name="work_mode" value="{{ $filters['work_mode'] ?? '' }}">
                     <input type="hidden" name="sort" value="{{ $filters['sort'] ?? '' }}">
 
-                    <button type="submit" class="px-6 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shrink-0">
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2 sm:py-1.5 rounded-md bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 transition shrink-0">
                         Search
                     </button>
                 </form>
 
-                {{-- Popular tags — single row --}}
-                <div class="flex flex-nowrap items-center justify-start gap-2 text-sm w-full overflow-x-auto">
+                {{-- Popular tags --}}
+                <div class="flex flex-wrap items-center justify-start gap-2 text-sm w-full">
                     <span class="text-slate-400 font-medium mr-1 shrink-0">Popular:</span>
                     @foreach (['Web Developer','Flutter Developer', 'Data Analyst'] as $tag)
                         <a href="{{ route('employee.jobs.index', ['q' => $tag]) }}"
-                           class="shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-blue-400 hover:text-blue-600 transition whitespace-nowrap">
+                           class="shrink-0 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-blue-400 hover:text-blue-600 transition whitespace-nowrap">
                             {{ $tag }}
                         </a>
                     @endforeach
@@ -101,40 +234,104 @@
             </div>
 
             {{-- Right: hero image with floating badge cards --}}
-            <div class="relative flex justify-center md:justify-end">
-                <img
-                    src="{{ asset('assets/img/bagg.png') }}"
-                    alt="Find your next job"
-                    class="w-full max-w-md h-auto rounded-xl object-contain"
-                    onerror="this.style.display='none'"
-                >
+            <div class="relative flex justify-center lg:justify-end">
+                <div id="hero-img-wrap" class="relative w-full max-w-[300px] sm:max-w-md lg:contents">
+                    <img
+                        src="{{ asset('assets/img/bagg.webp') }}"
+                        alt="Find your next job"
+                        class="w-full max-w-md h-auto rounded-xl object-contain"
+                        fetchpriority="high"
+                        decoding="async"
+                        onerror="this.style.display='none'"
+                    >
 
-                <div class="absolute top-6 left-0 md:left-4 flex items-center gap-2 bg-white rounded-xl shadow-lg shadow-blue-900/10 px-4 py-2.5">
-                    <span class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 12h6m-6 4h6M9 8h1M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z"/>
-                        </svg>
-                    </span>
-                    <span class="text-sm font-semibold text-slate-800 whitespace-nowrap">Applications</span>
-                </div>
+                    <div class="absolute top-3 sm:top-6 left-0 lg:left-4 flex items-center gap-2 bg-white rounded-xl shadow-lg shadow-blue-900/10 px-3 sm:px-4 py-2 sm:py-2.5">
+                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 12h6m-6 4h6M9 8h1M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z"/>
+                            </svg>
+                        </span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800 whitespace-nowrap">Applications</span>
+                    </div>
 
-                <div class="absolute bottom-6 left-0 md:-left-6 flex items-center gap-2 bg-white rounded-xl shadow-lg shadow-blue-900/10 px-4 py-2.5">
-                    <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                    </span>
-                    <span class="text-sm font-semibold text-slate-800 whitespace-nowrap">Browse The Jobs</span>
+                    <div class="absolute bottom-3 sm:bottom-6 left-0 lg:-left-6 flex items-center gap-2 bg-white rounded-xl shadow-lg shadow-blue-900/10 px-3 sm:px-4 py-2 sm:py-2.5">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800 whitespace-nowrap">Browse The Jobs</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     {{-- ============ BODY ============ --}}
-    <div class="max-w-7xl mx-auto px-4 py-8 grid lg:grid-cols-[280px_1fr_300px] gap-6">
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8 grid lg:grid-cols-[280px_1fr_300px] gap-6">
 
-        {{-- ---------- LEFT: Filters ---------- --}}
-        <aside class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 h-fit lg:sticky lg:top-6">
+        {{-- ---------- MOBILE ONLY: "My Job Activity" card + Filters toggle ---------- --}}
+        <div class="lg:hidden space-y-3 min-w-0">
 
-            {{-- Header --}}
+            <details open class="group bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="activity-summary flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer select-none">
+                    <span class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 6V5a3 3 0 0 1 3-3 3 3 0 0 1 3 3v1m-9 3h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/>
+                            </svg>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-[15px] font-bold text-slate-900 leading-tight">My Job Activity</span>
+                            <span class="block text-xs text-slate-500 mt-0.5 leading-snug">Track saved jobs, applications &amp; offers</span>
+                        </span>
+                    </span>
+                    <span class="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </summary>
+
+                <div class="px-3 pb-3 pt-0.5">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        @foreach ($activityTiles as $tile)
+                            <a href="{{ route($tile['route']) }}"
+                               class="relative flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3 active:bg-slate-100 hover:border-slate-200 transition {{ !empty($tile['wide']) ? 'col-span-2' : '' }}">
+                                <span class="w-9 h-9 rounded-lg {{ $tile['tint'] }} flex items-center justify-center shrink-0">
+                                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="{{ $tile['icon'] }}"/>
+                                    </svg>
+                                </span>
+                                <span class="min-w-0 flex-1 {{ ($tile['count'] > 0 && empty($tile['wide'])) ? 'pr-4' : '' }}">
+                                    <span class="block text-[13px] font-semibold text-slate-800 leading-tight">{{ $tile['label'] }}</span>
+                                    <span class="block text-[11px] text-slate-500 leading-snug mt-0.5">{{ $tile['desc'] }}</span>
+                                </span>
+                                @if ($tile['count'] > 0)
+                                    <span class="{{ !empty($tile['wide']) ? '' : 'absolute top-2 right-2' }} min-w-[20px] h-5 px-1.5 rounded-full {{ $tile['badge'] }} text-[11px] font-bold flex items-center justify-center shrink-0">
+                                        {{ $tile['count'] }}
+                                    </span>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </details>
+
+            <button type="button" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel"
+                    class="w-full flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl shadow-sm px-4 py-3 text-sm font-semibold text-slate-700">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 6h16M7 12h10M10 18h4"/>
+                    </svg>
+                    Filter Jobs
+                    @if ($activeFilterCount > 0)
+                        <span class="text-xs font-semibold text-white bg-blue-600 rounded-full px-2 py-0.5">{{ $activeFilterCount }}</span>
+                    @endif
+                </span>
+                <svg data-chevron class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+
+        {{-- ---------- LEFT: Filters (collapsible on mobile) ---------- --}}
+        <aside id="filters-panel" class="hidden lg:block bg-white rounded-xl border border-slate-200 shadow-sm p-5 h-fit lg:sticky lg:top-6 min-w-0">
+
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <h3 class="flex items-center gap-2 text-base font-semibold text-slate-800">
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
@@ -152,7 +349,7 @@
                     @php $activeCategory = $filters['category'] ?? ''; @endphp
                     <li>
                         <a href="{{ route('employee.jobs.index') }}#jobs-list"
-                           class="flex items-center px-2.5 py-1.5 rounded-md text-sm transition
+                           class="flex items-center px-2.5 py-2 lg:py-1.5 rounded-md text-sm transition
                                   {{ $activeCategory === '' ? 'bg-blue-50 text-blue-600 font-medium' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800' }}">
                             All Categories
                         </a>
@@ -161,7 +358,7 @@
                         @php $isActive = $activeCategory === $value; @endphp
                         <li>
                             <a href="{{ route('employee.jobs.index', array_filter(['category' => $value])) }}#jobs-list"
-                               class="flex items-center px-2.5 py-1.5 rounded-md text-sm transition
+                               class="flex items-center px-2.5 py-2 lg:py-1.5 rounded-md text-sm transition
                                       {{ $isActive ? 'bg-blue-50 text-blue-600 font-medium' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800' }}">
                                 {{ $category['label'] }}
                             </a>
@@ -177,7 +374,7 @@
                 {{-- Job Type --}}
                 <div class="py-4 border-b border-slate-100">
                     <h4 class="text-xs font-semibold tracking-widest text-slate-400 uppercase mb-3">Job Type</h4>
-                    <select name="employment_type" class="w-full border border-slate-200 rounded-md text-sm py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    <select name="employment_type" class="w-full border border-slate-200 rounded-md text-sm py-2 lg:py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
                         <option value="" {{ ($filters['employment_type'] ?? '') === '' ? 'selected' : '' }}>All Job Types</option>
                         <option value="full-time" {{ ($filters['employment_type'] ?? '') === 'full-time' ? 'selected' : '' }}>Full Time</option>
                         <option value="part-time" {{ ($filters['employment_type'] ?? '') === 'part-time' ? 'selected' : '' }}>Part Time</option>
@@ -189,7 +386,7 @@
                 {{-- Work Mode --}}
                 <div class="py-4 border-b border-slate-100">
                     <h4 class="text-xs font-semibold tracking-widest text-slate-400 uppercase mb-3">Work Mode</h4>
-                    <select name="work_mode" class="w-full border border-slate-200 rounded-md text-sm py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    <select name="work_mode" class="w-full border border-slate-200 rounded-md text-sm py-2 lg:py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
                         <option value="" {{ ($filters['work_mode'] ?? '') === '' ? 'selected' : '' }}>All Modes</option>
                         <option value="onsite" {{ ($filters['work_mode'] ?? '') === 'onsite' ? 'selected' : '' }}>Onsite</option>
                         <option value="hybrid" {{ ($filters['work_mode'] ?? '') === 'hybrid' ? 'selected' : '' }}>Hybrid</option>
@@ -200,13 +397,13 @@
                 {{-- Sort By --}}
                 <div class="py-4">
                     <h4 class="text-xs font-semibold tracking-widest text-slate-400 uppercase mb-3">Sort By</h4>
-                    <select name="sort" class="w-full border border-slate-200 rounded-md text-sm py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    <select name="sort" class="w-full border border-slate-200 rounded-md text-sm py-2 lg:py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
                         <option value="relevant" {{ ($filters['sort'] ?? 'relevant') === 'relevant' ? 'selected' : '' }}>Most Relevant</option>
                         <option value="newest" {{ ($filters['sort'] ?? '') === 'newest' ? 'selected' : '' }}>Newest</option>
                     </select>
                 </div>
 
-                <button type="submit" class="w-full rounded-lg bg-blue-600 text-white text-sm font-medium py-2 hover:bg-blue-700 transition">
+                <button type="submit" class="w-full rounded-lg bg-blue-600 text-white text-sm font-medium py-2.5 lg:py-2 hover:bg-blue-700 transition">
                     Apply Filters
                 </button>
             </form>
@@ -273,28 +470,37 @@
                         <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 rounded-full px-2 py-0.5">{{ $hiredJobsCount }}</span>
                     @endif
                 </a>
-                <a href="{{ route('employee.jobs.archived') }}"
-                   class="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition">
-                    <span class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.54 5.23 19.15 3.14A1 1 0 0 0 18.32 2H5.68a1 1 0 0 0-.83.45L3.46 5.23A2 2 0 0 0 3 6.34V8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.34a2 2 0 0 0-.46-1.11ZM5 10v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8M9 14h6"/></svg>
-                        Archived
-                    </span>
-                    @if (($archivedCount ?? 0) > 0)
-                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">{{ $archivedCount }}</span>
-                    @endif
-                </a>
             </div>
         </aside>
 
         {{-- ---------- CENTER: Tabs + Job list ---------- --}}
-        <main id="jobs-list">
-            <div class="flex items-center justify-between gap-4 mb-5">
-                <h2 class="text-[13px] font-bold text-slate-500 uppercase tracking-[0.12em]">
+        <main id="jobs-list" class="min-w-0 scroll-mt-4">
+
+            @if (session('success'))
+                <div class="mb-4 rounded-lg bg-emerald-50 text-emerald-700 text-sm px-4 py-3">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="mb-4 rounded-lg bg-rose-50 text-rose-700 text-sm px-4 py-3">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @error('email')
+                <div class="mb-4 rounded-lg bg-rose-50 text-rose-700 text-sm px-4 py-3">
+                    {{ $message }}
+                </div>
+            @enderror
+
+            <div class="flex items-center justify-between gap-4 mb-4 sm:mb-5">
+                <h2 class="text-[12px] sm:text-[13px] font-bold text-slate-500 uppercase tracking-[0.12em] leading-relaxed">
                     Jobs For You <span class="text-slate-400 font-medium normal-case tracking-normal">&middot; {{ number_format($jobsCount) }} {{ Str::plural('job', $jobsCount) }} found</span>
                 </h2>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-2 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-2 mb-4 sm:mb-5">
                 <div class="flex items-center gap-6 text-[15px]">
                     <span class="pb-2 -mb-[9px] border-b-2 border-blue-600 text-blue-600 font-semibold tracking-tight">
                         All Jobs
@@ -313,11 +519,11 @@
             <div class="space-y-3">
                 @forelse ($jobs as $job)
                     @php
-                        $isProject = ($job->listing_type ?? 'job') === 'project';
+                        // FIX: listing_type can be null for normal jobs -> always fall back to "job"
+                        $lt = $job->listing_type ?: 'job';
+                        $isProject = $lt === 'project';
 
-                        $companyName = $job->employer->company_name
-                            ?? $job->employer->name
-                            ?? 'Company';
+                        $companyName = $job->employer?->displayCompanyName('Company') ?? 'Company';
 
                         $companyLogo = $job->employer->employerRegistration->company_logo ?? null;
 
@@ -349,11 +555,12 @@
                         $hasProposed = $isProject && in_array($job->id, $appliedProjectIds ?? []);
                     @endphp
 
-                    <article data-job-open="{{ $job->listing_type }}-{{ $job->id }}"
-                             class="job-card bg-white border rounded-xl px-4 py-3.5 hover:shadow-sm hover:border-slate-300 transition cursor-pointer {{ $isProject ? 'border-amber-200 bg-amber-50/30' : 'border-slate-200' }}">
+                    <article data-job-open="{{ $lt }}-{{ $job->id }}"
+                             class="job-card bg-white border rounded-xl px-3.5 sm:px-4 py-3.5 hover:shadow-sm hover:border-slate-300 transition cursor-pointer {{ $isProject ? 'border-amber-200 bg-amber-50/30' : 'border-slate-200' }}">
                         <div class="flex items-start gap-3">
                             @if ($companyLogo)
-                                <img src="{{ asset('storage/' . $companyLogo) }}" alt="{{ $companyName }}"
+                                <img src="{{ tln_media_url($companyLogo) }}" alt="{{ $companyName }}"
+                                     width="48" height="48" loading="lazy" decoding="async"
                                      class="w-11 h-11 sm:w-12 sm:h-12 object-cover rounded-lg bg-slate-100 shrink-0">
                             @else
                                 <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg {{ $avatarClass }} flex items-center justify-center shrink-0">
@@ -362,7 +569,7 @@
                             @endif
 
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-start justify-between gap-3">
+                                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-3">
                                     <div class="min-w-0">
                                         <div class="flex items-center flex-wrap gap-2">
                                             <h2 class="text-[14.5px] font-bold text-slate-900 hover:text-blue-600 transition leading-snug tracking-tight">
@@ -380,18 +587,27 @@
                                             @endif
                                         </div>
 
-                                        <p class="text-[12.5px] text-slate-500 font-medium mt-1 truncate">
+                                        <p class="text-[12.5px] text-slate-500 font-medium mt-1 sm:truncate">
                                             {{ $companyName }} &middot; {{ $location }}
-                                            @if ($experienceDisplay) &middot; {{ $experienceDisplay }} @endif
-                                            @if ($extraMeta) &middot; {{ $extraMeta }} @endif
                                         </p>
+
+                                        @if ($experienceDisplay || $extraMeta)
+                                            <p class="text-[12.5px] text-slate-500 font-medium mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                                @if ($experienceDisplay)
+                                                    <span>Experience: {{ $experienceDisplay }}</span>
+                                                @endif
+                                                @if ($extraMeta)
+                                                    <span>{{ $extraMeta }}</span>
+                                                @endif
+                                            </p>
+                                        @endif
                                     </div>
 
-                                    <div class="text-right shrink-0">
+                                    <div class="flex items-center justify-between gap-3 sm:block sm:text-right shrink-0">
                                         <p class="text-emerald-600 font-bold text-[13.5px]">
                                             {{ $payDisplay }}
                                         </p>
-                                        <p class="text-[11.5px] text-slate-400 font-medium mt-1">
+                                        <p class="text-[11.5px] text-slate-400 font-medium sm:mt-1">
                                             {{ $job->created_at?->diffForHumans() }}
                                         </p>
                                     </div>
@@ -405,7 +621,7 @@
                                         <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-50 text-slate-500 border border-slate-100">{{ $tag }}</span>
                                     @endforeach
 
-                                    <span id="job-tags-{{ $job->listing_type }}-{{ $job->id }}" class="contents">
+                                    <span id="job-tags-{{ $lt }}-{{ $job->id }}" class="contents">
                                         @if ($hasApplied)
                                             <span class="applied-chip-{{ $job->id }} text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 inline-flex items-center gap-1">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -419,7 +635,7 @@
 
                                     @if (!$isProject)
                                         <button type="button"
-                                                class="job-save-btn ml-auto flex items-center gap-1 text-[12.5px] font-medium transition {{ $isSaved ? 'text-blue-600' : 'text-slate-400 hover:text-blue-500' }}"
+                                                class="job-save-btn ml-auto flex items-center gap-1 text-[12.5px] font-medium transition py-1 pl-2 {{ $isSaved ? 'text-blue-600' : 'text-slate-400 hover:text-blue-500' }}"
                                                 data-context="card" data-job-id="{{ $job->id }}"
                                                 data-save-url="{{ route('employee.jobs.save', $job->id) }}"
                                                 data-saved="{{ $isSaved ? '1' : '0' }}"
@@ -435,112 +651,135 @@
                         </div>
                     </article>
 
-                    {{-- Hidden template with FULL details for this listing. JS copies this into the modal. --}}
-                    <template id="job-template-{{ $job->listing_type }}-{{ $job->id }}">
-                        <div class="flex items-center gap-4">
+                    {{-- Hidden template with FULL details. JS copies this into the modal. --}}
+                    <template id="job-template-{{ $lt }}-{{ $job->id }}">
+
+                        {{-- Header --}}
+                        <div class="flex items-start gap-3 sm:gap-4 mb-5 sm:mb-6 pr-12">
                             @if ($companyLogo)
-                                <img src="{{ asset('storage/' . $companyLogo) }}" alt="{{ $companyName }}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100">
+                                <img src="{{ tln_media_url($companyLogo) }}" alt="{{ $companyName }}"
+                                     width="48" height="48"
+                                     class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-100">
                             @else
-                                <div class="w-14 h-14 rounded-xl {{ $avatarClass }} flex items-center justify-center shrink-0">
-                                    <span class="font-bold text-lg">{{ strtoupper(substr($companyName, 0, 1)) }}</span>
+                                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg shrink-0">
+                                    {{ strtoupper(substr($companyName, 0, 1)) }}
                                 </div>
                             @endif
+
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-bold text-lg text-slate-900">{{ $job->title }}</h3>
-                                    @if ($isProject)
-                                        <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Contract Project</span>
-                                    @endif
-                                </div>
-                                <p class="text-sm text-slate-500">{{ $companyName }} &middot; {{ $location }}</p>
+                                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight break-words">{{ $job->title }}</h2>
+                                <span class="inline-block text-[11px] font-semibold tracking-wide text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full mt-1.5 uppercase">
+                                    {{ $isProject ? 'Contract Project' : ($employmentType ?: 'Job') }}
+                                </span>
                             </div>
                         </div>
 
-                        <div class="mt-6 grid grid-cols-2 gap-3">
-                            <div class="bg-slate-50 rounded-xl px-4 py-3">
-                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">{{ $isProject ? 'Budget' : 'Salary' }}</p>
-                                <p class="text-slate-900 font-semibold mt-1">{{ $payDisplay }}</p>
+                        {{-- Meta tiles --}}
+                        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 mb-5 sm:mb-6">
+
+                            <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">Company</span>
+                                <span class="font-semibold text-slate-800 text-sm block break-words">{{ $companyName }}</span>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">Location</span>
+                                <span class="font-semibold text-slate-800 text-sm block break-words">{{ $location }}</span>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">{{ $isProject ? 'Budget' : 'Salary' }}</span>
+                                <span class="font-semibold text-slate-800 text-sm block break-words">{{ $payDisplay }}</span>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">Posted</span>
+                                <span class="font-semibold text-slate-800 text-sm block">{{ $job->created_at?->format('M d, Y') ?? '-' }}</span>
                             </div>
 
                             @if ($employmentType)
-                                <div class="bg-slate-50 rounded-xl px-4 py-3">
-                                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">{{ $isProject ? 'Contract Type' : 'Employment Type' }}</p>
-                                    <p class="text-slate-900 font-semibold mt-1">{{ $employmentType }}</p>
+                                <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                    <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">{{ $isProject ? 'Contract Type' : 'Employment Type' }}</span>
+                                    <span class="font-semibold text-slate-800 text-sm block">{{ $employmentType }}</span>
                                 </div>
                             @endif
 
                             @if ($job->work_mode)
-                                <div class="bg-slate-50 rounded-xl px-4 py-3">
-                                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Work Mode</p>
-                                    <p class="text-slate-900 font-semibold mt-1 capitalize">{{ $job->work_mode }}</p>
+                                <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                    <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">Work Mode</span>
+                                    <span class="font-semibold text-slate-800 text-sm block capitalize">{{ $job->work_mode }}</span>
                                 </div>
                             @endif
 
                             @if ($experienceDisplay)
-                                <div class="bg-slate-50 rounded-xl px-4 py-3">
-                                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Experience</p>
-                                    <p class="text-slate-900 font-semibold mt-1">{{ $experienceDisplay }}</p>
+                                <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                    <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">Experience</span>
+                                    <span class="font-semibold text-slate-800 text-sm block">{{ $experienceDisplay }}</span>
                                 </div>
                             @endif
 
                             @if ($isProject && $extraMeta)
-                                <div class="bg-slate-50 rounded-xl px-4 py-3">
-                                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Duration</p>
-                                    <p class="text-slate-900 font-semibold mt-1">{{ $extraMeta }}</p>
+                                <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                    <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">Duration</span>
+                                    <span class="font-semibold text-slate-800 text-sm block">{{ $extraMeta }}</span>
                                 </div>
                             @endif
 
                             @if (!$isProject && $job->qualification)
-                                <div class="bg-slate-50 rounded-xl px-4 py-3 col-span-2">
-                                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Qualification</p>
-                                    <p class="text-slate-900 font-semibold mt-1">{{ $job->qualification }}</p>
+                                <div class="bg-slate-50 rounded-xl px-3.5 sm:px-4 py-3">
+                                    <span class="block text-[11px] font-semibold tracking-wide text-slate-400 uppercase mb-1">Qualification</span>
+                                    <span class="font-semibold text-slate-800 text-sm block break-words">{{ $job->qualification }}</span>
                                 </div>
                             @endif
+
                         </div>
 
+                        {{-- Skills --}}
                         @if (count($skills))
-                            <div class="mt-5 bg-slate-50 rounded-xl px-4 py-3">
-                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-2">Skills</p>
+                            <div class="mb-5 sm:mb-6">
+                                <h3 class="text-xs font-semibold tracking-widest text-slate-400 uppercase mb-3">Skills</h3>
                                 <div class="flex flex-wrap gap-1.5">
                                     @foreach ($skills as $tag)
-                                        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white text-slate-500 border border-slate-200">{{ $tag }}</span>
+                                        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-50 text-slate-600 border border-slate-200">{{ $tag }}</span>
                                     @endforeach
                                 </div>
                             </div>
                         @endif
 
-                        <div class="mt-5">
-                            <h3 class="font-bold text-sm text-slate-900 mb-2">Description</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{{ $job->description }}</p>
+                        {{-- Description --}}
+                        <div class="mb-5 sm:mb-6">
+                            <h3 class="text-xs font-semibold tracking-widest text-slate-400 uppercase mb-3">Description</h3>
+                            <p class="text-[15px] sm:text-base text-slate-700 leading-relaxed whitespace-pre-line break-words">{{ $job->description }}</p>
                         </div>
 
-                        <div class="flex items-center gap-3 mt-6 pt-6 border-t border-slate-100">
+                        {{-- Actions --}}
+                        <div class="flex items-center gap-3 pt-5 sm:pt-6 border-t border-slate-100">
                             @if ($isProject)
                                 @if ($hasProposed)
                                     <div class="w-full flex items-center gap-2 text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
                                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                        Proposal submitted — the employer will be in touch if you're shortlisted.
+                                        Proposal submitted &mdash; the employer will be in touch if you're shortlisted.
                                     </div>
                                 @else
                                     <form class="project-proposal-form w-full" data-project-id="{{ $job->id }}" data-apply-url="{{ route('employee.projects.apply', $job->id) }}">
                                         <div class="space-y-3">
                                             <div>
                                                 <label class="text-xs font-semibold text-slate-700 block mb-1">Cover Note</label>
-                                                <textarea name="cover_note" rows="3" required maxlength="2000"
+                                                <textarea name="cover_note" rows="3" required minlength="10" maxlength="2000"
                                                           class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
                                                           placeholder="Briefly explain why you're a good fit for this project..."></textarea>
                                             </div>
-                                            <div class="grid grid-cols-2 gap-3">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 <div>
                                                     <label class="text-xs font-semibold text-slate-700 block mb-1">Proposed Rate</label>
                                                     <input type="text" name="proposed_rate" required maxlength="100"
-                                                           class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
-                                                           placeholder="e.g. ₹800/hr or ₹40,000 fixed">
+                                                           class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2.5 sm:py-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
+                                                           placeholder="e.g. &#8377;800/hr or &#8377;40,000 fixed">
                                                 </div>
                                                 <div>
                                                     <label class="text-xs font-semibold text-slate-700 block mb-1">Estimated Timeline</label>
                                                     <input type="text" name="estimated_timeline" required maxlength="100"
-                                                           class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
+                                                           class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2.5 sm:py-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
                                                            placeholder="e.g. 3 weeks">
                                                 </div>
                                             </div>
@@ -553,14 +792,14 @@
                                 @endif
                             @else
                                 <button type="button"
-                                        class="job-apply-btn {{ $hasApplied ? 'bg-emerald-50 text-emerald-600 cursor-default' : 'bg-blue-600 hover:bg-blue-700 text-white' }} text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
+                                        class="job-apply-btn flex-1 sm:flex-none text-center {{ $hasApplied ? 'bg-emerald-50 text-emerald-600 cursor-default' : 'bg-blue-600 hover:bg-blue-700 text-white' }} text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
                                         data-job-id="{{ $job->id }}" data-apply-url="{{ route('employee.jobs.apply', $job->id) }}"
                                         {{ $hasApplied ? 'disabled' : '' }}>
                                     {{ $hasApplied ? 'Applied' : 'Apply Now' }}
                                 </button>
 
                                 <button type="button"
-                                        class="job-save-btn {{ $isSaved ? 'bg-blue-50 text-blue-600' : 'bg-slate-50 text-slate-500 hover:text-blue-600' }} text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
+                                        class="job-save-btn flex-1 sm:flex-none text-center {{ $isSaved ? 'bg-blue-50 text-blue-600' : 'bg-slate-50 text-slate-500 hover:text-blue-600' }} text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
                                         data-context="modal" data-job-id="{{ $job->id }}"
                                         data-save-url="{{ route('employee.jobs.save', $job->id) }}"
                                         data-saved="{{ $isSaved ? '1' : '0' }}">
@@ -576,20 +815,91 @@
                 @endforelse
             </div>
 
-            {{-- Pagination --}}
-            <div class="mt-6">{{ $jobs->onEachSide(1)->fragment('jobs-list')->links() }}</div>
+            {{-- ================= Pagination ================= --}}
+            @if ($jobs->total() > 0)
+                @php
+                    $jobs->withQueryString();
+
+                    $pgCurrent = $jobs->currentPage();
+                    $pgLast    = $jobs->lastPage();
+
+                    $pgPages = collect([1, $pgLast, $pgCurrent - 1, $pgCurrent, $pgCurrent + 1])
+                        ->filter(fn ($p) => $p >= 1 && $p <= $pgLast)
+                        ->unique()
+                        ->sort()
+                        ->values();
+
+                    $pgItems = [];
+                    $pgPrev  = 0;
+                    foreach ($pgPages as $p) {
+                        if ($p - $pgPrev === 2) {
+                            $pgItems[] = $pgPrev + 1;
+                        } elseif ($p - $pgPrev > 2) {
+                            $pgItems[] = '...';
+                        }
+                        $pgItems[] = $p;
+                        $pgPrev = $p;
+                    }
+                @endphp
+
+                <nav class="mt-6 pg-wrap" role="navigation" aria-label="Pagination">
+                    <p class="pg-info">
+                        {{ number_format($jobs->firstItem()) }}&ndash;{{ number_format($jobs->lastItem()) }} of {{ number_format($jobs->total()) }}
+                    </p>
+
+                    @if ($jobs->hasPages())
+                        <ul class="pg-list">
+                            <li>
+                                @if ($jobs->onFirstPage())
+                                    <span class="pg-btn is-disabled" aria-disabled="true" aria-label="Previous page">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                                    </span>
+                                @else
+                                    <a href="{{ $jobs->previousPageUrl() }}#jobs-list" rel="prev" class="pg-btn" aria-label="Previous page">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                                    </a>
+                                @endif
+                            </li>
+
+                            @foreach ($pgItems as $item)
+                                <li>
+                                    @if ($item === '...')
+                                        <span class="pg-btn is-disabled" aria-hidden="true">&hellip;</span>
+                                    @elseif ($item === $pgCurrent)
+                                        <span class="pg-btn is-active" aria-current="page">{{ $item }}</span>
+                                    @else
+                                        <a href="{{ $jobs->url($item) }}#jobs-list" class="pg-btn" aria-label="Go to page {{ $item }}">{{ $item }}</a>
+                                    @endif
+                                </li>
+                            @endforeach
+
+                            <li>
+                                @if ($jobs->hasMorePages())
+                                    <a href="{{ $jobs->nextPageUrl() }}#jobs-list" rel="next" class="pg-btn" aria-label="Next page">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                    </a>
+                                @else
+                                    <span class="pg-btn is-disabled" aria-disabled="true" aria-label="Next page">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                    </span>
+                                @endif
+                            </li>
+                        </ul>
+                    @endif
+                </nav>
+            @endif
         </main>
 
         {{-- ---------- RIGHT: Companies + Promo ---------- --}}
-        <aside class="space-y-6">
+        <aside class="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 content-start min-w-0">
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs font-semibold tracking-widest text-slate-400 uppercase">Top Companies Hiring</h3>
                 </div>
                 <ul class="space-y-3">
-                    @forelse ($topCompanies as $company)
+                   @forelse (collect($topCompanies ?? [])->take(5) as $company)
                         <li>
-                            <a href="" class="flex items-center gap-3 group">
+                            <a href="#" class="flex items-center gap-3 group">
                                 <span class="w-11 h-11 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-sm font-bold text-blue-600 shrink-0">
                                     {{ strtoupper(substr($company['name'], 0, 1)) }}
                                 </span>
@@ -607,7 +917,7 @@
                 </ul>
             </div>
 
-            <div class="rounded-xl bg-gradient-to-br from-blue-600 to-blue-500 p-6 text-white">
+            <div class="rounded-xl bg-gradient-to-br from-blue-600 to-blue-500 p-5 sm:p-6 text-white">
                 <h3 class="font-semibold text-lg mb-3">Boost Your Profile</h3>
 
                 <p class="text-sm text-blue-100 leading-6 mb-5">
@@ -616,9 +926,9 @@
                 </p>
 
                 <div class="space-y-2 text-sm mb-5">
-                    <div class="flex items-center gap-2"><span>📄</span><span>Complete Profile</span></div>
-                    <div class="flex items-center gap-2"><span>🎯</span><span>Personalized Matches</span></div>
-                    <div class="flex items-center gap-2"><span>🚀</span><span>Faster Applications</span></div>
+                    <div class="flex items-center gap-2"><span>&#128196;</span><span>Complete Profile</span></div>
+                    <div class="flex items-center gap-2"><span>&#127919;</span><span>Personalized Matches</span></div>
+                    <div class="flex items-center gap-2"><span>&#128640;</span><span>Faster Applications</span></div>
                 </div>
 
                 <a href="{{ route('profile') }}" class="inline-block bg-white text-blue-600 text-sm font-semibold px-4 py-2.5 rounded-lg hover:bg-white/90 transition">
@@ -639,9 +949,9 @@
             <div class="rounded-xl border border-slate-200 p-5">
                 <h3 class="font-semibold text-sm text-slate-800">Get Job Alerts</h3>
                 <p class="text-xs text-slate-500 mt-1.5 leading-relaxed mb-3.5">Subscribe and never miss an opportunity that matches your profile.</p>
-                <form action="" method="POST" class="flex flex-col gap-2">
+                <form action="{{ route('employee.jobs.subscribe') }}#jobs-list" method="POST" class="flex flex-col gap-2">
                     @csrf
-                    <input type="email" name="email" placeholder="Enter your email" required
+                    <input type="email" name="email" placeholder="Enter your email" required maxlength="255"
                            class="w-full text-xs border border-slate-200 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition">
                     <button type="submit" class="rounded-lg bg-blue-600 text-white text-xs font-semibold px-4 py-2.5 hover:bg-blue-700 transition">
                         Subscribe
@@ -652,25 +962,294 @@
     </div>
 </div>
 
-{{-- ================= JOB DETAILS MODAL ================= --}}
-<div id="job-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 pt-20 overflow-y-auto">
-    <div class="bg-white rounded-xl max-w-2xl w-full my-8 relative shadow-2xl max-h-[90vh] flex flex-col">
+
+{{-- ================= RESPONSIVE LAYOUT + TOUCH-FRIENDLY CONTROLS ================= --}}
+<style>
+    /* Keep the job page inside the viewport at every breakpoint. */
+    #jobs-page, #jobs-page * { box-sizing: border-box; }
+    #jobs-page { width: 100%; min-width: 0; }
+    #jobs-page .max-w-7xl,
+    #jobs-page .max-w-6xl { min-width: 0; }
+
+    /* Desktop: reserve sidebars only when there is enough room. */
+    @media (min-width: 1280px) {
+        #jobs-page .max-w-7xl {
+            grid-template-columns: 260px minmax(0, 1fr) 280px;
+            column-gap: 24px;
+        }
+    }
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        #jobs-page .max-w-7xl {
+            grid-template-columns: 230px minmax(0, 1fr) 240px;
+            column-gap: 16px;
+            padding-left: 18px;
+            padding-right: 18px;
+        }
+        #jobs-page .max-w-7xl > aside { padding: 16px; }
+    }
+
+    /* Tablet and mobile: one readable column, no squeezed three-column layout. */
+    @media (max-width: 1023px) {
+        #jobs-page .max-w-7xl {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+        #jobs-page .max-w-7xl > main,
+        #jobs-page .max-w-7xl > aside { width: 100%; min-width: 0; }
+        #jobs-page #filters-panel { width: 100%; }
+        #jobs-page .max-w-7xl > aside:last-child {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 14px;
+        }
+    }
+
+    /* Hero/search area */
+    @media (max-width: 639px) {
+        #jobs-page .max-w-6xl {
+            padding: 28px 16px 30px;
+            gap: 22px;
+        }
+        #jobs-page h1 {
+            font-size: clamp(27px, 8vw, 36px);
+            line-height: 1.13;
+            letter-spacing: -0.035em;
+        }
+        #jobs-page #hero-img-wrap { min-height: 190px; max-width: 270px; }
+        #jobs-page #hero-img-wrap > img { max-height: 220px; object-fit: contain; }
+        #jobs-page form[action*="employee.jobs.index"] { padding: 7px; gap: 7px; }
+        #jobs-page form[action*="employee.jobs.index"] > div { min-height: 42px; }
+        #jobs-page form[action*="employee.jobs.index"] input,
+        #jobs-page form[action*="employee.jobs.index"] select { min-height: 42px; font-size: 16px !important; }
+        #jobs-page form[action*="employee.jobs.index"] button { min-height: 44px; }
+        #jobs-page .max-w-7xl { padding-top: 18px; padding-bottom: 28px; }
+        #jobs-page .job-card { padding: 13px; border-radius: 13px; }
+        #jobs-page .job-card > div { gap: 10px; }
+        #jobs-page .job-card h2 { overflow-wrap: anywhere; }
+        #jobs-page .job-card p { overflow-wrap: anywhere; }
+        #jobs-page .job-card .job-save-btn {
+            min-height: 36px;
+            padding: 7px 9px;
+            margin-left: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+        }
+        #jobs-page .pg-wrap { gap: 10px; }
+        #jobs-page .pg-list { gap: 5px; max-width: 100%; }
+        #jobs-page .pg-btn { min-width: 36px; height: 38px; padding: 0 9px; }
+        #jobs-page .max-w-7xl > aside:last-child { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Job details modal: full-height sheet on narrow phones, usable action buttons. */
+    @media (max-width: 639px) {
+        #job-modal { padding: 0; align-items: flex-end; }
+        #job-modal-sheet {
+            width: 100%;
+            max-width: none;
+            max-height: 94dvh;
+            border-radius: 18px 18px 0 0;
+        }
+        #job-modal-content { padding: 22px 16px calc(20px + env(safe-area-inset-bottom)); }
+        #job-modal-content > div:first-child { padding-right: 42px; }
+        #job-modal-content .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+        #job-modal-content textarea,
+        #job-modal-content input { min-height: 44px; font-size: 16px !important; }
+        #job-modal-content textarea { min-height: 96px; }
+        #job-modal-content > div:last-child {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+        #job-modal-content .job-apply-btn,
+        #job-modal-content .job-save-btn,
+        #job-modal-content .proposal-submit-btn {
+            width: 100%;
+            min-height: 46px;
+            justify-content: center;
+        }
+        #job-modal-close { top: 12px; right: 12px; }
+    }
+
+    /* Mobile My Job Activity: stack icon above text so each tile has usable width. */
+    @media (max-width: 767px) {
+        #jobs-page details .grid.grid-cols-2 > a {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 10px;
+            min-width: 0;
+            min-height: 132px;
+            padding: 13px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        #jobs-page details .grid.grid-cols-2 > a > span:first-child {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+        }
+
+        #jobs-page details .grid.grid-cols-2 > a > span:first-child svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        #jobs-page details .grid.grid-cols-2 > a > span.flex-1 {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding-right: 0;
+        }
+
+        #jobs-page details .grid.grid-cols-2 > a > span.flex-1 > span:first-child {
+            font-size: 13px;
+            line-height: 1.25;
+            overflow-wrap: normal;
+            word-break: normal;
+        }
+
+        #jobs-page details .grid.grid-cols-2 > a > span.flex-1 > span:last-child {
+            margin-top: 4px;
+            font-size: 11.5px;
+            line-height: 1.35;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+
+        #jobs-page details .grid.grid-cols-2 > a > span.absolute {
+            top: 10px;
+            right: 10px;
+            min-width: 20px;
+            height: 20px;
+            padding-inline: 6px;
+            font-size: 11px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        #jobs-page details .grid.grid-cols-2 { gap: 8px; }
+        #jobs-page details .grid.grid-cols-2 > a {
+            min-height: 126px;
+            padding: 11px;
+        }
+    }
+
+    /* All interactive controls: comfortable tap targets and visible keyboard focus. */
+    #jobs-page button,
+    #jobs-page a.pg-btn,
+    #job-modal button {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+    #jobs-page button:focus-visible,
+    #jobs-page a:focus-visible,
+    #jobs-page select:focus-visible,
+    #jobs-page input:focus-visible,
+    #jobs-page textarea:focus-visible,
+    #job-modal button:focus-visible,
+    #job-modal input:focus-visible,
+    #job-modal textarea:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, .28);
+        outline-offset: 2px;
+    }
+    #jobs-page button:disabled,
+    #job-modal button:disabled {
+        opacity: .7;
+        cursor: not-allowed;
+    }
+    @media (max-width: 767px) {
+        #jobs-page button,
+        #job-modal button { min-height: 42px; }
+        #jobs-page .activity-summary { min-height: 58px; }
+        #jobs-page #filters-toggle { min-height: 46px; }
+        #jobs-page .max-w-7xl > aside:last-child > * { min-width: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #jobs-page *, #job-modal * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+</style>
+
+
+{{-- ================= JOB DETAILS MODAL =================
+     Moved to <body> by the script so no parent can clip it. Sits below the navbar. --}}
+<div id="job-modal"
+     class="hidden fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+     role="dialog" aria-modal="true">
+    <div id="job-modal-sheet"
+         class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-2xl relative shadow-2xl flex flex-col">
         <button id="job-modal-close" type="button" aria-label="Close"
-                class="absolute top-5 right-5 w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 shadow-sm z-20">
+                class="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-800 shadow-sm z-20">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
 
-        <div id="job-modal-content" class="p-8 overflow-y-auto"></div>
+        <div id="job-modal-content" class="p-5 pt-6 sm:p-8 overflow-y-auto min-h-0"></div>
     </div>
 </div>
-<div id="job-modal-backdrop" class="hidden"></div>
 
 <script>
 (function() {
+    // ---------- Reveal page once styles are ready ----------
+    var root = document.documentElement;
+    var revealed = false;
+    function reveal() {
+        if (revealed) return;
+        revealed = true;
+        requestAnimationFrame(function() {
+            requestAnimationFrame(function() {
+                root.classList.remove('jobs-booting');
+            });
+        });
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(reveal, 30);
+    } else {
+        window.addEventListener('load', function() { setTimeout(reveal, 30); });
+    }
+    setTimeout(reveal, 2000);
+
+    // ---------- Elements ----------
     var modal = document.getElementById('job-modal');
+    if (modal && modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
     var content = document.getElementById('job-modal-content');
     var csrfHolder = document.getElementById('csrf-holder');
     var csrfToken = csrfHolder ? csrfHolder.dataset.token : '';
+    var savePending = {};
+    var scrollY = 0;
+    var locked = false;
+
+    // ---------- Navbar offset: modal never goes under the navbar ----------
+    function updateModalTop() {
+        var nav = document.querySelector('header, .navbar, .main-nav, nav');
+        var h = 96;
+        if (nav) {
+            var r = nav.getBoundingClientRect();
+            if (r.bottom > 0 && r.top <= 5) h = Math.ceil(r.bottom);
+        }
+        document.documentElement.style.setProperty('--modal-top', h + 'px');
+    }
+    updateModalTop();
+    window.addEventListener('resize', updateModalTop);
+
+    // ---------- Mobile filters toggle ----------
+    var filtersToggle = document.getElementById('filters-toggle');
+    var filtersPanel = document.getElementById('filters-panel');
+    if (filtersToggle && filtersPanel) {
+        filtersToggle.addEventListener('click', function() {
+            var isHidden = filtersPanel.classList.toggle('hidden');
+            filtersToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+            var chevron = filtersToggle.querySelector('[data-chevron]');
+            if (chevron) chevron.classList.toggle('rotate-180', !isHidden);
+        });
+    }
 
     window.updateSort = function (value) {
         var url = new URL(window.location.href);
@@ -679,19 +1258,67 @@
         window.location.href = url.toString();
     };
 
+    // ---------- Scroll lock (safe against double lock / unlock) ----------
+    function lockScroll() {
+        if (locked) return;
+        locked = true;
+        scrollY = window.scrollY || window.pageYOffset || 0;
+        var s = document.body.style;
+        s.position = 'fixed';
+        s.top = '-' + scrollY + 'px';
+        s.left = '0';
+        s.right = '0';
+        s.width = '100%';
+    }
+    function unlockScroll() {
+        if (!locked) return;
+        locked = false;
+        var s = document.body.style;
+        s.position = '';
+        s.top = '';
+        s.left = '';
+        s.right = '';
+        s.width = '';
+        window.scrollTo(0, scrollY);
+    }
+
+    // Back/forward cache restore must never leave page hidden or locked
+    window.addEventListener('pageshow', function(e) {
+        if (e.persisted) {
+            revealed = false;
+            reveal();
+            if (modal.classList.contains('hidden')) { locked = true; unlockScroll(); }
+        }
+    });
+
+    // ---------- Modal ----------
     function openModal(jobId) {
         var tpl = document.getElementById('job-template-' + jobId);
         if (!tpl) return;
+
+        updateModalTop();
         content.innerHTML = '';
         content.appendChild(tpl.content.cloneNode(true));
+
+        // Templates are static, so re-sync saved/applied state from the card
+        var numId = String(jobId).split('-').pop();
+        var card = document.querySelector('[data-job-open="' + jobId + '"]');
+        if (card) {
+            var cardSave = card.querySelector('.job-save-btn');
+            if (cardSave) setSaved(numId, cardSave.dataset.saved === '1');
+            if (card.querySelector('.applied-chip-' + numId)) setApplied(numId);
+        }
+
+        lockScroll();
         modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        content.scrollTop = 0;
     }
 
     function closeModal() {
+        if (modal.classList.contains('hidden')) return;
         modal.classList.add('hidden');
         content.innerHTML = '';
-        document.body.style.overflow = '';
+        unlockScroll();
     }
 
     function postAction(url) {
@@ -713,7 +1340,7 @@
             btn.classList.add('bg-emerald-50', 'text-emerald-600', 'cursor-default');
         });
 
-        var tagWrap = document.getElementById('job-tags-' + jobId);
+        var tagWrap = document.getElementById('job-tags-job-' + jobId);
         if (tagWrap && !tagWrap.querySelector('.applied-chip-' + jobId)) {
             var chip = document.createElement('span');
             chip.className = 'applied-chip-' + jobId + ' text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 inline-flex items-center gap-1';
@@ -733,19 +1360,27 @@
                 btn.classList.toggle('bg-slate-50', !saved);
                 btn.classList.toggle('text-slate-500', !saved);
             } else {
+                // Card button: keep the SVG, only change the text node
+                var svg = btn.querySelector('svg');
                 btn.setAttribute('aria-label', saved ? 'Unsave job' : 'Save job');
                 btn.classList.toggle('text-blue-600', saved);
                 btn.classList.toggle('text-slate-400', !saved);
-                btn.textContent = saved ? ' Saved' : ' Save';
-                var svg = btn.querySelector('svg');
-                if (svg) {
-                    svg.setAttribute('fill', saved ? 'currentColor' : 'none');
-                    btn.prepend(svg);
+                if (svg) svg.setAttribute('fill', saved ? 'currentColor' : 'none');
+
+                var textNode = null;
+                btn.childNodes.forEach(function(n) {
+                    if (n.nodeType === 3 && n.nodeValue.trim() !== '') textNode = n;
+                });
+                if (textNode) {
+                    textNode.nodeValue = saved ? ' Saved' : ' Save';
+                } else {
+                    btn.appendChild(document.createTextNode(saved ? ' Saved' : ' Save'));
                 }
             }
         });
     }
 
+    // ---------- Clicks ----------
     document.addEventListener('click', function(e) {
         var applyBtn = e.target.closest('.job-apply-btn');
         if (applyBtn) {
@@ -761,11 +1396,32 @@
         if (saveBtn) {
             e.stopPropagation();
             var jobId2 = saveBtn.dataset.jobId;
+            if (savePending[jobId2]) return;
+            savePending[jobId2] = true;
+
             var nowSaved = saveBtn.dataset.saved !== '1';
             setSaved(jobId2, nowSaved);
-            postAction(saveBtn.dataset.saveUrl).catch(function() {
-                setSaved(jobId2, !nowSaved);
-            });
+
+            postAction(saveBtn.dataset.saveUrl)
+                .then(function(res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json().catch(function() { return null; });
+                })
+                .then(function(data) {
+                    if (data && typeof data.saved === 'boolean') setSaved(jobId2, data.saved);
+                })
+                .catch(function(err) {
+                    console.error('Save job failed:', err);
+                    setSaved(jobId2, !nowSaved);
+                    alert('Could not save this job. Please try again.');
+                })
+                .finally(function() { savePending[jobId2] = false; });
+            return;
+        }
+
+        // Close handlers BEFORE the card-open check so they always win
+        if (e.target.closest('#job-modal-close') || e.target.id === 'job-modal') {
+            closeModal();
             return;
         }
 
@@ -774,15 +1430,23 @@
             openModal(trigger.getAttribute('data-job-open'));
             return;
         }
-        if (e.target.closest('#job-modal-close') || e.target.id === 'job-modal') {
-            closeModal();
-        }
     });
 
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeModal();
     });
 
+    // Auto-open from ?open_job=ID (dashboard invitations / job alert emails)
+    var openJobId = new URLSearchParams(window.location.search).get('open_job');
+    if (openJobId) {
+        var jobTpl = document.getElementById('job-template-job-' + openJobId)
+            || document.querySelector('template[id^="job-template-"][id$="-' + openJobId + '"]');
+        if (jobTpl) {
+            openModal(jobTpl.id.replace('job-template-', ''));
+        }
+    }
+
+    // ---------- Project proposal form ----------
     document.addEventListener('submit', function(e) {
         var form = e.target.closest('.project-proposal-form');
         if (!form) return;
@@ -828,7 +1492,7 @@
 
             form.outerHTML = '<div class="w-full flex items-center gap-2 text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">' +
                 '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' +
-                'Proposal submitted — the employer will be in touch if you\'re shortlisted.</div>';
+                'Proposal submitted \u2014 the employer will be in touch if you\'re shortlisted.</div>';
 
             var tagWrap = document.getElementById('job-tags-project-' + projectId);
             if (tagWrap && !tagWrap.querySelector('.proposal-chip-' + projectId)) {

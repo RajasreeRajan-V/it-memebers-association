@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title','Terms of Service')
+@section('title','Terms of Service | Tech Leaders Network')
 
 @section('content')
 
@@ -174,7 +174,6 @@ body{ background:var(--legal-bg); }
 <!-- HERO -->
 <section class="legal-hero">
     <div class="container">
-       
         <h1>Terms of Service</h1>
         <p class="updated">Last updated: {{ now()->format('F j, Y') }}</p>
     </div>
@@ -204,9 +203,9 @@ body{ background:var(--legal-bg); }
             </div>
 
             <p>
-                These Terms of Service ("Terms") govern your access to and use of the Nexus
-                Association platform ("Nexus," "we," "us," or "our"). By creating an account or
-                otherwise using Nexus, you agree to be bound by these Terms. If you do not agree,
+                These Terms of Service ("Terms") govern your access to and use of the Tech Leaders
+                Network platform ("Tech Leaders Network," "we," "us," or "our"). By creating an account or
+                otherwise using Tech Leaders Network, you agree to be bound by these Terms. If you do not agree,
                 please do not use the platform.
             </p>
 
@@ -220,7 +219,7 @@ body{ background:var(--legal-bg); }
 
             <h2 id="eligibility"><span class="num">2</span> Eligibility &amp; Roles</h2>
             <p>
-                Nexus is open to individuals and organizations registering under one of six roles:
+                Tech Leaders Network is open to individuals and organizations registering under one of six roles:
                 Student, Employee, Employer, Freelancer, Investor, or Mentor. You must be at least 16
                 years old to register. You are responsible for selecting the role that accurately
                 reflects your intended use of the platform, and for keeping your account details
@@ -251,15 +250,15 @@ body{ background:var(--legal-bg); }
                 Employers are responsible for the accuracy of job and internship listings they post.
                 Freelancers are responsible for the accuracy of bids and portfolio content. Investors
                 and startups are responsible for the accuracy of pitch materials shared through the
-                platform. Nexus verifies listings for authenticity but does not guarantee employment,
+                platform. Tech Leaders Network verifies listings for authenticity but does not guarantee employment,
                 funding, or business outcomes.
             </p>
 
             <h2 id="payments"><span class="num">6</span> Payments &amp; Payouts</h2>
             <p>
-                Freelance payments made through Nexus are processed via our payment partners and
+                Freelance payments made through Tech Leaders Network are processed via our payment partners and
                 released to freelancers only after admin confirmation that agreed work has been
-                delivered. Nexus may charge a service fee on processed payments, which will be
+                delivered. Tech Leaders Network may charge a service fee on processed payments, which will be
                 disclosed at the time of the transaction. Members are responsible for any taxes
                 applicable to income earned through the platform.
             </p>
@@ -267,10 +266,10 @@ body{ background:var(--legal-bg); }
             <h2 id="content"><span class="num">7</span> Content &amp; Intellectual Property</h2>
             <p>
                 You retain ownership of the content you submit (profiles, listings, pitches, articles,
-                messages). By posting content on Nexus, you grant us a limited license to display,
+                messages). By posting content on Tech Leaders Network, you grant us a limited license to display,
                 store, and distribute it within the platform for the purpose of operating our
-                services. The Nexus name, logo, and platform design are the property of Nexus
-                Association and may not be used without permission.
+                services. The Tech Leaders Network name, logo, and platform design are the property of Tech Leaders Network
+                and may not be used without permission.
             </p>
 
             <h2 id="termination"><span class="num">8</span> Suspension &amp; Termination</h2>
@@ -282,7 +281,7 @@ body{ background:var(--legal-bg); }
 
             <h2 id="disclaimers"><span class="num">9</span> Disclaimers</h2>
             <p>
-                Nexus provides a platform for connection and does not guarantee the accuracy of every
+                Tech Leaders Network provides a platform for connection and does not guarantee the accuracy of every
                 member's claims, the outcome of any job application, freelance engagement, mentorship,
                 or investment. The platform is provided "as is" without warranties of any kind, to the
                 extent permitted by law.
@@ -290,7 +289,7 @@ body{ background:var(--legal-bg); }
 
             <h2 id="liability"><span class="num">10</span> Limitation of Liability</h2>
             <p>
-                To the maximum extent permitted by law, Nexus Association shall not be liable for any
+                To the maximum extent permitted by law, Tech Leaders Network shall not be liable for any
                 indirect, incidental, or consequential damages arising from your use of the platform,
                 including disputes between members, failed transactions, or reliance on listings or
                 pitches shared through the service.
@@ -306,7 +305,6 @@ body{ background:var(--legal-bg); }
             <h2 id="contact-us"><span class="num">12</span> Contact Us</h2>
             <p>
                 For questions about these Terms, please contact us at
-                <a href="mailto:info@nexus.com">info@nexus.com</a> or visit our
                 <a href="{{ route('contact') }}">Contact page</a>.
             </p>
 

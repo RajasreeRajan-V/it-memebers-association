@@ -36,6 +36,7 @@
 </div>
 
 <div class="card" style="padding:1.25rem;">
+    <div class="tln-table-scroll">
     <table class="table" style="width:100%;">
         <thead>
             <tr><th>Mentor</th><th>Student</th><th>Status</th><th>Sessions</th><th>Assigned</th><th>Actions</th></tr>
@@ -69,6 +70,7 @@
             @endforelse
         </tbody>
     </table>
+    </div>
     {{ $assignments->links() }}
 </div>
 @endsection

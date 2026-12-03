@@ -35,6 +35,7 @@
 
         <p style="color:var(--muted);margin:14px 0;line-height:1.6;">{{ $webinar->description }}</p>
 
+        <div class="tln-table-scroll">
         <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:0.9rem;">
             <tr>
                 <td style="padding:6px 0;color:var(--muted);width:140px;">Mentor</td>
@@ -61,6 +62,7 @@
                 </td>
             </tr>
         </table>
+        </div>
 
         @if($webinar->learning_outcomes)
             <h3 style="font-size:1rem;margin-bottom:8px;">What you'll learn</h3>
@@ -85,13 +87,13 @@
                     Attendance: {{ ucfirst($registration->attendance_status ?? 'registered') }}
                 </p>
 
-                @if($registration->attendance_status === 'attended')
+                @if($webinar->certificate_enabled && $registration->attendance_status === 'attended')
                     <a href="{{ route('employee.webinars.certificate', $webinar) }}" class="btn btn-primary" style="margin-top:10px;display:inline-block;">
                         🏆 Download Certificate
                     </a>
                 @endif
 
-                @if($webinar->resources->isNotEmpty())
+                @if($webinar->recording_enabled && $webinar->resources->isNotEmpty())
                     <div style="margin-top:16px;">
                         <h3 style="font-size:1rem;margin-bottom:10px;">Recording & Resources</h3>
                         @foreach($webinar->resources as $res)

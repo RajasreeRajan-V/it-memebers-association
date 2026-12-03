@@ -18,7 +18,7 @@ class MockInterviewController extends Controller
         $interviews = MockInterview::forStudent(Auth::id())
             ->with('mentor')
             ->latest()
-            ->paginate(10);
+            ->paginate(6);
 
         return view('students.mock-interviews.index', compact('interviews'));
     }

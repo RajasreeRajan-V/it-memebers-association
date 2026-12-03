@@ -1,0 +1,112 @@
+@extends('layouts.app')
+@section('title', $opportunity->title)
+
+@push('styles')
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    @include('investment.partials.styles')
+@endpush
+
+@section('content')
+@php $o = $opportunity; $base = $role . '.investments.'; @endphp
+
+<div class="inv-scope">
+<div class="inv-wrap">
+
+    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+    @if(session('error'))<div class="alert alert-error">{{ session('error') }}</div>@endif
+    @if($errors->any())<div class="alert alert-error">Please fix the highlighted problems and try again.</div>@endif
+
+    <div class="inv-head">
+        <div>
+            <h1>{{ $o->title }}</h1>
+            <p>
+                <span class="badge b-{{ $o->status }}">{{ $o->status_label }}</span>
+                <span class="meta">&nbsp;{{ $o->industry }} · {{ $o->stage_label }} · {{ $o->formatted_amount }}</span>
+            </p>
+        </div>
+        <div class="row">
+            <a class="btn btn-ghost" href="{{ route($base . 'index') }}">Back</a>
+            @if($o->status !== 'closed')
+                <a class="btn btn-ghost" href="{{ route($base . 'edit', $o) }}"><i class="fa-solid fa-pen"></i> Edit</a>
+            @endif
+            @if(in_array($o->status, ['draft', 'rejected']))
+                <form method="POST" action="{{ route($base . 'submit', $o) }}">@csrf<button class="btn">Submit for review</button></form>
+            @endif
+            @if(in_array($o->status, ['approved', 'pending']))
+                <form method="POST" action="{{ route($base . 'close', $o) }}" onsubmit="return confirm('Close this project? It will be hidden from investors.')">@csrf<button class="btn btn-danger">Close</button></form>
+            @endif
+            @if(in_array($o->status, ['draft', 'rejected', 'closed']))
+                <form method="POST" action="{{ route($base . 'destroy', $o) }}" onsubmit="return confirm('Delete permanently?')">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form>
+            @endif
+        </div>
+    </div>
+
+    @if($o->status === 'rejected' && $o->rejection_reason)
+        <div class="alert alert-error"><strong>Not approved:</strong> {{ $o->rejection_reason }}<br><span class="meta">Edit the project and submit it again.</span></div>
+    @elseif($o->status === 'pending')
+        <div class="alert alert-info">Under review by Tech Leaders Network. You will be able to see investor interest once it is published.</div>
+    @endif
+
+    <div class="card">
+        <h2>Details</h2>
+        <dl class="kv">
+            @if($o->startupProfile)<dt>Startup</dt><dd>{{ $o->startupProfile->startup_name }}</dd>@endif
+            <dt>Summary</dt><dd>{{ $o->summary }}</dd>
+            @if($o->problem)<dt>Problem solved</dt><dd>{{ $o->problem }}</dd>@endif
+            @if($o->business_model)<dt>Business model</dt><dd>{{ $o->business_model }}</dd>@endif
+            @if($o->target_customers)<dt>Target customers</dt><dd>{{ $o->target_customers }}</dd>@endif
+            <dt>Funding required</dt><dd>{{ $o->formatted_amount }}</dd>
+            <dt>Use of funds</dt><dd>{{ $o->funds_purpose }}</dd>
+            @if($o->traction)<dt>Traction</dt><dd>{{ $o->traction }}</dd>@endif
+            @if($o->website)<dt>Website</dt><dd><a href="{{ $o->website }}" target="_blank" rel="noopener">{{ $o->website }}</a></dd>@endif
+            <dt>Documents</dt>
+            <dd>
+                @if($o->pitch_deck_path)<a href="{{ route($base . 'documents.download', [$o, 'pitch_deck']) }}">Pitch deck</a>@else <span class="meta">No pitch deck</span>@endif
+                &nbsp;·&nbsp;
+                @if($o->confidential_document_path)<a href="{{ route($base . 'documents.download', [$o, 'confidential']) }}">Confidential documents</a>@else <span class="meta">No confidential file</span>@endif
+            </dd>
+        </dl>
+    </div>
+
+    <div class="card">
+        <h2>Investor interest ({{ $o->interests->count() }})</h2>
+        @forelse($o->interests as $i)
+            <div style="padding:12px 0;border-top:1px solid var(--line)">
+                <div class="row" style="justify-content:space-between">
+                    <div>
+                        <strong>{{ $i->investor->name ?? 'Investor' }}</strong>
+                        @if($i->investorProfile?->organization)<span class="meta"> · {{ $i->investorProfile->organization }}</span>@endif
+                        <span class="badge b-{{ $i->status }}">{{ ucfirst($i->status) }}</span>
+                    </div>
+                    <div class="meta">{{ $i->created_at->format('d M Y') }}</div>
+                </div>
+                @if($i->message)<p style="margin:6px 0">{{ $i->message }}</p>@endif
+                @if($i->status === 'accepted')
+                    <p class="meta" style="margin:4px 0">Introduction approved — investor contact: {{ $i->investor->email ?? '' }}</p>
+                @endif
+                @if($i->status === 'interested')
+                    <form method="POST" action="{{ route($base . 'interests.respond', [$o, $i]) }}" class="row">
+                        @csrf
+                        <input type="text" name="owner_response" placeholder="Optional note to the investor" style="max-width:320px">
+                        <button name="decision" value="accept" class="btn btn-ok btn-sm">Approve introduction</button>
+                        <button name="decision" value="decline" class="btn btn-danger btn-sm">Decline</button>
+                    </form>
+                @endif
+            </div>
+        @empty
+            <p class="meta">No investor has expressed interest yet.</p>
+        @endforelse
+    </div>
+
+    <div class="card">
+        <h2>Document &amp; information requests ({{ $o->documentRequests->count() }})</h2>
+        @forelse($o->documentRequests as $r)
+            <div style="padding:12px 0;border-top:1px solid var(--line)">
+                <strong>{{ $r->investor->name ?? 'Investor' }}</strong> asked for <strong>{{ $r->type_label }}</strong>
+                <span class="badge b-{{ $r->status }}">{{ ucfirst($r->status) }}</span>
+                @if($r->message)<p style="margin:6px 0">{{ $r->message }}</p>@endif
+                @if($r->status === 'pending')
+                    <form method="POST" action="{{ route($base . 'documents.respond', [$o, $r]) }}" class="row">
+                        @csrf
+                        <input type="text" name="owner_response" placeholder="Optional note" style="max-width:320px">
+                        <button name="decision" value="approve" class="btn btn-ok btn-sm">Approve</button>

@@ -4,6 +4,7 @@
     <h2>Sessions — {{ $assignment->mentor->name }} &amp; {{ $assignment->student->name }}</h2>
 </div>
 <div class="card" style="padding:1.25rem;">
+    <div class="tln-table-scroll">
     <table class="table" style="width:100%;">
         <thead><tr><th>Date</th><th>Mode</th><th>Status</th><th>Notes</th></tr></thead>
         <tbody>
@@ -19,5 +20,6 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 </div>
 @endsection

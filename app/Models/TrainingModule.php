@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TrainingModule extends Model
 {
-    protected $fillable = ['training_id', 'title', 'order'];
+    protected $fillable = ['training_id', 'title', 'objectives', 'order'];
 
     public function training(): BelongsTo
     {

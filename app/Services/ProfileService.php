@@ -192,9 +192,9 @@ class ProfileService
         foreach ($this->fileFieldsForRole($role) as $field) {
             if ($request->hasFile($field)) {
                 if ($registration->{$field}) {
-                    Storage::disk('public')->delete($registration->{$field});
+                    \App\Services\ImageOptimizer::deletePublicFile($registration->{$field});
                 }
-                $validated[$field] = $request->file($field)->store("registrations/{$role}", 'public');
+                $validated[$field] = \App\Services\ImageOptimizer::storeOptimized($request->file($field), "registrations/{$role}", 'public');
             } else {
                 // don't overwrite an existing file with null when nothing new was uploaded
                 unset($validated[$field]);
@@ -256,10 +256,10 @@ class ProfileService
             ?? $this->newRegistration($user, $role);
 
         if ($registration->profile_photo) {
-            Storage::disk('public')->delete($registration->profile_photo);
+            \App\Services\ImageOptimizer::deletePublicFile($registration->profile_photo);
         }
 
-        $path = $request->file('profile_photo')->store('avatars', 'public');
+        $path = \App\Services\ImageOptimizer::storeOptimized($request->file('profile_photo'), 'avatars', 'public');
         $registration->profile_photo = $path;
         $registration->save();
     }
@@ -278,6 +278,7 @@ class ProfileService
         ]);
 
         $user->update($validated);
+        Auth::setUser($user->fresh());
     }
 
     /**
@@ -338,6 +339,14 @@ class ProfileService
             'show_to_corporates' => $request->boolean('show_to_corporates'),
             'looking_for_jobs' => $request->boolean('looking_for_jobs'),
         ]);
+    }
+
+    public function profileStrengthFor($user): int
+    {
+        $role = strtolower($user->role ?? '');
+        $registration = $this->registrationFor($user, $role);
+
+        return $this->calculateProfileStrength($user, $role, $registration);
     }
 
     /**

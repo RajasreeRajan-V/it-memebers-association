@@ -17,6 +17,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 
 Route::get('/login', [LoginController::class, 'login'])->name('login');
 Route::post("/logout", [LoginController::class,'logout'])->name('logout');
@@ -35,9 +36,21 @@ Route::post('/do_registration', [RegistrationController::class, 'store'])->name(
 Route::get('/payment/{user}', [RegistrationController::class, 'showPayment'])->name('payment.show');
 Route::get('/payment/{user}/verify', [RegistrationController::class, 'verifyPayment'])->name('payment.verify');
 
-Route::middleware('member.auth')->get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::middleware('member.auth')->get('/profile', [ProfileController::class, 'profile'])->name('profile');
+Route::get('/registration/success/{user}', [RegistrationController::class, 'success'])
+    ->name('registration.success');
+    
+    
+Route::middleware('member.auth')->get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+
+Route::middleware('member.auth')->get(
+    '/student/dashboard',
+    [StudentDashboardController::class, 'index']
+)->name('student.dashboard');
+
+Route::middleware('member.auth')->get('/profile', [ProfileController::class, 'profile'])
+    ->name('profile');
 
 Route::middleware('member.auth')->group(function () {
  
@@ -83,7 +96,8 @@ Route::middleware('member.auth')->group(function () {
     ->name('password.update');
     
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-    ->name('password.email');
+        ->middleware('throttle:5,1')
+        ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
     ->name('password.reset');

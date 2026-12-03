@@ -2,246 +2,184 @@
 
 <header class="site-header">
 
-    <!-- =====================================================
-         ROW 1: LOGO / ACTIONS
-    ====================================================== -->
+    <!-- ROW 1: LOGO + ACTIONS -->
+    <div class="header-top">
+        <div class="header-wrap">
 
-    <div class="container header-top">
-
-        <!-- LOGO -->
-        <a href="{{ route('dashboard') }}" class="logo">
-
-            <span class="logo-mark" aria-hidden="true">
-
-                <img
-                    src="{{ asset('assets/img/logo1.png') }}"
-                    alt="Tech Leaders Network Logo"
-                >
-
-            </span>
-
-        </a>
-
-
-        <!-- HEADER ACTIONS -->
-        <div class="header-actions">
-
-           
-
-            <!-- Notifications -->
-            <a href="#" class="action-item">
-
-                <i class="fa-regular fa-bell"></i>
-
-                <span>Notifications</span>
-
-                <span class="pill-badge">12</span>
-
+            <!-- Logo -->
+            <a href="{{ route('dashboard') }}" class="logo" aria-label="Tech Leaders Network - Home">
+                <img src="{{ asset('assets/img/logo1.webp') }}" alt="Tech Leaders Network Logo">
             </a>
 
+            <!-- Actions: Articles, Notifications, Profile -->
+            <div class="header-actions">
 
-            <!-- SETTINGS -->
-            <div class="settings-menu-wrap">
+                <!-- Articles -->
+                <a href="{{ route('mentor.articles.index') }}"
+                   class="round-btn {{ request()->routeIs('mentor.articles.*') ? 'active' : '' }}"
+                   aria-label="Articles"
+                   title="Articles">
+                    <i class="fa-solid fa-newspaper"></i>
+                </a>
 
-                <button
-                    class="settings-top-btn"
-                    id="settingsTopBtn"
-                    type="button"
-                >
+                <!-- Notifications -->
+                <a href="{{ route('mentor.notifications.index') }}" class="round-btn" id="mentorBell" aria-label="Notifications" title="Notifications">
+                    <i class="fa-solid fa-bell"></i>
+                    @if(($unreadNotificationCount ?? 0) > 0)
+                        <span class="pill-badge" id="mentorBellCount">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
+                    @endif
+                </a>
 
-                    <span class="settings-icon-circle">
-
-                        <i class="fa-solid fa-gear"></i>
-
-                    </span>
-
-
-                    <span class="settings-top-label">
-                        Settings
-                    </span>
-
-
-                    <i
-                        class="fa-solid fa-chevron-down arrow"
-                        id="settingsTopArrow"
-                    ></i>
-
-                </button>
-
-
-                <!-- SETTINGS DROPDOWN -->
-                <div
-                    class="settings-top-dropdown"
-                    id="settingsTopDropdown"
-                >
-
-                    <!-- My Profile -->
-                    <a
-                        href="{{ route('profile') }}"
-                        class="settings-menu-item profile"
+                <!-- Profile dropdown -->
+                <div class="menu-wrap">
+                    <button
+                        class="profile-btn menu-trigger"
+                        id="profileBtn"
+                        type="button"
+                        aria-label="Profile"
+                        title="Profile"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                        aria-controls="profileDropdown"
                     >
+                        <span class="round-btn avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <i class="fa-solid fa-chevron-down arrow"></i>
+                    </button>
 
-                        <i class="fa-solid fa-user"></i>
+                    <div class="menu-dropdown" id="profileDropdown" role="menu">
 
-                        <span>My Profile</span>
+                        <a href="{{ route('profile') }}" class="dropdown-item" role="menuitem">
+                            <i class="fa-solid fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
 
-                    </a>
+                        <a href="{{ Route::has('password.change') ? route('password.change') : url('/change-password') }}"
+                           class="dropdown-item"
+                           role="menuitem">
+                            <i class="fa-solid fa-key"></i>
+                            <span>Change Password</span>
+                        </a>
 
+                        <div class="dropdown-divider" role="separator"></div>
 
-                    <!-- Logout -->
-                    <form
-                        method="POST"
-                        action="{{ route('membership-logout') }}"
-                    >
+                        <form method="POST" action="{{ route('membership-logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item logout" role="menuitem">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
 
-                        @csrf
-
-                        <button
-                            type="submit"
-                            class="settings-menu-item logout"
-                        >
-
-                            <i class="fa-solid fa-right-from-bracket"></i>
-
-                            <span>Logout</span>
-
-                        </button>
-
-                    </form>
-
+                    </div>
                 </div>
 
+                <!-- Mobile menu button -->
+                <button
+                    class="nav-toggle"
+                    id="navToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false"
+                    aria-controls="mainNav"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
             </div>
-
-
-            <!-- MOBILE MENU BUTTON -->
-            <button
-                class="nav-toggle"
-                id="navToggle"
-                type="button"
-                aria-label="Toggle navigation"
-                aria-expanded="false"
-            >
-
-                <span></span>
-                <span></span>
-                <span></span>
-
-            </button>
-
         </div>
-
     </div>
 
 
-    <!-- =====================================================
-         ROW 2: BLUE NAVIGATION
-    ====================================================== -->
+    <!-- ROW 2: BLUE NAVIGATION -->
+    <div class="header-bottom" id="headerBottom">
+        <div class="header-wrap">
 
-    <div class="header-bottom">
+            <nav class="main-nav" id="mainNav" aria-label="Primary">
 
-        <div class="container header-bottom-inner">
-
-            <nav
-                class="main-nav"
-                id="mainNav"
-                aria-label="Primary"
-            >
-
-                <!-- HOME -->
-                <a
-                    href="{{ route('mentor.dashboard') }}"
-                    class="{{ request()->routeIs('mentor.dashboard') ? 'active' : '' }}"
-                >
-
+                <a href="{{ route('mentor.dashboard') }}"
+                   class="{{ request()->routeIs('mentor.dashboard') ? 'active' : '' }}">
                     <i class="fa-solid fa-house"></i>
-
                     <span>Home</span>
-
                 </a>
 
-
-                <!-- MY MENTEES -->
-                <a
-                    href="{{ route('mentor.mentees.index') }}"
-                    class="{{ request()->routeIs('mentor.mentees.*') ? 'active' : '' }}"
-                >
-
+                <a href="{{ route('mentor.mentees.index') }}"
+                   class="{{ request()->routeIs('mentor.mentees.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-user-graduate"></i>
-
                     <span>My Mentees</span>
-
                 </a>
 
-
-                <!-- RESUME REVIEWS -->
-                <a
-                    href="{{ route('mentor.resume-reviews.index') }}"
-                    class="{{ request()->routeIs('mentor.resume-reviews.*') ? 'active' : '' }}"
-                >
-
+                <a href="{{ route('mentor.resume-reviews.index') }}"
+                   class="{{ request()->routeIs('mentor.resume-reviews.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-file-lines"></i>
-
                     <span>Resume Reviews</span>
-
                 </a>
 
+                <!-- Combined learning menu -->
+                <div class="nav-dropdown {{ request()->routeIs('mentor.webinars.*', 'mentor.workshops.*', 'mentor.trainings.*') ? 'active' : '' }}" id="learningNavDropdown">
 
-                <!-- WEBINARS -->
-                <a
-                    href="{{ route('mentor.webinars.index') }}"
-                    class="{{ request()->routeIs('mentor.webinars.*') ? 'active' : '' }}"
-                >
+                    <button class="nav-dropdown-trigger {{ request()->routeIs('mentor.webinars.*', 'mentor.workshops.*', 'mentor.trainings.*') ? 'active' : '' }}"
+                            type="button"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            aria-controls="learningNavMenu">
 
-                    <i class="fa-solid fa-video"></i>
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Learning &amp; Development</span>
+                        <i class="fa-solid fa-chevron-down nav-dropdown-arrow"></i>
+                    </button>
 
-                    <span>Webinars</span>
+                    <div class="nav-dropdown-menu" id="learningNavMenu">
 
-                </a>
+                        <a href="{{ route('mentor.webinars.index') }}"
+                           class="nav-dropdown-item {{ request()->routeIs('mentor.webinars.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-video"></i>
+                            <span>
+                                <strong>Webinars</strong>
+                                <small>Live and recorded online sessions</small>
+                            </span>
+                        </a>
 
+                        <a href="{{ route('mentor.workshops.index') }}"
+                           class="nav-dropdown-item {{ request()->routeIs('mentor.workshops.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                            <span>
+                                <strong>Workshops</strong>
+                                <small>Practical, hands-on learning</small>
+                            </span>
+                        </a>
 
-                <!-- TRAININGS -->
-                <a
-                    href="{{ route('mentor.trainings.index') }}"
-                    class="{{ request()->routeIs('mentor.trainings.*') ? 'active' : '' }}"
-                >
+                        <a href="{{ route('mentor.trainings.index') }}"
+                           class="nav-dropdown-item {{ request()->routeIs('mentor.trainings.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>
+                                <strong>Training Programs</strong>
+                                <small>Structured skill development</small>
+                            </span>
+                        </a>
 
-                    <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                </div>
 
-                    <span>Trainings</span>
-
-                </a>
-
-
-                <!-- MOCK INTERVIEWS -->
-                <a
-                    href="{{ route('mentor.mock-interviews.index') }}"
-                    class="{{ request()->routeIs('mentor.mock-interviews.*') ? 'active' : '' }}"
-                >
-
+                <a href="{{ route('mentor.mock-interviews.index') }}"
+                   class="{{ request()->routeIs('mentor.mock-interviews.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-comments"></i>
-
                     <span>Mock Interviews</span>
-
                 </a>
 
-
-                <!-- ARTICLES -->
-                <a
-                    href="{{ route('mentor.articles.index') }}"
-                    class="{{ request()->routeIs('mentor.articles.*') ? 'active' : '' }}"
-                >
-
-                    <i class="fa-solid fa-newspaper"></i>
-
-                    <span>Articles</span>
-
+                <!-- Events -->
+                <a href="{{ route('mentor.events.index') }}"
+                   class="{{ request()->routeIs('mentor.events.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Events</span>
                 </a>
 
             </nav>
 
         </div>
-
     </div>
 
 </header>
@@ -254,1013 +192,700 @@
 ========================================================= */
 
 .site-header {
-
-    background: #F7F9FF;
-
-    box-shadow: 0 2px 20px rgba(0, 0, 0, .06);
+    --brand: #3364d7;
+    --brand-dark: #2f57c9;
+    --soft-blue: #e9f0ff;
+    --soft-blue-hover: #dbe7ff;
+    --ink: #111827;
+    --ink-soft: #4b5563;
+    --line: rgba(17, 24, 39, .08);
 
     position: sticky;
-
     top: 0;
-
     z-index: 1000;
-
-    font-family:
-        "Inter",
-        "Segoe UI",
-        system-ui,
-        -apple-system,
-        sans-serif;
-
-    border-bottom: 1px solid rgba(0, 0, 0, .06);
-
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 16px rgba(17, 24, 39, .06);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-
-/* =========================================================
-   CONTAINER
-========================================================= */
-
-.site-header .container {
-
-    max-width: 1440px;
-
-    width: 100%;
-
-    margin: 0 auto;
-
-    padding: 0 32px;
-
+.site-header *,
+.site-header *::before,
+.site-header *::after {
     box-sizing: border-box;
+}
 
+.header-wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
 }
 
 
 /* =========================================================
-   HEADER TOP
+   ROW 1: LOGO + ACTIONS
 ========================================================= */
 
 .header-top {
-
-    max-width: 1650px;
-
-    width: 100%;
-
     height: 76px;
-
-    margin: 0 auto;
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 36px;
-
-    padding: 8px 40px;
-
-    box-sizing: border-box;
-
 }
 
-
-/* =========================================================
-   LOGO
-   Same style as Student Navbar
-========================================================= */
+.header-top .header-wrap {
+    height: 100%;
+    justify-content: space-between;
+    gap: 24px;
+}
 
 .logo {
-
     display: flex;
-
     align-items: center;
-
+    flex-shrink: 0;
+    height: 100%;
     text-decoration: none;
-
-    flex-shrink: 0;
-
-    height: 60px;
-
 }
 
-
-.logo-mark {
-
-    width: 175px;
-
-    height: 60px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: flex-start;
-
-    flex-shrink: 0;
-
-    overflow: visible;
-
-    border-radius: 8px;
-
-}
-
-
-.logo-mark img {
-
-    width: 175px;
-
-    height: 82px;
-
-    object-fit: contain;
-
+.logo img {
     display: block;
-
+    width: auto;
+    height: 70px;
+    max-width: 260px;
+    object-fit: contain;
 }
-
-
-/* =========================================================
-   HEADER ACTIONS
-========================================================= */
 
 .header-actions {
-
     display: flex;
-
     align-items: center;
-
-    gap: 34px;
-
-    flex-shrink: 0;
-
+    gap: 12px;
     margin-left: auto;
-
 }
 
 
 /* =========================================================
-   ACTION ITEMS
+   ROUND ICON BUTTONS (Articles, Bell, Avatar)
 ========================================================= */
 
-.action-item {
-
+.round-btn {
     position: relative;
-
-    display: flex;
-
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
     align-items: center;
-
-    gap: 9px;
-
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--soft-blue);
+    color: var(--brand);
+    font-size: 15px;
     text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
 
-    color: #374151;
+a.round-btn:hover,
+.profile-btn:hover .round-btn,
+.profile-btn[aria-expanded="true"] .round-btn {
+    background: var(--soft-blue-hover);
+}
 
-    font-size: .87rem;
+/* Articles active state */
+.header-actions a.round-btn.active {
+    background: var(--brand);
+    color: #fff;
+}
 
-    font-weight: 500;
+.header-actions a.round-btn.active:hover {
+    background: var(--brand-dark);
+    color: #fff;
+}
 
+.round-btn.avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
+
+.round-btn:focus-visible,
+.profile-btn:focus-visible,
+.dropdown-item:focus-visible,
+.nav-toggle:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+
+.main-nav > a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
 
 
-.action-item i {
-
-    font-size: 17px;
-
-    color: #4b5563;
-
-}
-
-
-.action-item:hover {
-
-    color: #3364d7;
-
-}
-
-
-.action-item:hover i {
-
-    color: #3364d7;
-
-}
-
-
-/* =========================================================
-   NOTIFICATION BADGE
-========================================================= */
+/* Notification badge */
 
 .pill-badge {
-
     position: absolute;
-
-    top: -8px;
-
-    right: -14px;
-
-    background: #3364d7;
-
+    top: -5px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    background: #ef4444;
     color: #fff;
-
-    font-size: .65rem;
-
+    font-size: .62rem;
     font-weight: 700;
-
-    min-width: 16px;
-
-    height: 16px;
-
-    border-radius: 50px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    padding: 0 4px;
-
+    line-height: 1;
 }
 
 
 /* =========================================================
-   SETTINGS
+   PROFILE DROPDOWN
 ========================================================= */
 
-.settings-menu-wrap {
-
+.menu-wrap {
     position: relative;
-
 }
 
-
-.settings-top-btn {
-
+.profile-btn {
     display: flex;
-
     align-items: center;
-
     gap: 10px;
-
+    padding: 0;
     border: none;
-
     background: transparent;
-
     cursor: pointer;
-
-    padding: 4px;
-
     font-family: inherit;
-
 }
 
-
-.settings-icon-circle {
-
-    width: 42px;
-
-    height: 42px;
-
-    border-radius: 50%;
-
-    background: #3364d7;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    color: #fff;
-
-    font-size: 16px;
-
-    flex-shrink: 0;
-
-}
-
-
-.settings-top-label {
-
-    font-weight: 600;
-
-    font-size: .9rem;
-
-    color: #111827;
-
-    white-space: nowrap;
-
-}
-
-
-.settings-top-btn .arrow {
-
-    font-size: 11px;
-
-    color: #9ca3af;
-
-    margin-left: 2px;
-
+.profile-btn .arrow {
+    font-size: 10px;
+    color: var(--brand);
     transition: transform .25s ease;
-
 }
 
-
-.settings-top-btn.open .arrow {
-
+.profile-btn[aria-expanded="true"] .arrow {
     transform: rotate(180deg);
-
 }
 
-
-/* =========================================================
-   SETTINGS DROPDOWN
-========================================================= */
-
-.settings-top-dropdown {
-
+.menu-dropdown {
     position: absolute;
-
-    right: 0;
-
     top: calc(100% + 12px);
-
-    width: 200px;
-
+    right: 0;
+    width: 190px;
+    padding: 6px;
     background: #fff;
-
+    border: 1px solid var(--line);
     border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(17, 24, 39, .16);
+    z-index: 1001;
 
-    box-shadow: 0 20px 50px rgba(0, 0, 0, .18);
-
-    display: none;
-
-    overflow: hidden;
-
-    z-index: 999;
-
-    border: 1px solid rgba(0, 0, 0, .08);
-
-    animation: slideDown .25s ease;
-
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
 }
 
-
-@keyframes slideDown {
-
-    from {
-
-        opacity: 0;
-
-        transform: translateY(-8px);
-
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform: translateY(0);
-
-    }
-
+.menu-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
-
-.settings-top-dropdown.show {
-
-    display: block;
-
-}
-
-
-/* =========================================================
-   SETTINGS MENU
-========================================================= */
-
-.settings-menu-item {
-
+.dropdown-item {
     display: flex;
-
     align-items: center;
-
-    gap: 10px;
-
+    gap: 12px;
     width: 100%;
-
-    padding: 12px 18px;
-
-    text-decoration: none;
-
-    color: #111827;
-
-    background: none;
-
+    padding: 10px 12px;
     border: none;
-
-    text-align: left;
-
-    cursor: pointer;
-
-    font-size: .87rem;
-
-    font-weight: 500;
-
+    border-radius: 9px;
+    background: none;
+    color: var(--ink);
     font-family: inherit;
-
-    transition: background .2s ease;
-
+    font-size: .88rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s ease;
 }
 
-
-.settings-menu-item i {
-
+.dropdown-item i {
     width: 16px;
-
     text-align: center;
-
-    color: #6b7280;
-
     font-size: 14px;
-
+    color: var(--ink-soft);
 }
 
-
-.settings-menu-item:hover {
-
-    background: rgba(0, 0, 0, .04);
-
+.dropdown-item:hover {
+    background: #f3f4f6;
 }
 
-
-/* PROFILE */
-
-.settings-menu-item.profile {
-
-    color: #1e3a8a;
-
-}
-
-
-.settings-menu-item.profile i {
-
-    color: #1e3a8a;
-
-    opacity: .85;
-
-}
-
-
-/* LOGOUT */
-
-.settings-menu-item.logout {
-
+.dropdown-item.logout,
+.dropdown-item.logout i {
     color: #dc2626;
-
-    border-top: 1px solid rgba(0, 0, 0, .06);
-
 }
 
-
-.settings-menu-item.logout i {
-
-    color: #dc2626;
-
-    opacity: .75;
-
+.dropdown-item.logout:hover {
+    background: rgba(220, 38, 38, .08);
 }
 
-
-.settings-menu-item.logout:hover {
-
-    background: rgba(220, 38, 38, .06);
-
+.dropdown-divider {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--line);
 }
 
 
 /* =========================================================
-   BLUE SECOND NAVBAR
+   ROW 2: BLUE NAV
 ========================================================= */
 
 .header-bottom {
-
-    width: 100%;
-
-    background: linear-gradient(
-        90deg,
-        #2f57c9,
-        #3364d7
-    );
-
-    padding: 0;
-
-    box-shadow:
-        inset 0 -1px 0 rgba(255, 255, 255, .08);
-
-    position: relative;
-
-    display: block;
-
+    background: linear-gradient(90deg, var(--brand-dark), var(--brand));
 }
 
-
-/* =========================================================
-   NAV INNER
-========================================================= */
-
-.header-bottom-inner {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
+.header-bottom .header-wrap {
     min-height: 52px;
-
+    justify-content: center;
 }
-
-
-/* =========================================================
-   MAIN NAV
-========================================================= */
 
 .main-nav {
-
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
-    gap: 10px;
-
     flex-wrap: wrap;
-
+    gap: 6px;
     width: 100%;
-
+    padding: 6px 0;
 }
-
-
-/* =========================================================
-   NAV LINKS
-========================================================= */
 
 .main-nav > a {
-
     display: flex;
-
     align-items: center;
-
-    justify-content: center;
-
-    gap: 7px;
-
-    text-decoration: none;
-
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    color: rgba(255, 255, 255, .88);
+    font-size: .86rem;
     font-weight: 500;
-
-    font-size: .85rem;
-
-    color: rgba(255, 255, 255, .82);
-
-    padding: 10px 16px;
-
-    margin: 5px 0;
-
+    text-decoration: none;
     white-space: nowrap;
-
-    position: relative;
-
-    border-radius: 8px;
-
-    transition:
-        background .2s ease,
-        color .2s ease;
-
+    transition: background .2s ease, color .2s ease;
 }
-
 
 .main-nav > a i {
-
     font-size: 13px;
-
-    color: rgba(255, 255, 255, .65);
-
+    color: rgba(255, 255, 255, .7);
 }
-
 
 .main-nav > a:hover {
-
+    background: rgba(255, 255, 255, .15);
     color: #fff;
-
-    background: rgba(255, 255, 255, .14);
-
 }
-
 
 .main-nav > a:hover i {
-
     color: #fff;
-
 }
-
-
-/* =========================================================
-   ACTIVE NAV
-========================================================= */
 
 .main-nav > a.active {
-
-    color: #1f2937;
-
-    font-weight: 600;
-
     background: #fff;
-
+    color: var(--brand);
+    font-weight: 600;
 }
 
-
 .main-nav > a.active i {
-
-    color: #3364d7;
-
+    color: var(--brand);
 }
 
 
 /* =========================================================
-   MOBILE NAV BUTTON
+   LEARNING & DEVELOPMENT DROPDOWN
+========================================================= */
+
+.nav-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.nav-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: rgba(255, 255, 255, .9);
+    font-family: inherit;
+    font-size: .86rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.nav-dropdown-trigger > i:first-child {
+    color: rgba(255, 255, 255, .75);
+    font-size: 13px;
+}
+
+.nav-dropdown-trigger:hover,
+.nav-dropdown-trigger[aria-expanded="true"] {
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+}
+
+.nav-dropdown-trigger.active {
+    background: #fff;
+    color: var(--brand);
+    font-weight: 600;
+}
+
+.nav-dropdown-trigger.active > i:first-child {
+    color: var(--brand);
+}
+
+.nav-dropdown-arrow {
+    margin-left: 1px;
+    font-size: 9px !important;
+    transition: transform .2s ease;
+}
+
+.nav-dropdown-trigger[aria-expanded="true"] .nav-dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 1100;
+    display: none;
+    width: 320px;
+    padding: 10px;
+    border: 1px solid #e3eaf5;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 16px 38px rgba(15, 35, 75, .18);
+}
+
+.nav-dropdown.open .nav-dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nav-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border: 0;
+    border-radius: 11px;
+    color: #334155 !important;
+    text-decoration: none !important;
+    transition: background .15s ease, color .15s ease;
+}
+
+.nav-dropdown-item > i {
+    display: flex;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eff5ff;
+    color: var(--brand);
+    font-size: 15px;
+}
+
+.nav-dropdown-item span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nav-dropdown-item strong {
+    color: #24344d;
+    font-size: .88rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.nav-dropdown-item small {
+    color: #8491a5;
+    font-size: .75rem;
+    line-height: 1.45;
+}
+
+.nav-dropdown-item:hover,
+.nav-dropdown-item.active {
+    background: #f1f6ff;
+}
+
+.nav-dropdown-item.active strong {
+    color: var(--brand);
+}
+
+.nav-dropdown-item:focus-visible,
+.nav-dropdown-trigger:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   MOBILE MENU BUTTON
 ========================================================= */
 
 .nav-toggle {
-
     display: none;
-
     flex-direction: column;
-
     align-items: center;
-
     justify-content: center;
-
     gap: 5px;
-
-    background: none;
-
+    width: 38px;
+    height: 38px;
     border: none;
-
+    border-radius: 50%;
+    background: var(--soft-blue);
     cursor: pointer;
-
-    padding: 6px;
-
-    width: 40px;
-
-    height: 40px;
-
 }
 
-
 .nav-toggle span {
-
     display: block;
-
-    width: 22px;
-
+    width: 16px;
     height: 2px;
-
-    background: #374151;
-
     border-radius: 2px;
+    background: var(--brand);
+    transition: transform .25s ease, opacity .2s ease;
+}
 
+.nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
 }
 
 
 /* =========================================================
-   TABLET
+   RESPONSIVE
 ========================================================= */
 
 @media (max-width: 1100px) {
 
     .main-nav {
-
-        gap: 4px;
-
+        gap: 2px;
     }
 
-
-    .main-nav > a {
-
-        padding: 10px 11px;
-
+    .main-nav > a,
+    .nav-dropdown-trigger {
+        padding: 9px 11px;
         font-size: .82rem;
-
-    }
-
-
-    .header-actions {
-
-        gap: 20px;
-
     }
 
 }
-
-
-/* =========================================================
-   SMALL TABLET
-========================================================= */
 
 @media (max-width: 900px) {
 
-    .action-item span:not(.pill-badge) {
-
-        display: none;
-
+    .header-wrap {
+        padding: 0 20px;
     }
 
-
-    .settings-top-label {
-
-        display: none;
-
-    }
-
-
-    .header-actions {
-
-        gap: 16px;
-
-    }
-
-
-    .logo-mark {
-
-        width: 150px;
-
-    }
-
-
-    .logo-mark img {
-
-        width: 150px;
-
-    }
-
-
-    .main-nav {
-
-        gap: 2px;
-
-    }
-
-
-    .main-nav > a {
-
-        padding: 10px 9px;
-
+    .main-nav > a,
+    .nav-dropdown-trigger {
+        padding: 9px 9px;
+        gap: 6px;
         font-size: .78rem;
-
     }
 
 }
-
-
-/* =========================================================
-   MOBILE
-========================================================= */
 
 @media (max-width: 768px) {
 
     .header-top {
-
-        height: 70px;
-
-        flex-wrap: wrap;
-
-        gap: 16px;
-
-        padding: 8px 32px;
-
-    }
-
-
-    /* Mobile Logo */
-
-    .logo {
-
-        height: 54px;
-
-    }
-
-
-    .logo-mark {
-
-        width: 140px;
-
-        height: 54px;
-
-    }
-
-
-    .logo-mark img {
-
-        width: 140px;
-
         height: 68px;
-
     }
 
-
-    /* Hamburger */
+    .logo img {
+        height: 58px;
+        max-width: 210px;
+    }
 
     .nav-toggle {
-
         display: flex;
-
     }
-
-
-    /* Hide blue navbar */
 
     .header-bottom {
-
         display: none;
-
-        padding: 0;
-
     }
-
-
-    /* Show blue navbar */
 
     .header-bottom.open {
-
         display: block;
-
+        max-height: calc(100vh - 68px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        border-top: 1px solid rgba(255, 255, 255, .15);
     }
 
-
-    .header-bottom-inner {
-
-        display: block;
-
-        min-height: auto;
-
-        padding: 8px 32px;
-
+    .header-bottom .header-wrap {
+        min-height: 0;
     }
-
 
     .main-nav {
-
-        width: 100%;
-
         flex-direction: column;
-
         align-items: stretch;
-
-        justify-content: flex-start;
-
+        flex-wrap: nowrap;
         gap: 2px;
-
-        padding: 0;
-
+        padding: 10px 0;
     }
 
-
-    .main-nav > a {
-
+    .main-nav > a,
+    .nav-dropdown-trigger {
         width: 100%;
-
-        margin: 2px 0;
-
-        padding: 12px 16px;
-
+        min-height: 46px;
+        padding: 12px 14px;
+        gap: 12px;
+        font-size: .92rem;
         justify-content: flex-start;
+    }
 
-        box-sizing: border-box;
+    .main-nav > a i,
+    .nav-dropdown-trigger > i:first-child {
+        width: 18px;
+        text-align: center;
+        font-size: 15px;
+    }
 
+    .nav-dropdown {
+        display: block;
+        width: 100%;
+    }
+
+    .nav-dropdown-trigger {
+        display: flex;
+    }
+
+    .nav-dropdown-arrow {
+        margin-left: auto;
+    }
+
+    .nav-dropdown-menu {
+        position: static;
+        width: 100%;
+        margin: 4px 0 8px;
+        padding: 8px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .10);
+        box-shadow: none;
+    }
+
+    .nav-dropdown-item {
+        padding: 12px;
+    }
+
+    .nav-dropdown-item strong {
+        color: #fff;
+    }
+
+    .nav-dropdown-item small {
+        color: rgba(255, 255, 255, .72);
+    }
+
+    .nav-dropdown-item:hover,
+    .nav-dropdown-item.active {
+        background: rgba(255, 255, 255, .16);
+    }
+
+    .nav-dropdown-item.active strong {
+        color: #fff;
+    }
+
+    .nav-dropdown-item > i {
+        background: rgba(255, 255, 255, .17);
+        color: #fff;
     }
 
 }
 
-
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
 
 @media (max-width: 480px) {
 
-    .header-top {
-
-        height: 64px;
-
-        padding: 8px 16px;
-
-        gap: 12px;
-
+    .header-wrap {
+        padding: 0 14px;
     }
-
-
-    /* Logo */
-
-    .logo {
-
-        height: 50px;
-
-    }
-
-
-    .logo-mark {
-
-        width: 125px;
-
-        height: 50px;
-
-    }
-
-
-    .logo-mark img {
-
-        width: 125px;
-
-        height: 62px;
-
-    }
-
-
-    /* Actions */
 
     .header-actions {
-
-        gap: 12px;
-
+        gap: 8px;
     }
 
-
-    /* Settings */
-
-    .settings-icon-circle {
-
-        width: 38px;
-
-        height: 38px;
-
+    .round-btn,
+    .nav-toggle {
+        width: 34px;
+        height: 34px;
         font-size: 14px;
-
     }
 
-
-    /* Mobile navbar */
-
-    .header-bottom-inner {
-
-        padding: 8px 16px;
-
+    .round-btn.avatar {
+        width: 36px;
+        height: 36px;
     }
 
+    .profile-btn {
+        gap: 6px;
+    }
 
-    .main-nav > a {
+    .menu-dropdown {
+        width: 180px;
+    }
 
-        padding: 11px 14px;
-
-        font-size: .84rem;
-
+    .logo img {
+        height: 52px;
+        max-width: 160px;
     }
 
 }
 
 
-/* =========================================================
-   VERY SMALL MOBILE
-========================================================= */
-
 @media (max-width: 360px) {
 
-    .logo-mark {
-
-        width: 110px;
-
-    }
-
-
-    .logo-mark img {
-
-        width: 110px;
-
-    }
-
-
     .header-actions {
-
-        gap: 8px;
-
+        gap: 6px;
     }
 
+    .profile-btn .arrow {
+        display: none;
+    }
 
-    .nav-toggle {
+    .logo img {
+        height: 46px;
+        max-width: 120px;
+    }
 
-        width: 36px;
+}
 
-        height: 36px;
 
+@media (prefers-reduced-motion: reduce) {
+
+    .site-header * {
+        transition: none !important;
     }
 
 }
@@ -1272,130 +897,223 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    /* ---------------------------------------------
+       PROFILE DROPDOWN
+    --------------------------------------------- */
 
-    /* =====================================================
-       SETTINGS DROPDOWN
-    ===================================================== */
+    var triggers = document.querySelectorAll('.menu-trigger');
 
-    const settingsTopBtn =
-        document.getElementById('settingsTopBtn');
+    function closeAllMenus(except) {
+        triggers.forEach(function (btn) {
+            if (btn === except) return;
 
-    const settingsTopDropdown =
-        document.getElementById('settingsTopDropdown');
+            var menu = document.getElementById(btn.getAttribute('aria-controls'));
 
+            if (menu) menu.classList.remove('show');
 
-    if (settingsTopBtn && settingsTopDropdown) {
+            btn.setAttribute('aria-expanded', 'false');
+        });
+    }
 
-        settingsTopBtn.addEventListener('click', function (e) {
+    triggers.forEach(function (btn) {
+
+        var menu = document.getElementById(btn.getAttribute('aria-controls'));
+
+        if (!menu) return;
+
+        btn.addEventListener('click', function (e) {
 
             e.stopPropagation();
 
-            settingsTopDropdown.classList.toggle('show');
+            closeAllMenus(btn);
 
-            settingsTopBtn.classList.toggle('open');
+            var isOpen = menu.classList.toggle('show');
+
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 
         });
+
+    });
+
+    // Click outside closes the dropdown
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.menu-wrap')) closeAllMenus();
+    });
+
+    // Escape closes the dropdown
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAllMenus();
+    });
+
+
+    /* ---------------------------------------------
+       LEARNING & DEVELOPMENT DROPDOWN
+    --------------------------------------------- */
+
+    var learningDropdown = document.getElementById('learningNavDropdown');
+
+    if (learningDropdown) {
+
+        var learningTrigger = learningDropdown.querySelector('.nav-dropdown-trigger');
+
+        if (learningTrigger) {
+
+            learningTrigger.addEventListener('click', function (e) {
+
+                e.stopPropagation();
+
+                var isOpen = learningDropdown.classList.toggle('open');
+
+                learningTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+            });
+
+            document.addEventListener('click', function (e) {
+
+                if (!learningDropdown.contains(e.target)) {
+
+                    learningDropdown.classList.remove('open');
+
+                    learningTrigger.setAttribute('aria-expanded', 'false');
+
+                }
+
+            });
+
+            document.addEventListener('keydown', function (e) {
+
+                if (e.key === 'Escape') {
+
+                    learningDropdown.classList.remove('open');
+
+                    learningTrigger.setAttribute('aria-expanded', 'false');
+
+                    learningTrigger.focus();
+
+                }
+
+            });
+
+        }
 
     }
 
 
-    /* =====================================================
-       CLOSE SETTINGS WHEN CLICKING OUTSIDE
-    ===================================================== */
+    /* ---------------------------------------------
+       MOBILE NAVIGATION
+    --------------------------------------------- */
 
-    document.addEventListener('click', function (e) {
+    var navToggle = document.getElementById('navToggle');
+    var headerBottom = document.getElementById('headerBottom');
 
-        if (
-            settingsTopDropdown &&
-            settingsTopBtn &&
-            !settingsTopDropdown.contains(e.target) &&
-            !settingsTopBtn.contains(e.target)
-        ) {
+    function closeMobileNav() {
 
-            settingsTopDropdown.classList.remove('show');
+        if (!headerBottom || !navToggle) return;
 
-            settingsTopBtn.classList.remove('open');
+        headerBottom.classList.remove('open');
+
+        navToggle.setAttribute('aria-expanded', 'false');
+
+        var learningMenu = document.getElementById('learningNavDropdown');
+
+        if (learningMenu) {
+
+            learningMenu.classList.remove('open');
+
+            var learningButton = learningMenu.querySelector('.nav-dropdown-trigger');
+
+            if (learningButton) {
+                learningButton.setAttribute('aria-expanded', 'false');
+            }
 
         }
 
-    });
-
-
-    /* =====================================================
-       MOBILE NAVIGATION
-    ===================================================== */
-
-    const navToggle =
-        document.getElementById('navToggle');
-
-    const headerBottom =
-        document.querySelector('.header-bottom');
-
+    }
 
     if (navToggle && headerBottom) {
 
         navToggle.addEventListener('click', function () {
 
-            const isOpen =
-                headerBottom.classList.toggle('open');
+            var isOpen = headerBottom.classList.toggle('open');
 
+            navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 
-            navToggle.setAttribute(
-                'aria-expanded',
-                isOpen ? 'true' : 'false'
-            );
+        });
+
+        document.querySelectorAll('.main-nav a').forEach(function (link) {
+
+            link.addEventListener('click', function () {
+
+                if (window.innerWidth <= 768) closeMobileNav();
+
+            });
+
+        });
+
+        window.addEventListener('resize', function () {
+
+            if (window.innerWidth > 768) closeMobileNav();
+
+        });
+
+        document.addEventListener('click', function (e) {
+
+            if (window.innerWidth <= 768 && !e.target.closest('.site-header')) {
+                closeMobileNav();
+            }
 
         });
 
     }
 
 
-    /* =====================================================
-       CLOSE MOBILE NAV AFTER CLICK
-    ===================================================== */
+    /* ---------------------------------------------
+       LIVE NOTIFICATION COUNT (every 60s)
+    --------------------------------------------- */
 
-    const navLinks =
-        document.querySelectorAll('.main-nav a');
+    setInterval(function () {
 
+        fetch("{{ route('mentor.notifications.count') }}", {
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
 
-    navLinks.forEach(function (link) {
+        .then(function (r) {
+            return r.json();
+        })
 
-        link.addEventListener('click', function () {
+        .then(function (d) {
 
-            if (window.innerWidth <= 768) {
+            var badge = document.getElementById('mentorBellCount');
 
-                headerBottom.classList.remove('open');
+            if (d.count > 0) {
 
-                navToggle?.setAttribute(
-                    'aria-expanded',
-                    'false'
-                );
+                if (!badge) {
+
+                    badge = document.createElement('span');
+
+                    badge.className = 'pill-badge';
+
+                    badge.id = 'mentorBellCount';
+
+                    document.getElementById('mentorBell').appendChild(badge);
+
+                }
+
+                badge.textContent = d.count > 99 ? '99+' : d.count;
+
+            } else if (badge) {
+
+                badge.remove();
 
             }
 
-        });
+        })
 
-    });
+        .catch(function () {});
 
-
-    /* =====================================================
-       RESET MOBILE NAV ON DESKTOP
-    ===================================================== */
-
-    window.addEventListener('resize', function () {
-
-        if (window.innerWidth > 768) {
-
-            headerBottom.classList.remove('open');
-
-            navToggle?.setAttribute(
-                'aria-expanded',
-                'false'
-            );
-
-        }
-
-    });
+    }, 60000);
 
 });
 

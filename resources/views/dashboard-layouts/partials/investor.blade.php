@@ -37,7 +37,7 @@
             <div class="hero-blob"></div>
             <div class="hero-dots"></div>
             <div class="hero-card">
-                <img src="{{ asset('assets/img/hero-team.png') }}" alt="About Tech Leaders Network">
+                <img src="{{ asset('assets/img/hero-team.webp') }}" alt="About Tech Leaders Network">
             </div>
         </div>
 

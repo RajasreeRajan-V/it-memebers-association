@@ -8,1161 +8,388 @@
 
 @section('content')
 
+@php
+    // An event stays visible until its END time, so students can still join while it runs.
+    $isStillAvailable = fn ($event) => ! $event->has_ended;
+
+    $visibleEvents = collect($events->items())->filter($isStillAvailable)->values();
+@endphp
+
 <style>
     :root {
-        --event-primary: #3376F2;
-        --event-primary-dark: #245ED1;
-        --event-purple: #7C4DFF;
-        --event-bg: #F6F8FC;
-        --event-card: #FFFFFF;
-        --event-text: #172033;
-        --event-muted: #6B7280;
-        --event-border: #E6EAF0;
-        --event-success: #16A34A;
-        --event-warning: #F59E0B;
-        --event-danger: #EF4444;
-        --event-shadow: 0 8px 28px rgba(31, 41, 55, 0.07);
-    }
-
-    .events-page {
-        background: var(--event-bg);
-        min-height: calc(100vh - 80px);
-        padding: 34px 0 60px;
-    }
-
-    .events-container {
-        width: min(1320px, calc(100% - 40px));
-        margin: 0 auto;
-    }
-
-    /* =========================
-       HERO (unchanged)
-    ========================= */
-
-    .events-hero {
-        background: #FFFFFF;
-        border: 1px solid var(--event-border);
-        border-radius: 24px;
-        padding: 44px 46px;
-        position: relative;
-        overflow: hidden;
-        margin-bottom: 28px;
-        box-shadow: var(--event-shadow);
-    }
-
-    .hero-grid {
-        position: relative;
-        z-index: 2;
-        display: grid;
-        grid-template-columns: 1.15fr 1fr;
-        gap: 30px;
-        align-items: center;
-    }
-
-    .hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #EAF1FF;
-        color: var(--event-primary);
-        border: 1px solid #D9E6FF;
-        padding: 7px 15px;
-        border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 700;
-        margin-bottom: 18px;
-    }
-
-    .hero-title {
-        font-size: 36px;
-        line-height: 1.18;
-        font-weight: 800;
-        margin: 0 0 14px;
-        letter-spacing: -0.6px;
-        color: var(--event-text);
-    }
-
-    .hero-title span {
-        display: block;
-        background: linear-gradient(90deg, var(--event-primary), var(--event-purple));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
-
-    .hero-text {
-        margin: 0 0 26px;
-        font-size: 15px;
-        line-height: 1.75;
-        color: var(--event-muted);
-        max-width: 480px;
-    }
-
-    .hero-actions {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    .hero-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-        font-size: 14px;
-        font-weight: 700;
-        padding: 13px 22px;
-        border-radius: 12px;
-        transition: 0.2s ease;
-    }
-
-    .hero-btn-primary {
-        background: var(--event-primary);
-        color: #fff;
-        box-shadow: 0 10px 22px rgba(51,118,242,0.24);
-    }
-
-    .hero-btn-primary:hover {
-        background: var(--event-primary-dark);
-        color: #fff;
-        transform: translateY(-1px);
-    }
-
-    .hero-btn-outline {
-        background: #fff;
-        color: var(--event-text);
-        border: 1px solid #DDE3EC;
-    }
-
-    .hero-btn-outline:hover {
-        border-color: var(--event-primary);
-        color: var(--event-primary);
-    }
-
-    .hero-right {
-        display: flex;
-        align-items: center;
-        gap: 26px;
-    }
-
-    .hero-visual {
-        position: relative;
-        width: 170px;
-        height: 190px;
-        flex-shrink: 0;
-    }
-
-    .hero-visual-circle {
-        position: absolute;
-        top: 0;
-        left: 10px;
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #EAF1FF, #F3EEFF);
-    }
-
-    .hero-visual-card {
-        position: absolute;
-        left: 34px;
-        top: 46px;
-        width: 108px;
-        height: 130px;
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 14px 30px rgba(31,41,55,0.13);
-        padding: 16px 14px;
-    }
-
-    .hero-visual-dot {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: #DCE8FF;
-        margin-bottom: 12px;
-    }
-
-    .hero-visual-line {
-        height: 6px;
-        border-radius: 4px;
-        background: #EEF1F6;
-        margin-bottom: 8px;
-    }
-
-    .hero-visual-line.w-80 { width: 80%; }
-    .hero-visual-line.w-60 { width: 60%; }
-    .hero-visual-line.w-40 { width: 40%; }
-
-    .hero-visual-badge {
-        position: absolute;
-        right: -10px;
-        bottom: 18px;
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        background: var(--event-primary);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        box-shadow: 0 8px 16px rgba(51,118,242,0.30);
-    }
-
-    .hero-visual-check {
-        position: absolute;
-        top: 8px;
-        right: 4px;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: #E9FBF0;
-        border: 1px solid #CFF5DC;
-        color: var(--event-success);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 15px;
-    }
-
-    .hero-features {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-    }
-
-    .hero-feature-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-    }
-
-    .hero-feature-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 11px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-
-    .hero-feature-icon.icon-blue { background: #EAF1FF; color: var(--event-primary); }
-    .hero-feature-icon.icon-purple { background: #F3EEFF; color: var(--event-purple); }
-    .hero-feature-icon.icon-green { background: #E9FBF0; color: var(--event-success); }
-
-    .hero-feature-title {
-        font-size: 13.5px;
-        font-weight: 700;
-        color: var(--event-text);
-        margin-bottom: 2px;
-    }
-
-    .hero-feature-text {
-        font-size: 12px;
-        color: var(--event-muted);
-        line-height: 1.5;
-    }
-
-    /* =========================
-       STAT CARDS (unchanged)
-    ========================= */
-
-    .event-stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-        margin-bottom: 28px;
-    }
-
-    .event-stat-card {
-        background: var(--event-card);
-        border: 1px solid var(--event-border);
-        border-radius: 18px;
-        padding: 21px 22px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        box-shadow: var(--event-shadow);
-    }
-
-    .stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #EEF4FF;
-        color: var(--event-primary);
-        font-size: 21px;
-        flex-shrink: 0;
-    }
-
-    .stat-value {
-        font-size: 24px;
-        line-height: 1;
-        font-weight: 700;
-        color: var(--event-text);
-        margin-bottom: 5px;
-    }
-
-    .stat-label {
-        font-size: 13px;
-        color: var(--event-muted);
-        font-weight: 500;
-    }
-
-    /* =========================
-       NEW: SIDEBAR FILTER
-       (styled after employees portal filter panel)
-    ========================= */
-
-    .events-body-grid {
-        display: grid;
-        grid-template-columns: 272px 1fr;
-        gap: 22px;
-        align-items: start;
-    }
-
-    .filter-sidebar {
-        background: #fff;
-        border: 1px solid var(--event-border);
-        border-radius: 18px;
-        padding: 20px;
-        box-shadow: var(--event-shadow);
-        position: sticky;
-        top: 20px;
-    }
-
-    .filter-sidebar-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid var(--event-border);
-        margin-bottom: 14px;
-    }
-
-    .filter-sidebar-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--event-text);
-    }
-
-    .filter-clear-link {
-        font-size: 12.5px;
-        font-weight: 600;
-        color: var(--event-primary);
-        text-decoration: none;
-    }
-
-    .filter-clear-link:hover {
-        text-decoration: underline;
-    }
-
-    .filter-block {
-        padding: 15px 0;
-        border-bottom: 1px solid #F0F2F6;
-    }
-
-    .filter-block:last-of-type {
-        border-bottom: none;
-        padding-bottom: 4px;
-    }
-
-    .filter-block-label {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: #9AA3B2;
-        margin-bottom: 10px;
-    }
-
-    .filter-search-input {
-        width: 100%;
-        height: 40px;
-        border: 1px solid #DDE3EC;
-        border-radius: 9px;
-        padding: 0 12px;
-        font-size: 13px;
-        color: var(--event-text);
-        outline: none;
-        transition: 0.2s ease;
-    }
-
-    .filter-search-input:focus {
-        border-color: var(--event-primary);
-        box-shadow: 0 0 0 3px rgba(51,118,242,0.10);
-    }
-
-    .filter-options {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .filter-radio-option {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 9px;
-        border-radius: 9px;
-        font-size: 13px;
-        color: #4B5563;
-        cursor: pointer;
-        transition: 0.15s ease;
-    }
-
-    .filter-radio-option:hover {
-        background: #F6F8FC;
-    }
-
-    .filter-radio-option.active {
-        background: #EAF1FF;
-        color: var(--event-primary);
-        font-weight: 600;
-    }
-
-    .filter-radio-option input {
-        accent-color: var(--event-primary);
-        width: 15px;
-        height: 15px;
-        flex-shrink: 0;
-    }
-
-    .filter-apply-btn {
-        width: 100%;
-        height: 42px;
-        border: 0;
-        border-radius: 10px;
-        background: var(--event-primary);
-        color: #fff;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        margin-top: 8px;
-        transition: 0.2s ease;
-    }
-
-    .filter-apply-btn:hover {
-        background: var(--event-primary-dark);
-        transform: translateY(-1px);
-    }
-
-    /* =========================
-       SECTION HEADER
-    ========================= */
-
-    .section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 15px;
-        margin-bottom: 16px;
-    }
-
-    .section-heading {
-        margin: 0;
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--event-text);
-    }
-
-    .section-subtitle {
-        margin: 4px 0 0;
-        font-size: 13px;
-        color: var(--event-muted);
-    }
-
-    .sort-inline {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-    }
-
-    .sort-inline label {
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--event-muted);
-    }
-
-    .sort-inline select {
-        height: 38px;
-        border: 1px solid #DDE3EC;
-        border-radius: 9px;
-        padding: 0 10px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--event-text);
-        background: #fff;
-        outline: none;
-    }
-
-    /* =========================
-       NEW: EVENT LIST CARDS
-       (styled after employees portal list rows)
-    ========================= */
-
-    .events-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .event-list-card {
-        background: #fff;
-        border: 1px solid var(--event-border);
-        border-radius: 16px;
-        padding: 16px;
-        box-shadow: var(--event-shadow);
-        transition: 0.2s ease;
-    }
-
-    .event-list-card:hover {
-        border-color: #C9D6EE;
-        transform: translateY(-2px);
-        box-shadow: 0 12px 28px rgba(31,41,55,0.10);
-    }
-
-    .event-list-inner {
-        display: flex;
-        align-items: flex-start;
-        gap: 14px;
-    }
-
-    .event-list-thumb {
-        width: 64px;
-        height: 64px;
-        border-radius: 12px;
-        object-fit: cover;
-        flex-shrink: 0;
-        background: #EEF4FF;
-    }
-
-    .event-list-thumb-placeholder {
-        width: 64px;
-        height: 64px;
-        border-radius: 12px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 22px;
-        background: #EEF4FF;
-        color: var(--event-primary);
-    }
-
-    .event-list-thumb-placeholder.is-workshop {
-        background: #E9FBF0;
-        color: var(--event-success);
-    }
-
-    .event-list-body {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .event-list-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .event-list-title-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .event-list-title {
-        font-size: 14.5px;
-        font-weight: 700;
-        color: var(--event-text);
-        margin: 0;
-    }
-
-    .badge-pill {
-        display: inline-flex;
-        align-items: center;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        padding: 4px 9px;
-        border-radius: 999px;
-        flex-shrink: 0;
-    }
-
-    .badge-type-webinar { background: #EAF1FF; color: var(--event-primary); }
-    .badge-type-workshop { background: #E9FBF0; color: var(--event-success); }
-    .badge-category { background: #FFF7E8; color: #B77908; }
-
-    .event-list-desc {
-        font-size: 12.5px;
-        color: var(--event-muted);
-        line-height: 1.6;
-        margin: 6px 0 8px;
-        max-width: 640px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .event-list-meta {
-        font-size: 12px;
-        color: #8C93A3;
-        font-weight: 500;
-    }
-
-    .event-list-meta .meta-sep {
-        margin: 0 6px;
-        color: #C7CEDB;
-    }
-
-    .event-list-side {
-        text-align: right;
-        flex-shrink: 0;
-    }
-
-    .event-list-seats {
-        font-size: 13px;
-        font-weight: 700;
-        color: #596273;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 5px;
-        white-space: nowrap;
-    }
-
-    .event-list-seats i { color: var(--event-primary); }
-
-    .event-list-relative {
-        font-size: 11px;
-        color: var(--event-muted);
-        margin-top: 4px;
-        white-space: nowrap;
-    }
-
-    .event-list-action {
-        margin-top: 12px;
-    }
-
-    .event-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 36px;
-        padding: 0 15px;
-        border-radius: 9px;
-        text-decoration: none;
-        font-size: 12.5px;
-        font-weight: 600;
-        transition: 0.2s ease;
-    }
-
-    .event-btn-primary { background: var(--event-primary); color: #fff; }
-    .event-btn-primary:hover { background: var(--event-primary-dark); color: #fff; }
-
-    .event-btn-success {
-        background: #ECFDF3;
-        color: var(--event-success);
-        border: 1px solid #CFF5DC;
-    }
-
-    .event-btn-warning {
-        background: #FFF7E8;
-        color: #B77908;
-        border: 1px solid #FBE4B3;
-    }
-
-    /* =========================
-       EMPTY
-    ========================= */
-
-    .events-empty {
-        background: #fff;
-        border: 1px dashed #D8DEE8;
-        border-radius: 20px;
-        padding: 55px 20px;
-        text-align: center;
-        margin-bottom: 25px;
-    }
-
-    .events-empty-icon {
-        width: 70px;
-        height: 70px;
-        margin: 0 auto 15px;
-        border-radius: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #EEF4FF;
-        color: var(--event-primary);
-        font-size: 30px;
-    }
-
-    .events-empty h4 {
-        font-size: 18px;
-        color: var(--event-text);
-        font-weight: 700;
-        margin-bottom: 6px;
-    }
-
-    .events-empty p {
-        color: var(--event-muted);
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* =========================
-       UPCOMING (unchanged)
-    ========================= */
-
-    .upcoming-section {
-        margin-top: 42px;
-    }
-
-    .upcoming-card {
-        background: #fff;
-        border: 1px solid var(--event-border);
-        border-radius: 17px;
-        padding: 16px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        box-shadow: var(--event-shadow);
-        margin-bottom: 12px;
-    }
-
-    .upcoming-date {
-        width: 56px;
-        height: 62px;
-        border-radius: 13px;
-        background: #EEF4FF;
-        color: var(--event-primary);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .upcoming-date-day {
-        font-size: 21px;
-        line-height: 20px;
-        font-weight: 700;
-    }
-
-    .upcoming-date-month {
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        margin-top: 4px;
-    }
-
-    .upcoming-info {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .upcoming-title {
-        color: var(--event-text);
-        font-size: 14px;
-        font-weight: 700;
-        margin-bottom: 5px;
-    }
-
-    .upcoming-meta {
-        color: var(--event-muted);
-        font-size: 11px;
-    }
-
-    .upcoming-action {
-        flex-shrink: 0;
-    }
-
-    /* =========================
-       PAGINATION
-    ========================= */
-
-    .event-pagination {
-        margin-top: 26px;
-        display: flex;
-        justify-content: center;
-    }
-
-    .event-pagination nav {
-        display: flex;
-        justify-content: center;
-    }
-
-    .event-pagination .pagination {
-        gap: 5px;
-        margin: 0;
-    }
-
-    .event-pagination .page-link {
-        border: 1px solid #DDE3EC;
-        border-radius: 9px !important;
-        color: #4B5563;
-        font-size: 12px;
-        min-width: 38px;
-        text-align: center;
-    }
-
-    .event-pagination .page-item.active .page-link {
-        background: var(--event-primary);
-        border-color: var(--event-primary);
-        color: #fff;
-    }
-
-    /* =========================
-       RESPONSIVE
-    ========================= */
-
+        --training-primary: #3376F2;
+        --training-primary-dark: #245ED1;
+        --training-purple: #7C4DFF;
+        --training-green: #16A34A;
+        --training-amber: #B77908;
+        --training-bg: #F6F8FC;
+        --training-text: #172033;
+        --training-muted: #667085;
+        --training-border: #E5EAF2;
+        --training-shadow: 0 8px 28px rgba(31, 41, 55, 0.06);
+    }
+
+    .training-page,
+    .training-page * { box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+
+    .training-page { background: var(--training-bg); min-height: 100vh; padding: 25px 28px 50px; overflow-x: hidden; }
+
+    .training-alert { margin-bottom: 16px; padding: 13px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+    .training-alert.ok  { background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; }
+    .training-alert.err { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
+
+    /* HERO */
+    .training-hero { position: relative; overflow: hidden; margin-bottom: 22px; padding: 40px 46px; border: 1px solid #DCE7FB; border-radius: 24px; background: linear-gradient(120deg, #EAF1FF 0%, #F4F7FF 55%, #EEF3FF 100%); box-shadow: var(--training-shadow); }
+    .training-hero::after { content: ""; position: absolute; right: -90px; top: 40px; width: 260px; height: 260px; border-radius: 50%; background: rgba(124, 77, 255, 0.07); z-index: 0; }
+    .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; gap: 40px; align-items: center; }
+    .training-label { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 6px 14px; border: 1px solid #D9E6FF; border-radius: 999px; background: #fff; color: var(--training-primary); font-size: 12px; font-weight: 700; }
+    .training-hero-title { margin: 0 0 14px; color: var(--training-text); font-size: 38px; line-height: 1.15; font-weight: 800; letter-spacing: -0.6px; }
+    .training-hero-title span { display: block; background: linear-gradient(90deg, var(--training-primary), var(--training-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .training-hero-description { max-width: 460px; margin: 0 0 24px; color: var(--training-muted); font-size: 14.5px; line-height: 1.75; }
+    .training-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .training-btn-primary, .training-btn-outline { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border: 1px solid transparent; border-radius: 10px; font-size: 13.5px; font-weight: 700; text-decoration: none; transition: .2s ease; }
+    .training-btn-primary { background: var(--training-primary); color: #fff !important; box-shadow: 0 10px 22px rgba(51, 118, 242, 0.24); }
+    .training-btn-primary:hover { background: var(--training-primary-dark); transform: translateY(-1px); }
+    .training-btn-outline { background: #fff; border-color: #CFDCF5; color: var(--training-text) !important; }
+    .training-btn-outline:hover { border-color: var(--training-primary); color: var(--training-primary) !important; }
+    .training-hero-visual { position: relative; display: flex; justify-content: center; align-items: center; align-self: center; }
+    .training-hero-photo { position: relative; z-index: 2; display: block; height: 220px; width: auto; max-width: 100%; border: 0; border-radius: 0; box-shadow: none; object-fit: cover; }
+    .training-features { justify-self: end; display: flex; flex-direction: column; gap: 22px; }
+    .training-feature { display: flex; align-items: center; gap: 14px; }
+    .training-feature-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+    .training-feature-icon.blue { background: #DDE9FF; color: var(--training-primary); }
+    .training-feature-icon.purple { background: #E9E1FF; color: var(--training-purple); }
+    .training-feature-icon.green { background: #D9F5E5; color: var(--training-green); }
+    .training-feature-title { margin-bottom: 2px; color: var(--training-text); font-size: 13.5px; font-weight: 700; }
+    .training-feature-text { color: var(--training-muted); font-size: 12px; line-height: 1.5; }
+
+    /* STATS */
+    .training-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .training-stat { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid var(--training-border); border-radius: 14px; background: #fff; box-shadow: var(--training-shadow); }
+    .training-stat-icon { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; background: #EAF1FF; color: var(--training-primary); font-size: 20px; }
+    .training-stat-icon.purple { background: #EEE8FF; color: var(--training-purple); }
+    .training-stat-icon.green  { background: #DDF5E6; color: var(--training-green); }
+    .training-stat-value { margin-bottom: 3px; color: var(--training-text); font-size: 22px; line-height: 1; font-weight: 700; }
+    .training-stat-label { color: var(--training-muted); font-size: 12.5px; font-weight: 500; }
+
+    /* BODY */
+    .training-body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; scroll-margin-top: 80px; }
+
+    /* SIDEBAR */
+    .training-sidebar { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .training-filter { padding: 20px; border: 1px solid var(--training-border); border-radius: 14px; background: #fff; box-shadow: var(--training-shadow); }
+    .training-filter-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid #EEF2F7; }
+    .training-filter-title { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--training-text); font-size: 15px; font-weight: 700; }
+    .training-filter-title i { color: var(--training-primary); font-size: 15px; }
+    .training-clear { color: var(--training-primary); font-size: 12.5px; font-weight: 600; text-decoration: none; }
+    .training-clear:hover { text-decoration: underline; }
+    .training-filter-section { padding: 16px 0; border-bottom: 1px solid #EEF2F7; }
+    .training-filter-section:last-of-type { border-bottom: none; padding-bottom: 4px; }
+    .training-filter-label { display: block; margin-bottom: 10px; color: var(--training-text); font-size: 13.5px; font-weight: 700; }
+    .training-input-wrap { position: relative; }
+    .training-input-wrap > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #98A2B3; font-size: 14px; pointer-events: none; }
+    .training-filter-input { display: block; width: 100%; height: 42px; margin: 0; padding: 0 12px 0 36px; border: 1px solid #DDE3EC; border-radius: 9px; outline: none; background: #fff; color: var(--training-text); font-family: inherit; font-size: 13px; transition: .2s ease; -webkit-appearance: none; appearance: none; }
+    .training-filter-input::placeholder { color: #98A2B3; }
+    .training-filter-input:focus { border-color: var(--training-primary); box-shadow: 0 0 0 3px rgba(51, 118, 242, .10); }
+    .training-level-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .training-level-label { display: flex; align-items: center; gap: 11px; padding: 10px 11px; border-radius: 9px; color: #4B5563; font-size: 13px; cursor: pointer; transition: .15s ease; }
+    .training-level-label:hover { background: #F6F8FC; }
+    .training-level-label.active { background: #EAF1FF; color: var(--training-text); font-weight: 600; }
+    .training-level-label input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--training-primary); }
+    .training-apply-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin-top: 10px; border: 0; border-radius: 10px; background: var(--training-primary); color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px rgba(51, 118, 242, .22); transition: .2s ease; }
+    .training-apply-button:hover { background: var(--training-primary-dark); transform: translateY(-1px); }
+
+    /* TIPS */
+    .training-tips { padding: 18px 20px; border: 1px solid #DCE7FB; border-radius: 14px; background: linear-gradient(135deg, #EAF1FF 0%, #F4F0FF 100%); }
+    .training-tips-list { display: flex; flex-direction: column; gap: 11px; margin: 0; padding: 0; list-style: none; }
+    .training-tips-list li { display: flex; align-items: flex-start; gap: 9px; color: var(--training-muted); font-size: 12.5px; line-height: 1.55; }
+    .training-tips-list li i { flex-shrink: 0; margin-top: 2px; color: var(--training-green); font-size: 13px; }
+    .training-tips-list strong { color: var(--training-text); font-weight: 600; }
+
+    /* SECTION HEADER */
+    .training-section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin: 0 0 16px; }
+    .training-section-title { margin: 0; color: var(--training-text); font-size: 19px; font-weight: 700; }
+    .training-section-subtitle { margin-top: 3px; color: var(--training-muted); font-size: 12.5px; }
+    .training-header-tools { display: flex; align-items: center; gap: 16px; }
+    .training-showing { color: var(--training-muted); font-size: 12px; white-space: nowrap; }
+    .training-sort { position: relative; display: flex; align-items: center; gap: 6px; height: 38px; margin: 0; padding: 0 12px; border: 1px solid #DDE3EC; border-radius: 9px; background: #fff; color: var(--training-muted); font-size: 12.5px; }
+    .training-sort select { border: 0; outline: none; background: transparent; color: var(--training-text); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; padding-right: 4px; }
+
+    /* CARDS */
+    .training-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .training-card { display: flex; flex-direction: column; min-width: 0; padding: 10px 10px 12px; border: 1px solid var(--training-border); border-radius: 14px; background: #fff; box-shadow: 0 3px 12px rgba(25, 45, 80, .03); transition: .2s ease; }
+    .training-card:hover { transform: translateY(-3px); border-color: #D5E1FA; box-shadow: 0 12px 30px rgba(31, 65, 114, .09); }
+    .training-card-image { display: block; width: 100%; height: 130px; border-radius: 9px; object-fit: cover; object-position: center top; background: #F1F5F9; }
+    .training-card-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 130px; border-radius: 9px; background: linear-gradient(135deg, #EAF1FF, #F3EEFF); color: var(--training-primary); font-size: 38px; }
+    .training-card-content { display: flex; flex: 1; flex-direction: column; padding: 12px 4px 0; }
+    .training-card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .training-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 600; white-space: nowrap; }
+    .training-badge.type-webinar  { background: #E4EEFF; color: #2F6BE0; }
+    .training-badge.category      { background: #FFF4DD; color: var(--training-amber); }
+    .training-card-title { display: -webkit-box; margin: 0 0 8px; overflow: hidden; color: var(--training-text); font-size: 14.5px; line-height: 1.4; font-weight: 700; word-break: break-word; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .training-meta { display: flex; flex: 1; flex-direction: column; gap: 6px; margin-bottom: 14px; color: #7A8394; font-size: 12px; }
+    .training-meta div { display: flex; align-items: center; gap: 7px; }
+    .training-meta i { flex-shrink: 0; color: var(--training-primary); font-size: 13px; }
+    .training-meta strong { color: var(--training-text); font-weight: 600; }
+
+    /* EMPTY */
+    .training-empty { padding: 45px 20px; border: 1px solid var(--training-border); border-radius: 14px; background: #fff; text-align: center; }
+    .training-empty-icon { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin: 0 auto 15px; border-radius: 50%; background: #EEF4FF; color: var(--training-primary); font-size: 25px; }
+    .training-empty h5 { margin-bottom: 7px; color: var(--training-text); font-size: 17px; font-weight: 700; }
+    .training-empty p { margin: 0; color: var(--training-muted); font-size: 13px; }
+
+    /* PAGINATION */
+    .training-pagination { display: flex; justify-content: center; margin-top: 26px; overflow-x: auto; }
+    .training-pagination nav { max-width: 100%; }
+    .training-pagination .pagination { flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 0; }
+    .training-pagination .page-link { display: flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; margin: 0; border: 1px solid #E0E6F0 !important; border-radius: 8px !important; background: #fff; color: var(--training-text); font-size: 13px; box-shadow: none; }
+    .training-pagination .page-item.active .page-link { background: var(--training-primary); border-color: var(--training-primary) !important; color: #fff; }
+    .training-pagination .page-item.disabled .page-link { color: #B5BDCB; background: #fff; }
+
+    /* RESPONSIVE */
     @media (max-width: 1100px) {
-        .events-body-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .filter-sidebar {
-            position: static;
-        }
-
-        .hero-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .hero-right {
-            justify-content: flex-start;
-        }
+        .training-hero { padding: 34px 28px; }
+        .hero-grid { grid-template-columns: 1fr; gap: 20px; text-align: center; }
+        .training-hero-description { margin-left: auto; margin-right: auto; }
+        .training-actions { justify-content: center; }
+        .training-hero-visual { order: 3; margin-top: 6px; }
+        .training-features { order: 2; justify-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .training-feature { flex-direction: column; justify-content: flex-start; gap: 10px; padding: 16px 12px; border: 1px solid #E1EAFA; border-radius: 16px; background: rgba(255, 255, 255, .7); text-align: center; }
+        .training-body { grid-template-columns: 1fr; }
+        .training-sidebar { position: static; }
+        .training-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 768px) {
-        .events-container {
-            width: min(100% - 24px, 1320px);
-        }
-
-        .events-page {
-            padding: 20px 0 40px;
-        }
-
-        .events-hero {
-            padding: 28px 24px;
-            border-radius: 19px;
-        }
-
-        .hero-title {
-            font-size: 27px;
-        }
-
-        .hero-right {
-            display: flex;
-            flex-wrap: wrap;
-        }
-
-        .event-stats {
-            grid-template-columns: 1fr;
-        }
-
-        .section-header {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-
-        .event-list-inner {
-            flex-wrap: wrap;
-        }
-
-        .event-list-side {
-            text-align: left;
-            width: 100%;
-        }
-
-        .event-list-seats {
-            justify-content: flex-start;
-        }
-
-        .upcoming-card {
-            align-items: flex-start;
-        }
-
-        .upcoming-action {
-            margin-left: auto;
-        }
+        .training-page input:not([type="radio"]):not([type="checkbox"]),
+        .training-page select,
+        .training-page textarea,
+        .training-filter-input,
+        .training-sort select { font-size: 16px !important; }
+        .training-page { padding: 16px 12px 32px; }
+        .training-hero { padding: 28px 20px; border-radius: 19px; margin-bottom: 18px; }
+        .training-hero-title { font-size: 27px; }
+        .training-hero-description { font-size: 14px; }
+        .training-hero-photo { height: 240px; }
+        .training-stats { grid-template-columns: 1fr; gap: 12px; }
+        .training-body { gap: 18px; }
+        .training-grid { gap: 16px; }
+        .training-filter { padding: 16px; }
+        .training-level-list { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+        .training-level-label { padding: 9px 13px; border: 1px solid var(--training-border); border-radius: 999px; background: #fff; }
+        .training-level-label.active { border-color: #BFD3FA; }
+        .training-filter-input { height: 44px; }
+        .training-apply-button { height: 46px; }
+        .training-apply-button:hover, .training-btn-primary:hover, .training-card:hover { transform: none; }
+        .training-card-image, .training-card-placeholder { height: 170px; }
+        .training-sort { height: 42px; }
     }
 
-    @media (max-width: 500px) {
-        .upcoming-card {
-            flex-wrap: wrap;
-        }
+    @media (max-width: 600px) {
+        .training-actions { flex-direction: column; align-items: stretch; }
+        .training-btn-primary, .training-btn-outline { justify-content: center; width: 100%; }
+        .training-features { grid-template-columns: 1fr; gap: 10px; }
+        .training-feature { padding: 14px 16px; }
+        .training-hero-visual { display: none; }
+        .training-section-title { font-size: 18px; }
+        .training-header-tools { width: 100%; justify-content: space-between; }
+        .training-grid { grid-template-columns: 1fr; }
+    }
 
-        .upcoming-action {
-            width: 100%;
-            margin-left: 0;
-        }
+    @media (max-width: 480px) {
+        .training-hero { padding: 24px 18px; }
+        .training-hero-title { font-size: 24px; }
+        .training-hero-description { font-size: 13px; margin-bottom: 20px; }
+        .training-btn-primary, .training-btn-outline { font-size: 13px; padding: 12px 20px; }
+    }
 
-        .upcoming-action .event-btn {
-            width: 100%;
-        }
-
-        .hero-visual {
-            display: none;
-        }
+    @media (max-width: 360px) {
+        .training-page { padding: 14px 8px 28px; }
     }
 </style>
 
-<div class="events-page">
 
-    <div class="events-container">
+<div class="training-page">
 
-        {{-- =====================================================
-             HERO (unchanged)
-        ====================================================== --}}
-        <div class="events-hero">
+    @if(session('success'))
+        <div class="training-alert ok">{{ session('success') }}</div>
+    @endif
 
-            <div class="hero-grid">
+    @if(session('error'))
+        <div class="training-alert err">{{ session('error') }}</div>
+    @endif
 
-                <div class="hero-left">
+    {{-- HERO --}}
+    <div class="training-hero">
+        <div class="hero-grid">
 
-                    <div class="hero-badge">
-                        <i class="bi bi-calendar-event"></i>
-                        Student Events &amp; Learning
-                    </div>
+            <div class="training-hero-content">
+                <div class="training-label">
+                    <i class="bi bi-calendar-event"></i>
+                    Student Webinars &amp; Learning
+                </div>
 
-                    <h1 class="hero-title">
-                        Events, Webinars &amp;
-                        <span>Workshops</span>
-                    </h1>
+                <h1 class="training-hero-title">
+                    Live Learning 
+                    <span>Sessions</span>
+                </h1>
 
-                    <p class="hero-text">
-                        Join live webinars and practical workshops conducted by
-                        experienced mentors. Learn new skills, connect with experts,
-                        and grow your professional network.
-                    </p>
+                <p class="training-hero-description">
+                    Join live webinars conducted by
+                    experienced mentors. Learn new skills, connect with experts,
+                    and grow your professional network.
+                </p>
 
-                    <div class="hero-actions">
+                <div class="training-actions">
+                    <a href="#events-grid" class="training-btn-primary">
+                        <i class="bi bi-grid-fill"></i>
+                        Explore Webinars
+                    </a>
 
-                        <a href="#events-grid" class="hero-btn hero-btn-primary">
-                            <i class="bi bi-grid"></i>
-                            Explore Events
+                    @if (Route::has('student.webinars.my'))
+                        <a href="{{ route('student.webinars.my') }}" class="training-btn-outline">
+                            <i class="bi bi-bookmark-check"></i>
+                            My Webinars
                         </a>
-
-                        @if (Route::has('student.webinars.my'))
-                            <a href="{{ route('student.webinars.my') }}" class="hero-btn hero-btn-outline">
-                                <i class="bi bi-bookmark-check"></i>
-                                My Webinars
-                            </a>
-                        @endif
-
-                    </div>
-
-                </div>
-
-                <div class="hero-right">
-
-                    <div class="hero-visual">
-                        <div class="hero-visual-circle"></div>
-
-                        <div class="hero-visual-card">
-                            <div class="hero-visual-dot"></div>
-                            <div class="hero-visual-line w-80"></div>
-                            <div class="hero-visual-line w-60"></div>
-                            <div class="hero-visual-line w-40"></div>
-                        </div>
-
-                        <div class="hero-visual-badge">
-                            <i class="bi bi-mortarboard-fill"></i>
-                        </div>
-
-                        <div class="hero-visual-check">
-                            <i class="bi bi-check-lg"></i>
-                        </div>
-                    </div>
-
-                    <div class="hero-features">
-
-                        <div class="hero-feature-item">
-                            <div class="hero-feature-icon icon-blue">
-                                <i class="bi bi-camera-video"></i>
-                            </div>
-                            <div>
-                                <div class="hero-feature-title">Expert-Led Sessions</div>
-                                <div class="hero-feature-text">Learn directly from industry professionals</div>
-                            </div>
-                        </div>
-
-                        <div class="hero-feature-item">
-                            <div class="hero-feature-icon icon-purple">
-                                <i class="bi bi-lightbulb"></i>
-                            </div>
-                            <div>
-                                <div class="hero-feature-title">Practical Learning</div>
-                                <div class="hero-feature-text">Build skills through real, hands-on projects</div>
-                            </div>
-                        </div>
-
-                        <div class="hero-feature-item">
-                            <div class="hero-feature-icon icon-green">
-                                <i class="bi bi-graph-up-arrow"></i>
-                            </div>
-                            <div>
-                                <div class="hero-feature-title">Career Growth</div>
-                                <div class="hero-feature-text">Improve your skills and confidence</div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- =====================================================
-             STATS (unchanged)
-        ====================================================== --}}
-        <div class="event-stats">
-
-            <div class="event-stat-card">
-                <div class="stat-icon">
-                    <i class="bi bi-calendar3"></i>
-                </div>
-
-                <div>
-                    <div class="stat-value">{{ $counts['all'] ?? 0 }}</div>
-                    <div class="stat-label">Available Events</div>
+                    @endif
                 </div>
             </div>
 
-            <div class="event-stat-card">
-                <div class="stat-icon">
-                    <i class="bi bi-camera-video"></i>
-                </div>
-
-                <div>
-                    <div class="stat-value">{{ $counts['webinar'] ?? 0 }}</div>
-                    <div class="stat-label">Webinars</div>
-                </div>
+            <div class="training-hero-visual">
+                <img src="{{ asset('assets/img/pi.webp') }}" alt="Events and webinars"
+                     class="training-hero-photo" onerror="this.style.display='none'">
             </div>
 
-            <div class="event-stat-card">
-                <div class="stat-icon">
-                    <i class="bi bi-mortarboard"></i>
+            <div class="training-features">
+                <div class="training-feature">
+                    <div class="training-feature-icon blue"><i class="bi bi-camera-video-fill"></i></div>
+                    <div>
+                        <div class="training-feature-title">Expert-Led Sessions</div>
+                        <div class="training-feature-text">Learn directly from industry professionals</div>
+                    </div>
                 </div>
 
-                <div>
-                    <div class="stat-value">{{ $counts['workshop'] ?? 0 }}</div>
-                    <div class="stat-label">Workshops</div>
+                <div class="training-feature">
+                    <div class="training-feature-icon purple"><i class="bi bi-lightbulb-fill"></i></div>
+                    <div>
+                        <div class="training-feature-title">Practical Learning</div>
+                        <div class="training-feature-text">Build skills through hands-on projects</div>
+                    </div>
+                </div>
+
+                <div class="training-feature">
+                    <div class="training-feature-icon green"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div>
+                        <div class="training-feature-title">Career Growth</div>
+                        <div class="training-feature-text">Improve your skills and confidence</div>
+                    </div>
                 </div>
             </div>
 
         </div>
+    </div>
 
 
-        {{-- =====================================================
-             BODY: SIDEBAR FILTER + EVENT LIST
-             (restyled to match the employees webinar page)
-        ====================================================== --}}
-        <div class="events-body-grid" id="events-grid">
+    {{-- STATS --}}
+    @php
+        // $myRegistrations: webinar_id => 'completed' (attended) | 'approved' | 'pending'
+        $myRegCollection = collect($myRegistrations ?? []);
+        $myRegisteredCount = $myRegCollection->count();
+        $myCompletedCount  = $myRegCollection->filter(fn ($state) => $state === 'completed')->count();
+    @endphp
 
-            {{-- ---------- LEFT: FILTER SIDEBAR ---------- --}}
-            <aside class="filter-sidebar">
+    <div class="training-stats">
 
-                <form method="GET" action="{{ route('student.webinars.index') }}">
+        <div class="training-stat">
+            <div class="training-stat-icon"><i class="bi bi-camera-video"></i></div>
+            <div>
+                <div class="training-stat-value">{{ $counts['all'] ?? 0 }}</div>
+                <div class="training-stat-label">Available Webinars</div>
+            </div>
+        </div>
 
-                    <div class="filter-sidebar-header">
-                        <div class="filter-sidebar-title">
-                            <i class="bi bi-sliders"></i>
-                            Filters
+        <div class="training-stat">
+            <div class="training-stat-icon purple"><i class="bi bi-bookmark-check"></i></div>
+            <div>
+                <div class="training-stat-value">{{ $myRegisteredCount }}</div>
+                <div class="training-stat-label">My Registrations</div>
+            </div>
+        </div>
+
+        <div class="training-stat">
+            <div class="training-stat-icon green"><i class="bi bi-patch-check"></i></div>
+            <div>
+                <div class="training-stat-value">{{ $myCompletedCount }}</div>
+                <div class="training-stat-label">Completed &amp; Attended</div>
+            </div>
+        </div>
+
+    </div>
+
+
+    {{-- BODY --}}
+    <div class="training-body" id="events-grid">
+
+        {{-- SIDEBAR --}}
+        <div class="training-sidebar">
+
+            <aside class="training-filter">
+
+                <div class="training-filter-header">
+                    <h3 class="training-filter-title">
+                        <i class="bi bi-sliders"></i>
+                        Filters
+                    </h3>
+                    <a href="{{ route('student.webinars.index') }}" class="training-clear">Clear all</a>
+                </div>
+
+                <form method="GET" action="{{ route('student.webinars.index') }}" id="events-filter-form">
+
+                    @php
+                        $activeDateVal = $activeDate ?? request('date');
+
+                        // "all" (default) or "upcoming". The old value "newest" counts as "all".
+                        $activeSortVal = ($activeSort ?? request('sort', 'all')) === 'upcoming' ? 'upcoming' : 'all';
+                    @endphp
+
+                    <div class="training-filter-section">
+                        <label class="training-filter-label">Search Webinars</label>
+
+                        <div class="training-input-wrap">
+                            <i class="bi bi-search"></i>
+                            <input type="text" id="event-search" name="q"
+                                   value="{{ $search ?? request('q') }}"
+                                   placeholder="Search webinars..."
+                                   class="training-filter-input"
+                                   autocomplete="off" autocorrect="off" autocapitalize="off"
+                                   spellcheck="false" enterkeyhint="search">
                         </div>
-                        <a href="{{ route('student.webinars.index') }}" class="filter-clear-link">Clear all</a>
                     </div>
 
-                    {{-- SEARCH --}}
-                    <div class="filter-block">
-                        <div class="filter-block-label">Search Events</div>
-                        <input
-                            type="text"
-                            id="event-search"
-                            name="q"
-                            value="{{ $search ?? request('q') }}"
-                            placeholder="Search webinars, workshops..."
-                            class="filter-search-input"
-                        >
-                    </div>
+                    <div class="training-filter-section">
+                        <label class="training-filter-label">Date</label>
 
-                    {{-- TYPE --}}
-                    <div class="filter-block">
-                        <div class="filter-block-label">Event Type</div>
-
-                        <div class="filter-options">
-
-                            @php $activeTypeVal = $activeType ?? request('type'); @endphp
-
-                            <label class="filter-radio-option {{ !$activeTypeVal ? 'active' : '' }}">
-                                <input type="radio" name="type" value="" {{ !$activeTypeVal ? 'checked' : '' }} onchange="this.form.submit()">
-                                All Types ({{ $counts['all'] ?? 0 }})
-                            </label>
-
-                            <label class="filter-radio-option {{ $activeTypeVal === 'webinar' ? 'active' : '' }}">
-                                <input type="radio" name="type" value="webinar" {{ $activeTypeVal === 'webinar' ? 'checked' : '' }} onchange="this.form.submit()">
-                                Webinars ({{ $counts['webinar'] ?? 0 }})
-                            </label>
-
-                            <label class="filter-radio-option {{ $activeTypeVal === 'workshop' ? 'active' : '' }}">
-                                <input type="radio" name="type" value="workshop" {{ $activeTypeVal === 'workshop' ? 'checked' : '' }} onchange="this.form.submit()">
-                                Workshops ({{ $counts['workshop'] ?? 0 }})
-                            </label>
-
-                        </div>
-                    </div>
-
-                    {{-- DATE --}}
-                    <div class="filter-block">
-                        <div class="filter-block-label">Date</div>
-
-                        <div class="filter-options">
-
-                            @php $activeDateVal = $activeDate ?? request('date'); @endphp
-
-                            @foreach (['' => 'Any Date', 'today' => 'Today', 'week' => 'This Week', 'month' => 'This Month'] as $value => $label)
-                                <label class="filter-radio-option {{ $activeDateVal === $value ? 'active' : '' }}">
-                                    <input type="radio" name="date" value="{{ $value }}" {{ $activeDateVal === $value ? 'checked' : '' }} onchange="this.form.submit()">
-                                    {{ $label }}
-                                </label>
+                        <ul class="training-level-list">
+                            @foreach ([
+                                ''      => 'Any Date',
+                                'today' => 'Today',
+                                'week'  => 'This Week',
+                                'month' => 'This Month',
+                            ] as $value => $label)
+                                <li>
+                                    <label class="training-level-label {{ (string) $activeDateVal === (string) $value ? 'active' : '' }}">
+                                        <input type="radio" name="date" value="{{ $value }}"
+                                               {{ (string) $activeDateVal === (string) $value ? 'checked' : '' }}
+                                               onchange="this.form.submit()">
+                                        {{ $label }}
+                                    </label>
+                                </li>
                             @endforeach
-
-                        </div>
+                        </ul>
                     </div>
 
-                    {{-- SORT (kept as hidden-select inside the same panel) --}}
-                    <div class="filter-block">
-                        <div class="filter-block-label">Sort By</div>
-                        <select name="sort" class="filter-search-input" onchange="this.form.submit()">
-                            <option value="upcoming" @selected(($activeSort ?? request('sort', 'upcoming')) === 'upcoming')>Upcoming</option>
-                            <option value="newest" @selected(($activeSort ?? request('sort')) === 'newest')>Newest</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" class="filter-apply-btn">
-                        <i class="bi bi-search me-1"></i>
+                    <button type="submit" class="training-apply-button">
+                        <i class="bi bi-search"></i>
                         Apply Filters
                     </button>
 
@@ -1170,253 +397,184 @@
 
             </aside>
 
-
-            {{-- ---------- RIGHT: EVENT LIST ---------- --}}
-            <div>
-
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-heading">Available Events</h2>
-                        <p class="section-subtitle">Explore upcoming webinars and workshops</p>
-                    </div>
-                </div>
-
-                @if ($events->count() > 0)
-
-                    <div class="events-list">
-
-                        @foreach ($events as $event)
-
-                            @php
-                                $registrationStatus = $myRegistrations[$event->id] ?? null;
-
-                                $eventDate = null;
-                                if ($event->scheduled_date) {
-                                    try {
-                                        $eventDate = \Carbon\Carbon::parse($event->scheduled_date);
-                                    } catch (\Throwable $e) {
-                                        $eventDate = null;
-                                    }
-                                }
-
-                                $eventTime = null;
-                                if ($event->scheduled_time) {
-                                    try {
-                                        $eventTime = \Carbon\Carbon::parse($event->scheduled_time)->format('h:i A');
-                                    } catch (\Throwable $e) {
-                                        $eventTime = $event->scheduled_time;
-                                    }
-                                }
-
-                                $image = $event->thumbnail ?? $event->image ?? $event->banner ?? null;
-                                $mentorName = optional($event->mentor)->name;
-                                $description = $event->short_description ?? $event->description ?? null;
-                                $isWorkshop = ($event->type ?? '') === 'workshop';
-                            @endphp
-
-                            <article class="event-list-card">
-                                <div class="event-list-inner">
-
-                                    @if ($image)
-                                        <img src="{{ asset('storage/' . $image) }}" alt="{{ $event->title }}" class="event-list-thumb">
-                                    @else
-                                        <div class="event-list-thumb-placeholder {{ $isWorkshop ? 'is-workshop' : '' }}">
-                                            <i class="bi bi-{{ $isWorkshop ? 'mortarboard' : 'camera-video' }}"></i>
-                                        </div>
-                                    @endif
-
-                                    <div class="event-list-body">
-
-                                        <div class="event-list-top">
-
-                                            <div class="min-w-0">
-
-                                                <div class="event-list-title-row">
-                                                    <h3 class="event-list-title">{{ $event->title }}</h3>
-
-                                                    @if ($event->category)
-                                                        <span class="badge-pill badge-category">
-                                                            {{ ucwords(str_replace('_', ' ', $event->category)) }}
-                                                        </span>
-                                                    @endif
-
-                                                    <span class="badge-pill {{ $isWorkshop ? 'badge-type-workshop' : 'badge-type-webinar' }}">
-                                                        {{ ucfirst($event->type ?? 'event') }}
-                                                    </span>
-                                                </div>
-
-                                                <div class="event-list-desc">
-                                                    {{ $description ? \Illuminate\Support\Str::limit(strip_tags($description), 130) : 'Join this event to learn from experienced professionals and mentors.' }}
-                                                </div>
-
-                                                <div class="event-list-meta">
-                                                    @if ($eventDate)
-                                                        <span>{{ $eventDate->format('d M, Y') }}</span>
-                                                    @endif
-                                                    @if ($eventTime)
-                                                        <span class="meta-sep">&middot;</span><span>{{ $eventTime }}</span>
-                                                    @endif
-                                                    @if ($mentorName)
-                                                        <span class="meta-sep">&middot;</span><span>{{ $mentorName }}</span>
-                                                    @endif
-                                                    @if ($event->duration)
-                                                        <span class="meta-sep">&middot;</span><span>{{ $event->duration }}</span>
-                                                    @endif
-                                                </div>
-
-                                            </div>
-
-                                            <div class="event-list-side">
-                                                <div class="event-list-seats">
-                                                    <i class="bi bi-people"></i>
-                                                    {{ $event->registrations_count ?? 0 }} registered
-                                                </div>
-                                                @if ($eventDate)
-                                                    <div class="event-list-relative">{{ $eventDate->diffForHumans() }}</div>
-                                                @endif
-                                            </div>
-
-                                        </div>
-
-                                        <div class="event-list-action">
-
-                                            @if ($registrationStatus === 'approved')
-                                                <a href="{{ route('student.webinars.show', $event) }}" class="event-btn event-btn-success">
-                                                    <i class="bi bi-check-circle"></i>
-                                                    Registered
-                                                </a>
-                                            @elseif ($registrationStatus === 'pending')
-                                                <a href="{{ route('student.webinars.show', $event) }}" class="event-btn event-btn-warning">
-                                                    <i class="bi bi-hourglass-split"></i>
-                                                    Waitlisted
-                                                </a>
-                                            @else
-                                                <a href="{{ route('student.webinars.show', $event) }}" class="event-btn event-btn-primary">
-                                                    View Details
-                                                    <i class="bi bi-arrow-right"></i>
-                                                </a>
-                                            @endif
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-                            </article>
-
-                        @endforeach
-
-                    </div>
-
-                    @if ($events->hasPages())
-                        <div class="event-pagination">
-                            {{ $events->onEachSide(1)->links() }}
-                        </div>
-                    @endif
-
-                @else
-
-                    <div class="events-empty">
-                        <div class="events-empty-icon">
-                            <i class="bi bi-calendar-x"></i>
-                        </div>
-                        <h4>No events found</h4>
-                        <p>We couldn't find any webinars or workshops matching your search criteria.</p>
-                    </div>
-
-                @endif
-
+            <div class="training-tips">
+                <ul class="training-tips-list">
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Register early, <strong>seats</strong> can fill up fast.</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>The <strong>Join Now</strong> button unlocks {{ \App\Models\Webinar::JOIN_MINUTES_BEFORE }} minutes before the session starts.</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Tap <strong>View Details</strong> to see the speaker, outcomes and more.</span>
+                    </li>
+                </ul>
             </div>
 
         </div>
 
 
-        {{-- =====================================================
-             UPCOMING EVENTS (unchanged)
-        ====================================================== --}}
+        {{-- EVENT LIST (one list only) --}}
+        <main>
 
-        @if ($upcoming && $upcoming->count() > 0)
+            <div class="training-section-header">
 
-            <section class="upcoming-section">
-
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-heading">Upcoming Events</h2>
-                        <p class="section-subtitle">Don't miss these upcoming learning opportunities</p>
+                <div>
+                    <h2 class="training-section-title">Available Webinars</h2>
+                    <div class="training-section-subtitle">
+                        @if ($activeSortVal === 'upcoming')
+                            Upcoming webinars, soonest first
+                        @else
+                            All available webinars, newest first
+                        @endif
                     </div>
                 </div>
 
-                @foreach ($upcoming as $event)
+                <div class="training-header-tools">
 
-                    @php
-                        $upcomingDate = null;
-                        if ($event->scheduled_date) {
-                            try {
-                                $upcomingDate = \Carbon\Carbon::parse($event->scheduled_date);
-                            } catch (\Throwable $e) {
-                                $upcomingDate = null;
+                    @if ($events->total() > 0)
+                        <span class="training-showing">
+                            Showing {{ $events->firstItem() }}–{{ $events->lastItem() }}
+                            of {{ $events->total() }} webinars
+                        </span>
+                    @endif
+
+                    <label class="training-sort">
+                        Show:
+                        <select name="sort" form="events-filter-form" onchange="this.form.submit()">
+                            <option value="all" {{ $activeSortVal === 'all' ? 'selected' : '' }}>All</option>
+                            <option value="upcoming" {{ $activeSortVal === 'upcoming' ? 'selected' : '' }}>Upcoming</option>
+                        </select>
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            @if ($visibleEvents->count() > 0)
+
+                <div class="training-grid">
+
+                    @foreach ($visibleEvents as $event)
+
+                        @php
+                            $eventDate = null;
+                            if ($event->scheduled_date) {
+                                try {
+                                    $eventDate = \Carbon\Carbon::parse($event->scheduled_date);
+                                } catch (\Throwable $e) {
+                                    $eventDate = null;
+                                }
                             }
-                        }
-                        $registrationStatus = $myRegistrations[$event->id] ?? null;
-                    @endphp
 
-                    <div class="upcoming-card">
+                            $startLabel = $event->scheduled_time && $event->starts_at ? $event->starts_at->format('h:i A') : null;
+                            $endLabel   = $event->scheduled_time && $event->ends_at ? $event->ends_at->format('h:i A') : null;
 
-                        @if ($upcomingDate)
-                            <div class="upcoming-date">
-                                <div class="upcoming-date-day">{{ $upcomingDate->format('d') }}</div>
-                                <div class="upcoming-date-month">{{ $upcomingDate->format('M') }}</div>
-                            </div>
-                        @else
-                            <div class="upcoming-date">
-                                <i class="bi bi-calendar-event"></i>
-                            </div>
-                        @endif
+                            $speaker    = $event->speaker_display_name;
+                            $image      = $event->speaker_photo_url;   // card shows the SPEAKER photo; the banner is inside the popup
+                        @endphp
 
-                        <div class="upcoming-info">
-                            <div class="upcoming-title">{{ $event->title }}</div>
-                            <div class="upcoming-meta">
-                                @if ($event->scheduled_time)
-                                    <i class="bi bi-clock me-1"></i>
-                                    {{ \Carbon\Carbon::parse($event->scheduled_time)->format('h:i A') }}
-                                @endif
-                                @if ($event->mentor)
-                                    <span class="mx-2">•</span>
-                                    <i class="bi bi-person me-1"></i>
-                                    {{ $event->mentor->name }}
-                                @endif
-                            </div>
-                        </div>
+                        <article class="training-card">
 
-                        <div class="upcoming-action">
-                            @if ($registrationStatus === 'approved')
-                                <a href="{{ route('student.webinars.show', $event) }}" class="event-btn event-btn-success">
-                                    <i class="bi bi-check-circle"></i>
-                                    Registered
-                                </a>
-                            @elseif ($registrationStatus === 'pending')
-                                <a href="{{ route('student.webinars.show', $event) }}" class="event-btn event-btn-warning">
-                                    <i class="bi bi-hourglass-split"></i>
-                                    Waitlisted
-                                </a>
+                            @if ($image)
+                                <img src="{{ $image }}" class="training-card-image" alt="{{ $event->title }}"
+                                     onerror="this.style.display='none'">
                             @else
-                                <a href="{{ route('student.webinars.show', $event) }}" class="event-btn event-btn-primary">
-                                    View Details
-                                    <i class="bi bi-arrow-right"></i>
-                                </a>
+                                <div class="training-card-placeholder">
+                                    <i class="bi bi-camera-video"></i>
+                                </div>
                             @endif
-                        </div>
 
+                            <div class="training-card-content">
+
+                                <div class="training-card-badges">
+
+                                    <span class="training-badge type-webinar">Webinar</span>
+
+                                    @if ($event->category)
+                                        <span class="training-badge category">
+                                            {{ ucwords(str_replace('_', ' ', $event->category)) }}
+                                        </span>
+                                    @endif
+
+                                </div>
+
+                                <h3 class="training-card-title">{{ $event->title }}</h3>
+
+                                {{-- Only: date, start–end time, speaker --}}
+                                <div class="training-meta">
+
+                                    @if ($eventDate)
+                                        <div>
+                                            <i class="bi bi-calendar3"></i>
+                                            {{ $eventDate->format('d M, Y') }}
+                                        </div>
+                                    @endif
+
+                                    @if ($startLabel)
+                                        <div>
+                                            <i class="bi bi-clock"></i>
+                                            {{ $startLabel }}@if($endLabel) – {{ $endLabel }}@endif
+                                        </div>
+                                    @endif
+
+                                    @if ($speaker)
+                                        <div>
+                                            <i class="bi bi-mic"></i>
+                                            Speaker: <strong>{{ $speaker }}</strong>
+                                        </div>
+                                    @endif
+
+                                </div>
+
+                                {{-- Opens the details popup --}}
+                                @include('webinars.partials._details-button', [
+                                    'event' => $event,
+                                    'myRegistrations' => $myRegistrations,
+                                    'routePrefix' => 'student',
+                                ])
+
+                                {{-- Join: locked (with a short explanation) until the join window opens --}}
+                                @include('webinars.partials._join-link', [
+                                    'event' => $event,
+                                    'myRegistrations' => $myRegistrations
+                                ])
+
+                            </div>
+
+                        </article>
+
+                    @endforeach
+
+                </div>
+
+                @if ($events->hasPages())
+                    <div class="training-pagination">
+                        {{ $events->onEachSide(1)->links() }}
                     </div>
+                @endif
 
-                @endforeach
+            @else
 
-            </section>
+                <div class="training-empty">
+                    <div class="training-empty-icon"><i class="bi bi-calendar-x"></i></div>
+                    <h5>No webinars found</h5>
+                    <p>We couldn't find any webinars matching your search.</p>
+                </div>
 
-        @endif
+            @endif
+
+        </main>
 
     </div>
 
 </div>
+
+{{-- DETAILS POPUP (shared) --}}
+@include('webinars.partials._details-modal')
 
 @endsection

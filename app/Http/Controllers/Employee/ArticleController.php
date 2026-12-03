@@ -6,248 +6,164 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
     /**
-     * Articles hub — categories, filters, tabs, trending sidebar.
-     * Only shows articles an admin has APPROVED. Pending/rejected
-     * submissions never appear here.
+     * Resolve the logged-in user's ID.
+     *
+     * `member.auth` may use a different guard than the default one,
+     * so $request->user() can be null. Fall back to auth()->id().
+     */
+    private function currentUserId(Request $request): ?int
+    {
+        $id = $request->user()?->id ?? auth()->id();
+
+        return $id !== null ? (int) $id : null;
+    }
+
+    /**
+     * Employee Articles Hub
+     *
+     * Only APPROVED articles are displayed.
      */
     public function index(Request $request)
     {
         $tab = $request->query('tab', 'all');
         $category = $request->query('category');
         $sort = $request->query('sort', 'latest');
+        $search = trim($request->query('q', ''));
 
-        if (! Schema::hasTable('articles')) {
+        /*
+        |--------------------------------------------------------------------------
+        | If articles table doesn't exist
+        |--------------------------------------------------------------------------
+        */
+        if (!Schema::hasTable('articles')) {
             return view('employees.articles.index', [
-                'activeTab'      => $tab,
-                'activeCategory' => $category,
-                'sort'           => $sort,
-                'likedArticleIds' => [],
+                'articles'         => collect(),
+                'categories'       => $this->categories(),
+                'trendingArticles' => collect(),
+                'activeTab'        => $tab,
+                'activeCategory'   => $category,
+                'sort'             => $sort,
+                'search'           => $search,
+                'likedArticleIds'  => [],
             ]);
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Main Article Query
+        |--------------------------------------------------------------------------
+        */
         $query = Article::query()
-            ->with(['author', 'comments.user'])
+            ->with([
+                'author',
+                'comments' => function ($commentQuery) {
+                    $commentQuery
+                        ->with('user')
+                        ->orderByDesc('created_at')
+                        ->orderByDesc('id');
+                },
+            ])
             ->approved();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%' . $search . '%')
+                    ->orWhere('excerpt', 'like', '%' . $search . '%')
+                    ->orWhere('body', 'like', '%' . $search . '%')
+                    ->orWhere('category', 'like', '%' . $search . '%');
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Category Filter
+        |--------------------------------------------------------------------------
+        */
         if ($category) {
             $query->where('category_slug', $category);
         }
 
-        // "tab" controls which subset of articles is shown (all / trending / latest).
+        /*
+        |--------------------------------------------------------------------------
+        | Sorting
+        |--------------------------------------------------------------------------
+        */
         if ($tab === 'trending') {
+
             $query->orderByDesc('views_count');
+
         } else {
-            // "sort" controls the ordering the user picked from the Sort By dropdown.
+
             match ($sort) {
                 'most-viewed' => $query->orderByDesc('views_count'),
-                'most-liked'  => $query->orderByDesc('likes_count'),
-                default       => $query->latest('published_at'),
+
+                'most-liked' => $query->orderByDesc('likes_count'),
+
+                default => $query
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('created_at'),
             };
         }
 
-        $articles = $query->paginate(5)->withQueryString();
+        /*
+        |--------------------------------------------------------------------------
+        | Pagination
+        |--------------------------------------------------------------------------
+        */
+        $articles = $query
+            ->paginate(6)
+            ->withQueryString();
 
-        $likedArticleIds = $request->user()
-            ? \App\Models\ArticleLike::where('user_id', $request->user()->id)
+        /*
+        |--------------------------------------------------------------------------
+        | Liked Articles
+        |--------------------------------------------------------------------------
+        */
+        $likedArticleIds = [];
+        $userId = $this->currentUserId($request);
+
+        if ($userId && $articles->count()) {
+
+            $likedArticleIds = \App\Models\ArticleLike::where('user_id', $userId)
                 ->whereIn('article_id', $articles->pluck('id'))
                 ->pluck('article_id')
-                ->all()
-            : [];
+                ->all();
+        }
 
-$categories = [
-    [
-        'slug' => null,
-        'label' => 'All Articles',
-        'count' => Article::approved()->count(),
-    ],
+        /*
+        |--------------------------------------------------------------------------
+        | Categories
+        |--------------------------------------------------------------------------
+        */
+        $categories = $this->categories();
 
-    [
-        'slug' => 'software-development',
-        'label' => 'Software Development',
-        'count' => Article::approved()->where('category_slug', 'software-development')->count(),
-    ],
+        /*
+        |--------------------------------------------------------------------------
+        | Trending Articles
+        |--------------------------------------------------------------------------
+        */
+        $trendingArticles = Article::query()
+            ->approved()
+            ->orderByDesc('views_count')
+            ->take(4)
+            ->get();
 
-    [
-        'slug' => 'web-development',
-        'label' => 'Web Development',
-        'count' => Article::approved()->where('category_slug', 'web-development')->count(),
-    ],
-
-    [
-        'slug' => 'mobile-development',
-        'label' => 'Mobile Development',
-        'count' => Article::approved()->where('category_slug', 'mobile-development')->count(),
-    ],
-
-    [
-        'slug' => 'ui-ux-design',
-        'label' => 'UI/UX Design',
-        'count' => Article::approved()->where('category_slug', 'ui-ux-design')->count(),
-    ],
-
-    [
-        'slug' => 'qa-testing',
-        'label' => 'QA & Testing',
-        'count' => Article::approved()->where('category_slug', 'qa-testing')->count(),
-    ],
-
-    [
-        'slug' => 'devops-cloud',
-        'label' => 'DevOps & Cloud',
-        'count' => Article::approved()->where('category_slug', 'devops-cloud')->count(),
-    ],
-
-    [
-        'slug' => 'data-science',
-        'label' => 'Data Science',
-        'count' => Article::approved()->where('category_slug', 'data-science')->count(),
-    ],
-
-    [
-        'slug' => 'data-analytics',
-        'label' => 'Data Analytics',
-        'count' => Article::approved()->where('category_slug', 'data-analytics')->count(),
-    ],
-
-    [
-        'slug' => 'artificial-intelligence',
-        'label' => 'Artificial Intelligence',
-        'count' => Article::approved()->where('category_slug', 'artificial-intelligence')->count(),
-    ],
-
-    [
-        'slug' => 'machine-learning',
-        'label' => 'Machine Learning',
-        'count' => Article::approved()->where('category_slug', 'machine-learning')->count(),
-    ],
-
-    [
-        'slug' => 'cybersecurity',
-        'label' => 'Cybersecurity',
-        'count' => Article::approved()->where('category_slug', 'cybersecurity')->count(),
-    ],
-
-    [
-        'slug' => 'database',
-        'label' => 'Database Administration',
-        'count' => Article::approved()->where('category_slug', 'database')->count(),
-    ],
-
-    [
-        'slug' => 'networking',
-        'label' => 'Networking',
-        'count' => Article::approved()->where('category_slug', 'networking')->count(),
-    ],
-
-    [
-        'slug' => 'system-administration',
-        'label' => 'System Administration',
-        'count' => Article::approved()->where('category_slug', 'system-administration')->count(),
-    ],
-
-    [
-        'slug' => 'it-support',
-        'label' => 'IT Support & Help Desk',
-        'count' => Article::approved()->where('category_slug', 'it-support')->count(),
-    ],
-
-    [
-        'slug' => 'project-management',
-        'label' => 'Project Management',
-        'count' => Article::approved()->where('category_slug', 'project-management')->count(),
-    ],
-
-    [
-        'slug' => 'product-management',
-        'label' => 'Product Management',
-        'count' => Article::approved()->where('category_slug', 'product-management')->count(),
-    ],
-
-    [
-        'slug' => 'business-analysis',
-        'label' => 'Business Analysis',
-        'count' => Article::approved()->where('category_slug', 'business-analysis')->count(),
-    ],
-
-    [
-        'slug' => 'erp-crm',
-        'label' => 'ERP & CRM',
-        'count' => Article::approved()->where('category_slug', 'erp-crm')->count(),
-    ],
-
-    [
-        'slug' => 'blockchain',
-        'label' => 'Blockchain',
-        'count' => Article::approved()->where('category_slug', 'blockchain')->count(),
-    ],
-
-    [
-        'slug' => 'game-development',
-        'label' => 'Game Development',
-        'count' => Article::approved()->where('category_slug', 'game-development')->count(),
-    ],
-
-    [
-        'slug' => 'iot-embedded',
-        'label' => 'Embedded Systems & IoT',
-        'count' => Article::approved()->where('category_slug', 'iot-embedded')->count(),
-    ],
-
-    [
-        'slug' => 'technical-writing',
-        'label' => 'Technical Writing',
-        'count' => Article::approved()->where('category_slug', 'technical-writing')->count(),
-    ],
-
-    [
-        'slug' => 'programming-languages',
-        'label' => 'Programming Languages',
-        'count' => Article::approved()->where('category_slug', 'programming-languages')->count(),
-    ],
-
-    [
-        'slug' => 'frameworks',
-        'label' => 'Frameworks',
-        'count' => Article::approved()->where('category_slug', 'frameworks')->count(),
-    ],
-
-    [
-        'slug' => 'apis',
-        'label' => 'API Development',
-        'count' => Article::approved()->where('category_slug', 'apis')->count(),
-    ],
-
-    [
-        'slug' => 'open-source',
-        'label' => 'Open Source',
-        'count' => Article::approved()->where('category_slug', 'open-source')->count(),
-    ],
-
-    [
-        'slug' => 'software-architecture',
-        'label' => 'Software Architecture',
-        'count' => Article::approved()->where('category_slug', 'software-architecture')->count(),
-    ],
-
-    [
-        'slug' => 'career-advice',
-        'label' => 'Career Advice',
-        'count' => Article::approved()->where('category_slug', 'career-advice')->count(),
-    ],
-
-    [
-        'slug' => 'interview-preparation',
-        'label' => 'Interview Preparation',
-        'count' => Article::approved()->where('category_slug', 'interview-preparation')->count(),
-    ],
-];
-
-        $trendingArticles = Article::approved()->orderByDesc('views_count')->take(4)->get();
-
+        /*
+        |--------------------------------------------------------------------------
+        | View
+        |--------------------------------------------------------------------------
+        */
         return view('employees.articles.index', [
             'articles'         => $articles,
             'categories'       => $categories,
@@ -255,180 +171,611 @@ $categories = [
             'activeTab'        => $tab,
             'activeCategory'   => $category,
             'sort'             => $sort,
+            'search'           => $search,
             'likedArticleIds'  => $likedArticleIds,
         ]);
     }
 
-    public function create()
+    /**
+     * Full slug => label list of article categories.
+     */
+    private function categoryList(): array
     {
-        $categoryOptions = [
+        return [
+            'software-development' => 'Software Development',
             'web-development' => 'Web Development',
-            'mobile-dev'      => 'Mobile Development',
-            'data-science'    => 'Data Science',
-            'ai-ml'           => 'AI / Machine Learning',
-            'devops'          => 'DevOps',
-            'design'          => 'Design',
-            'career-advice'   => 'Career Advice',
-            'startup-advice'  => 'Startup Advice',
-            'productivity'    => 'Productivity',
+            'mobile-development' => 'Mobile Development',
+            'ui-ux-design' => 'UI/UX Design',
+            'qa-testing' => 'QA & Testing',
+            'devops-cloud' => 'DevOps & Cloud',
+            'data-science' => 'Data Science',
+            'data-analytics' => 'Data Analytics',
+            'artificial-intelligence' => 'Artificial Intelligence',
+            'machine-learning' => 'Machine Learning',
+            'cybersecurity' => 'Cybersecurity',
+            'database' => 'Database Administration',
+            'networking' => 'Networking',
+            'system-administration' => 'System Administration',
+            'it-support' => 'IT Support & Help Desk',
+            'project-management' => 'Project Management',
+            'product-management' => 'Product Management',
+            'business-analysis' => 'Business Analysis',
+            'erp-crm' => 'ERP & CRM',
+            'blockchain' => 'Blockchain',
+            'game-development' => 'Game Development',
+            'iot-embedded' => 'Embedded Systems & IoT',
+            'technical-writing' => 'Technical Writing',
+            'programming-languages' => 'Programming Languages',
+            'frameworks' => 'Frameworks',
+            'apis' => 'API Development',
+            'open-source' => 'Open Source',
+            'software-architecture' => 'Software Architecture',
+            'career-advice' => 'Career Advice',
+            'interview-preparation' => 'Interview Preparation',
         ];
-
-        return view('employees.articles.create', compact('categoryOptions'));
     }
 
     /**
-     * Persist a new article. It ALWAYS goes in as "pending" — an admin
-     * must approve it before it appears on the index page.
+     * Article Categories (with counts)
+     */
+    private function categories(): array
+    {
+        $categories = [
+            [
+                'slug' => null,
+                'label' => 'All Articles',
+                'count' => Article::approved()->count(),
+            ],
+        ];
+
+        foreach ($this->categoryList() as $slug => $label) {
+            $categories[] = [
+                'slug' => $slug,
+                'label' => $label,
+                'count' => Article::approved()
+                    ->where('category_slug', $slug)
+                    ->count(),
+            ];
+        }
+
+        return $categories;
+    }
+
+    /**
+     * Create Article
+     */
+    public function create()
+    {
+        $categoryOptions = [
+            'software-development' => 'Software Development',
+            'web-development' => 'Web Development',
+            'mobile-development' => 'Mobile Development',
+            'ui-ux-design' => 'UI/UX Design',
+            'qa-testing' => 'QA & Testing',
+            'devops-cloud' => 'DevOps & Cloud',
+            'data-science' => 'Data Science',
+            'data-analytics' => 'Data Analytics',
+            'artificial-intelligence' => 'Artificial Intelligence',
+            'machine-learning' => 'Machine Learning',
+            'cybersecurity' => 'Cybersecurity',
+            'database' => 'Database Administration',
+            'networking' => 'Networking',
+            'project-management' => 'Project Management',
+            'product-management' => 'Product Management',
+            'business-analysis' => 'Business Analysis',
+            'blockchain' => 'Blockchain',
+            'iot-embedded' => 'Embedded Systems & IoT',
+            'programming-languages' => 'Programming Languages',
+            'frameworks' => 'Frameworks',
+            'apis' => 'API Development',
+            'open-source' => 'Open Source',
+            'software-architecture' => 'Software Architecture',
+            'career-advice' => 'Career Advice',
+            'interview-preparation' => 'Interview Preparation',
+        ];
+
+        return view(
+            'employees.articles.create',
+            compact('categoryOptions')
+        );
+    }
+
+    /**
+     * Store Article
+     *
+     * New employee articles always start as pending.
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'          => ['required', 'string', 'max:255'],
-            'category_slug'  => ['required', 'string', 'max:100'],
-            'excerpt'        => ['nullable', 'string', 'max:500'],
-            'body'           => ['required', 'string'],
-            'image'          => ['nullable', 'image', 'max:4096'],
-            'read_minutes'   => ['nullable', 'integer', 'min:1', 'max:120'],
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'category_slug' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'excerpt' => [
+                'nullable',
+                'string',
+                'max:500',
+            ],
+
+            'body' => [
+                'required',
+                'string',
+            ],
+
+            'image' => [
+                'nullable',
+                'image',
+                'max:4096',
+            ],
+
+            'read_minutes' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:120',
+            ],
         ]);
 
-        $categoryLabels = [
-            'web-development' => 'Web Development',
-            'mobile-dev'      => 'Mobile Development',
-            'data-science'    => 'Data Science',
-            'ai-ml'           => 'AI / Machine Learning',
-            'devops'          => 'DevOps',
-            'design'          => 'Design',
-            'career-advice'   => 'Career Advice',
-            'startup-advice'  => 'Startup Advice',
-            'productivity'    => 'Productivity',
-        ];
+        $categoryLabels = $this->categoryList();
 
         $imagePath = null;
+
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('articles', 'public');
+            $imagePath = \App\Services\ImageOptimizer::storeOptimized(
+                $request->file('image'),
+                'articles',
+                'public'
+            );
         }
 
         Article::create([
-            'title'          => $validated['title'],
-            'slug'           => \Illuminate\Support\Str::slug($validated['title']) . '-' . uniqid(),
-            'excerpt'        => $validated['excerpt'] ?? \Illuminate\Support\Str::limit(strip_tags($validated['body']), 160),
-            'body'           => $validated['body'],
-            'image'          => $imagePath ? \Illuminate\Support\Facades\Storage::url($imagePath) : null,
-            'category'       => $categoryLabels[$validated['category_slug']] ?? $validated['category_slug'],
-            'category_slug'  => $validated['category_slug'],
-            'read_minutes'   => $validated['read_minutes'] ?? 5,
-            'user_id'        => $request->user()->id,
-            'published_at'   => null,        // set only when admin approves
-            'status'         => 'pending',   // always starts pending review
+            'title' => $validated['title'],
+
+            'slug' => Str::slug($validated['title'])
+                . '-'
+                . uniqid(),
+
+            'excerpt' => $validated['excerpt']
+                ?? Str::limit(
+                    strip_tags($validated['body']),
+                    160
+                ),
+
+            'body' => $validated['body'],
+
+            'image' => $imagePath
+                ? Storage::url($imagePath)
+                : null,
+
+            'category' => $categoryLabels[
+                $validated['category_slug']
+            ] ?? $validated['category_slug'],
+
+            'category_slug' => $validated['category_slug'],
+
+            'read_minutes' => $validated['read_minutes'] ?? 5,
+
+            'user_id' => $this->currentUserId($request),
+
+            'published_at' => null,
+
+            'status' => $request->input('action') === 'draft' ? 'draft' : 'pending',
         ]);
 
+        $msg = $request->input('action') === 'draft'
+            ? 'Your article draft was saved.'
+            : 'Your article was submitted and is awaiting admin approval.';
+
         return redirect()
-            ->route('employee.articles.index')
-            ->with('success', 'Your article was submitted and is awaiting admin approval.');
+            ->route('employee.articles.my')
+            ->with('success', $msg);
     }
 
     /**
-     * Single article data — used ONLY by the popup modal on the index page.
-     * Always returns JSON. There is no separate show.blade.php.
+     * List the authenticated employee's own articles (draft, pending, approved, rejected).
+     */
+    public function myArticles(Request $request)
+    {
+        $userId = $this->currentUserId($request);
+        $status = $request->query('status', 'all');
+
+        $query = Article::query()
+            ->where('user_id', $userId)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id');
+
+        if (in_array($status, ['draft', 'pending', 'approved', 'rejected'], true)) {
+            $query->where('status', $status);
+        }
+
+        $articles = $query->paginate(10)->withQueryString();
+
+        $counts = Article::query()
+            ->where('user_id', $userId)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return view('employees.articles.my', [
+            'articles'     => $articles,
+            'activeStatus' => $status,
+            'counts'       => $counts,
+            'totalCount'   => $counts->sum(),
+        ]);
+    }
+
+    /**
+     * Show edit form for an owned article.
+     */
+    public function edit(Request $request, Article $article)
+    {
+        $this->authorizeOwner($request, $article);
+
+        $categoryOptions = $this->categoryList();
+
+        return view('employees.articles.create', compact('categoryOptions', 'article'));
+    }
+
+    /**
+     * Update an owned article.
+     */
+    public function update(Request $request, Article $article)
+    {
+        $this->authorizeOwner($request, $article);
+
+        $validated = $request->validate([
+            'title'         => ['required', 'string', 'max:255'],
+            'category_slug' => ['required', 'string', 'max:100'],
+            'excerpt'       => ['nullable', 'string', 'max:500'],
+            'body'          => ['required', 'string'],
+            'image'         => ['nullable', 'image', 'max:4096'],
+            'read_minutes'  => ['nullable', 'integer', 'min:1', 'max:120'],
+        ]);
+
+        $categoryLabels = $this->categoryList();
+        $imageUrl = $article->image;
+
+        if ($request->hasFile('image')) {
+            $imagePath = \App\Services\ImageOptimizer::storeOptimized(
+                $request->file('image'),
+                'articles',
+                'public'
+            );
+            $imageUrl = Storage::url($imagePath);
+        }
+
+        $newStatus = $request->input('action') === 'draft' ? 'draft' : 'pending';
+
+        $article->update([
+            'title'         => $validated['title'],
+            'excerpt'       => $validated['excerpt'] ?? Str::limit(strip_tags($validated['body']), 160),
+            'body'          => $validated['body'],
+            'image'         => $imageUrl,
+            'category'      => $categoryLabels[$validated['category_slug']] ?? $validated['category_slug'],
+            'category_slug' => $validated['category_slug'],
+            'read_minutes'  => $validated['read_minutes'] ?? 5,
+            'status'        => $newStatus,
+            'published_at'  => null,
+        ]);
+
+        return redirect()
+            ->route('employee.articles.my')
+            ->with('success', $newStatus === 'draft' ? 'Draft updated.' : 'Article updated and submitted for review.');
+    }
+
+    /**
+     * Delete an owned article.
+     */
+    public function destroy(Request $request, Article $article)
+    {
+        $this->authorizeOwner($request, $article);
+
+        $article->comments()->delete();
+        $article->likes()->delete();
+        $article->delete();
+
+        return redirect()
+            ->route('employee.articles.my')
+            ->with('success', 'Article deleted.');
+    }
+
+    /**
+     * Ensure the current user owns the given article.
+     */
+    private function authorizeOwner(Request $request, Article $article): void
+    {
+        $userId = $this->currentUserId($request);
+        if (!$userId || (int) $article->user_id !== $userId) {
+            abort(403, 'You do not have permission to modify this article.');
+        }
+    }
+
+    /**
+     * Article popup JSON
      */
     public function show(Request $request, Article $article)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Only approved articles can be opened
+        |--------------------------------------------------------------------------
+        */
+        if (
+            isset($article->status)
+            && $article->status !== 'approved'
+        ) {
+            abort(404);
+        }
+
         $article->increment('views_count');
+
         $article->refresh();
 
-        $article->load(['author', 'comments.user']);
+        $article->load([
+            'author',
+            'comments' => function ($commentQuery) {
+                $commentQuery
+                    ->with('user')
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id');
+            },
+        ]);
 
-        $liked = $article->isLikedBy($request->user()?->id);
+        $userId = $this->currentUserId($request);
+
+        $liked = $userId
+            ? $article->isLikedBy($userId)
+            : false;
 
         $authorName = is_string($article->author ?? null)
             ? $article->author
             : ($article->author->name ?? 'Unknown Author');
 
+        /*
+        |--------------------------------------------------------------------------
+        | Correct image URL for subdirectory installation
+        |--------------------------------------------------------------------------
+        */
+        $imageUrl = tln_media_url($article->image);
+
         return response()->json([
-            'id'             => $article->id,
-            'title'          => $article->title,
-            'category'       => $article->category,
-            'author_name'    => $authorName,
-            'published_at'   => optional($article->published_at)->format('M d, Y'),
-            'read_minutes'   => $article->read_minutes ?? 5,
-            'views_count'    => $article->views_count,
-            'image'          => $article->image,
-            'body'           => $article->body,
-            'liked'          => $liked,
-            'likes_count'    => $article->likes_count,
+            'id' => $article->id,
+
+            'title' => $article->title,
+
+            'category' => $article->category,
+
+            'author_name' => $authorName,
+
+            'published_at' => optional(
+                $article->published_at
+            )->format('M d, Y'),
+
+            'read_minutes' => $article->read_minutes ?? 5,
+
+            'views_count' => $article->views_count,
+
+            'image' => $imageUrl,
+
+            'body' => $article->body,
+
+            'liked' => $liked,
+
+            'likes_count' => $article->likes_count,
+
             'comments_count' => $article->comments_count,
-            'comments'       => $article->comments->map(fn ($c) => [
-                'id'         => $c->id,
-                'user_name'  => $c->user->name ?? 'Unknown User',
-                'created_at' => $c->created_at->diffForHumans(),
-                'body'       => $c->body,
-            ]),
+
+            'comments' => $article->comments->map(function ($comment) use ($userId) {
+                $commentUser = $comment->user;
+
+                return [
+                    'id' => $comment->id,
+                    'article_id' => $comment->article_id,
+                    'user_name' => $commentUser->name ?? 'Unknown User',
+                    'user_role' => $this->commentUserRole($commentUser),
+                    'profile_image' => $this->commentUserImage($commentUser),
+                    'created_at' => optional($comment->created_at)->diffForHumans(),
+                    'body' => $comment->body,
+                    'is_owner' => $userId !== null
+                        && (int) $comment->user_id === $userId,
+                    'delete_url' => route(
+                        'employee.articles.comments.destroy',
+                        $comment->id
+                    ),
+                ];
+            })->values(),
         ]);
     }
 
-    public function toggleLike(Request $request, Article $article)
-    {
-        $userId = $request->user()->id;
+    /**
+     * Like / Unlike
+     */
+    public function toggleLike(
+        Request $request,
+        Article $article
+    ) {
+        $userId = $this->currentUserId($request);
 
-        $existing = $article->likes()->where('user_id', $userId)->first();
+        abort_unless($userId, 401);
+
+        $existing = $article
+            ->likes()
+            ->where('user_id', $userId)
+            ->first();
 
         if ($existing) {
+
             $existing->delete();
+
             $article->decrement('likes_count');
+
             $liked = false;
+
         } else {
-            $article->likes()->create(['user_id' => $userId]);
+
+            $article->likes()->create([
+                'user_id' => $userId,
+            ]);
+
             $article->increment('likes_count');
+
             $liked = true;
         }
 
         return response()->json([
-            'liked'       => $liked,
-            'likes_count' => $article->fresh()->likes_count,
+            'liked' => $liked,
+
+            'likes_count' =>
+                $article->fresh()->likes_count,
         ]);
     }
 
-    public function storeComment(Request $request, Article $article)
-    {
+    /**
+     * Store Comment
+     */
+    public function storeComment(
+        Request $request,
+        Article $article
+    ) {
         $validated = $request->validate([
-            'body' => ['required', 'string', 'max:1000'],
+            'body' => [
+                'required',
+                'string',
+                'max:1000',
+            ],
         ]);
 
-        $comment = $article->comments()->create([
-            'user_id' => $request->user()->id,
-            'body'    => $validated['body'],
-        ]);
+        $userId = $this->currentUserId($request);
+
+        abort_unless($userId, 401);
+
+        $comment = $article
+            ->comments()
+            ->create([
+                'user_id' => $userId,
+                'body' => $validated['body'],
+            ]);
 
         $article->increment('comments_count');
 
+        $comment->load('user');
+
         if ($request->wantsJson()) {
-            $comment->load('user');
 
             return response()->json([
-                'id'             => $comment->id,
-                'body'           => $comment->body,
-                'user_name'      => $comment->user->name ?? 'Unknown User',
-                'created_at'     => $comment->created_at->diffForHumans(),
-                'is_owner'       => true,
+                'id' => $comment->id,
+
+                'article_id' => $article->id,
+
+                'body' => $comment->body,
+
+                'user_name' => $comment->user->name ?? 'Unknown User',
+
+                'user_role' => $this->commentUserRole($comment->user),
+
+                'profile_image' => $this->commentUserImage($comment->user),
+
+                'created_at' => $comment->created_at->diffForHumans(),
+
+                'is_owner' => true,
+
+                'delete_url' => route(
+                    'employee.articles.comments.destroy',
+                    $comment->id
+                ),
+
                 'comments_count' => $article->fresh()->comments_count,
             ]);
         }
 
-        return back()->with('success', 'Comment added.');
+        return back()->with(
+            'success',
+            'Comment added.'
+        );
     }
 
-    public function destroyComment(Request $request, \App\Models\ArticleComment $comment)
+    /**
+     * Return a readable category label from the user's role.
+     */
+    private function commentUserRole($user): string
     {
-        abort_unless($comment->user_id === $request->user()->id, 403);
+        $role = strtolower(trim((string) ($user->role ?? 'member')));
+
+        return match ($role) {
+            'employee' => 'Employee',
+            'student' => 'Student',
+            'employer' => 'Employer',
+            'freelancer' => 'Freelancer',
+            'mentor' => 'Mentor',
+            'investor' => 'Investor',
+            default => ucfirst($role),
+        };
+    }
+
+    /**
+     * Return the user's profile image URL.
+     *
+     * The User model supplied for this update does not list an image
+     * field in $fillable. This reads profile_image only if it exists
+     * as a stored User attribute.
+     */
+    private function commentUserImage($user): ?string
+    {
+        if (!$user) {
+            return null;
+        }
+
+        $image = $user->getAttribute('profile_image');
+
+        if (empty($image)) {
+            return null;
+        }
+
+        return function_exists('tln_media_url')
+            ? tln_media_url($image)
+            : asset(ltrim($image, '/'));
+    }
+
+    /**
+     * Delete Comment
+     */
+    public function destroyComment(
+        Request $request,
+        \App\Models\ArticleComment $comment
+    ) {
+        $userId = $this->currentUserId($request);
+
+        abort_unless(
+            $userId !== null && (int) $comment->user_id === $userId,
+            403
+        );
 
         $article = $comment->article;
+
         $comment->delete();
+
         $article->decrement('comments_count');
 
         if ($request->wantsJson()) {
-            return response()->json(['comments_count' => $article->fresh()->comments_count]);
+
+            return response()->json([
+                'comments_count' =>
+                    $article->fresh()->comments_count,
+            ]);
         }
 
-        return back()->with('success', 'Comment deleted.');
+        return back()->with(
+            'success',
+            'Comment deleted.'
+        );
     }
 }

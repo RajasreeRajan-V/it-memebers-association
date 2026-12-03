@@ -11,25 +11,26 @@ class MentorshipSession extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'mentorship_id',
-        'mentor_id',
-        'student_id',
-        'topic',
-        'session_date',
-        'start_time',
-        'duration_minutes',
-        'starts_at',
-        'ends_at',
-        'meeting_type',
-        'meeting_link',
-        'agenda',
-        'status',
-        'mentor_notes',
-        'student_notes',
-        'homework',
-        'resources',
-    ];
+   protected $fillable = [
+    'mentorship_id',
+    'mentor_id',
+    'student_id',
+    'topic',
+    'session_date',
+    'start_time',
+    'duration_minutes',
+    'starts_at',
+    'ends_at',
+    'meeting_type',
+    'meeting_link',
+    'location',      
+    'agenda',
+    'status',
+    'mentor_notes',
+    'student_notes',
+    'homework',
+    'resources',
+];
 
     protected $casts = [
         'session_date' => 'date',

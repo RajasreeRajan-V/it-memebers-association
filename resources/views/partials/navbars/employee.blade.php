@@ -1,1338 +1,1181 @@
+{{-- Tech Leaders Network Site Header (Employee Portal) --}}
+
+{{-- Safety net: makes media queries work on phones if the layout has no viewport meta.
+     Best practice is still to keep this in layouts/app.blade.php <head>. --}}
+<script>
+(function () {
+    if (!document.querySelector('meta[name="viewport"]')) {
+        var m = document.createElement('meta');
+        m.name = 'viewport';
+        m.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+        document.head.appendChild(m);
+    }
+})();
+</script>
+
 <header class="site-header">
 
-    <!-- =========================================================
-         ROW 1: LOGO / ACTIONS
-    ========================================================== -->
-    <div class="container header-top">
+    {{-- ROW 1: LOGO + ACTIONS --}}
+    <div class="header-top">
+        <div class="header-wrap">
 
-        <!-- CUSTOM LOGO -->
-        <a href="{{ route('dashboard') }}" class="logo">
-            <span class="logo-mark" aria-hidden="true">
-                <img
-                    src="{{ asset('assets/img/logo1.png') }}"
-                    alt="Tech Leaders Network Logo"
-                >
-            </span>
-        </a>
-
-        <!-- HEADER ACTIONS -->
-        <div class="header-actions">
-
-            <!-- Legal Help -->
-            <a
-                href="{{ route('employee.legal-help.index') }}#messages-section"
-                class="action-item"
-            >
-                <i class="fa-regular fa-comment-dots"></i>
-                <span>Legal help</span>
+            {{-- Logo --}}
+            <a href="{{ route('dashboard') }}" class="logo"
+               aria-label="Tech Leaders Network - Home">
+                <img src="{{ asset('assets/img/logo1.webp') }}"
+                     alt="Tech Leaders Network Logo">
             </a>
 
-            <!-- Notifications -->
-            <a href="#" class="action-item">
-                <i class="fa-regular fa-bell"></i>
-                <span>Notifications</span>
-                <span class="pill-badge">12</span>
-            </a>
+            {{-- Header Actions --}}
+            <div class="header-actions">
 
-            <!-- SETTINGS -->
-            <div class="settings-menu-wrap">
+                {{-- Articles Icon --}}
+                <a href="{{ route('employee.articles.index') }}"
+                   class="round-btn {{ request()->routeIs('employee.articles.*') ? 'action-active' : '' }}"
+                   aria-label="Articles"
+                   title="Articles">
+                    <i class="fa-solid fa-file-lines"></i>
+                </a>
 
+                {{-- Legal Help --}}
+                <a href="{{ route('employee.legal-help.index') }}#messages-section"
+                   class="round-btn legal-btn"
+                   aria-label="Legal help"
+                   title="Legal help">
+                    <i class="fa-regular fa-comment-dots"></i>
+                </a>
+
+                {{-- Notifications --}}
+                <a href="{{ route('employee.notifications.index') }}"
+                   class="round-btn"
+                   aria-label="Notifications ({{ $unreadNotificationCount ?? 0 }} unread)"
+                   title="Notifications">
+
+                    <i class="fa-solid fa-bell"></i>
+
+                    @if(($unreadNotificationCount ?? 0) > 0)
+                        <span class="pill-badge">
+                            {{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}
+                        </span>
+                    @endif
+                </a>
+
+                {{-- Profile Dropdown --}}
+                <div class="menu-wrap">
+
+                    <button
+                        class="profile-btn menu-trigger"
+                        id="profileBtn"
+                        type="button"
+                        aria-label="Profile"
+                        title="Profile"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                        aria-controls="profileDropdown">
+
+                        <span class="round-btn avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+
+                        <i class="fa-solid fa-chevron-down arrow"></i>
+                    </button>
+
+                    <div class="menu-dropdown"
+                         id="profileDropdown"
+                         role="menu">
+
+                        <a href="{{ route('profile') }}"
+                           class="dropdown-item"
+                           role="menuitem">
+                            <i class="fa-solid fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
+
+                        <a href="{{ route('employee.freelance-job.my-jobs') }}"
+                           class="dropdown-item"
+                           role="menuitem">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span>My Jobs</span>
+                        </a>
+
+                        <a href="{{ Route::has('password.change') ? route('password.change') : url('/change-password') }}"
+                           class="dropdown-item"
+                           role="menuitem">
+                            <i class="fa-solid fa-key"></i>
+                            <span>Change Password</span>
+                        </a>
+
+                        <div class="dropdown-divider" role="separator"></div>
+
+                        <form method="POST"
+                              action="{{ route('membership-logout') }}">
+                            @csrf
+
+                            <button type="submit"
+                                    class="dropdown-item logout"
+                                    role="menuitem">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+                {{-- Mobile Menu Button (Hamburger) --}}
                 <button
-                    class="settings-top-btn"
-                    id="settingsTopBtn"
+                    class="nav-toggle"
+                    id="navToggle"
                     type="button"
+                    aria-label="Toggle navigation"
                     aria-expanded="false"
-                    aria-label="Settings menu"
-                >
-                    <span class="settings-icon-circle">
-                        <i class="fa-solid fa-gear"></i>
-                    </span>
+                    aria-controls="headerBottom">
 
-                    <span class="settings-top-label">
-                        Settings
-                    </span>
-
-                    <i
-                        class="fa-solid fa-chevron-down arrow"
-                        id="settingsTopArrow"
-                    ></i>
+                    <span></span>
+                    <span></span>
+                    <span></span>
                 </button>
 
-                <!-- SETTINGS DROPDOWN -->
-                <div
-                    class="settings-top-dropdown"
-                    id="settingsTopDropdown"
-                >
-
-                    <!-- Profile -->
-                    <a
-                        href="{{ route('profile') }}"
-                        class="settings-menu-item profile"
-                    >
-                        <i class="fa-solid fa-user"></i>
-                        <span>My Profile</span>
-                    </a>
-
-                    <!-- Logout -->
-                    <form
-                        method="POST"
-                        action="{{ route('membership-logout') }}"
-                    >
-                        @csrf
-
-                        <button
-                            type="submit"
-                            class="settings-menu-item logout"
-                        >
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                            <span>Logout</span>
-                        </button>
-                    </form>
-
-                </div>
             </div>
-
-            <!-- MOBILE MENU BUTTON -->
-            <button
-                class="nav-toggle"
-                id="navToggle"
-                type="button"
-                aria-label="Toggle navigation"
-                aria-expanded="false"
-            >
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
         </div>
     </div>
 
 
-    <!-- =========================================================
-         ROW 2: EMPLOYEE NAVIGATION
-         SAME STYLE AS STUDENT NAVBAR
-    ========================================================== -->
-    <div class="header-bottom">
+    {{-- ROW 2: BLUE NAVIGATION --}}
+    <div class="header-bottom" id="headerBottom">
+        <div class="header-wrap">
 
-        <div class="container header-bottom-inner">
+            <nav class="main-nav" id="mainNav" aria-label="Primary">
 
-            <nav
-                class="main-nav"
-                id="mainNav"
-                aria-label="Primary"
-            >
-
-                <!-- Dashboard -->
-                <a
-                    href="{{ route('dashboard') }}"
-                    class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"
-                >
+                {{-- Dashboard --}}
+                <a href="{{ route('dashboard') }}"
+                   class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="fa-solid fa-gauge"></i>
-                    <span>Dashboard</span>
+                    <span>Home</span>
                 </a>
 
 
-                <!-- Jobs -->
-                <a
-                    href="{{ route('employee.jobs.index') }}"
-                    class="{{ request()->routeIs('employee.jobs.*') ? 'active' : '' }}"
-                >
-                    <i class="fa-solid fa-briefcase"></i>
-                    <span>Jobs</span>
+                {{-- Jobs Dropdown --}}
+                <div class="nav-dropdown" id="jobsDropdown">
+
+                    <button type="button"
+                        class="nav-dropdown-toggle {{
+                            request()->routeIs('employee.jobs.*') ||
+                            request()->routeIs('employee.freelance-jobs.*')
+                                ? 'active' : ''
+                        }}"
+                        aria-expanded="false"
+                        aria-haspopup="true">
+
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>Jobs</span>
+                        <i class="fa-solid fa-chevron-down nav-dropdown-arrow"></i>
+                    </button>
+
+                    <div class="nav-dropdown-menu">
+
+                        {{-- Regular Jobs --}}
+                        <a href="{{ route('employee.jobs.index') }}"
+                           class="{{ request()->routeIs('employee.jobs.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span>Jobs</span>
+                        </a>
+
+                        {{-- Freelance Jobs --}}
+                        <a href="{{ route('employee.freelance-jobs.index') }}"
+                           class="{{ request()->routeIs('employee.freelance-jobs.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-laptop-code"></i>
+                            <span>Freelance Jobs</span>
+                        </a>
+
+                    </div>
+                </div>
+
+
+                {{-- Training & Workshop Dropdown --}}
+                <div class="nav-dropdown" id="trainingDropdown">
+
+                    <button type="button"
+                        class="nav-dropdown-toggle {{
+                            request()->routeIs('employee.trainings.*') ||
+                            request()->routeIs('employee.webinars*') ||
+                            request()->routeIs('employee.workshops.*')
+                                ? 'active' : ''
+                        }}"
+                        aria-expanded="false"
+                        aria-haspopup="true">
+
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Learning &amp; Development</span>
+                        <i class="fa-solid fa-chevron-down nav-dropdown-arrow"></i>
+                    </button>
+
+                    <div class="nav-dropdown-menu">
+
+                        {{-- Training --}}
+                        <a href="{{ route('employee.trainings.index') }}"
+                           class="{{ request()->routeIs('employee.trainings.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>Training</span>
+                        </a>
+
+                        {{-- Webinar --}}
+                        <a href="{{ route('employee.webinars') }}"
+                           class="{{ request()->routeIs('employee.webinars*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-video"></i>
+                            <span>Webinar</span>
+                        </a>
+
+                        {{-- Workshops --}}
+                        <a href="{{ route('employee.workshops.index') }}"
+                           class="{{ request()->routeIs('employee.workshops.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                            <span>Workshops</span>
+                        </a>
+
+                    </div>
+                </div>
+
+
+                {{-- Events --}}
+                <a href="{{ route('employee.events.index') }}"
+                   class="{{ request()->routeIs('employee.events.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Events</span>
                 </a>
 
 
-                <!-- Articles -->
-                <a
-                    href="{{ route('employee.articles.index') }}"
-                    class="{{ request()->routeIs('employee.articles.*') ? 'active' : '' }}"
-                >
-                    <i class="fa-solid fa-file-lines"></i>
-                    <span>Articles</span>
-                </a>
-
-
-                <!-- Training -->
-                <a
-                    href="{{ route('employee.trainings.index') }}"
-                    class="{{ request()->routeIs('employee.trainings.*') ? 'active' : '' }}"
-                >
-                    <i class="fa-solid fa-graduation-cap"></i>
-                    <span>Training</span>
-                </a>
-
-
-                <!-- Webinar -->
-                <a
-                    href="{{ route('employee.webinars') }}"
-                    class="{{ request()->routeIs('employee.webinars*') ? 'active' : '' }}"
-                >
-                    <i class="fa-solid fa-video"></i>
-                    <span>Webinar</span>
-                </a>
-
-
-                <!-- Workplace Support -->
-                <a
-                    href="{{ route('employee.legal-help.index') }}"
-                    class="{{ request()->routeIs('employee.legal-help.*') ? 'active' : '' }}"
-                >
+                {{-- Workplace Support --}}
+                <a href="{{ route('employee.legal-help.index') }}"
+                   class="{{ request()->routeIs('employee.legal-help.*') ? 'active' : '' }}">
                     <i class="fa-regular fa-comment-dots"></i>
                     <span>Workplace Support</span>
                 </a>
 
+
+                {{-- Investment --}}
+                @if(Route::has('employee.investments.index'))
+                    <a href="{{ route('employee.investments.index') }}"
+                       class="{{ request()->routeIs('employee.investments.*') ? 'active' : '' }}">
+                        <i class="fa-solid fa-seedling"></i>
+                        <span>My Investment Projects</span>
+                    </a>
+                @endif
+
+
+                {{-- Find Investors --}}
+                @if(Route::has('employee.investors.index'))
+                    <a href="{{ route('employee.investors.index') }}"
+                       class="{{ request()->routeIs('employee.investors.*') ? 'active' : '' }}">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>Find Investors</span>
+                    </a>
+                @endif
+
             </nav>
 
         </div>
-
     </div>
 
 </header>
 
 
 <style>
-
 /* =========================================================
    TECH LEADERS NETWORK - EMPLOYEE HEADER
-   STUDENT NAVBAR STYLE
+   Hamburger menu appears at 1100px and below
+   (phones + tablets). Desktop nav above 1100px.
 ========================================================= */
 
 .site-header {
-
-    background: #F7F9FF;
-
-    box-shadow:
-        0 2px 20px rgba(0, 0, 0, 0.06);
+    --brand: #3364d7;
+    --brand-dark: #2f57c9;
+    --soft-blue: #e9f0ff;
+    --soft-blue-hover: #dbe7ff;
+    --ink: #111827;
+    --ink-soft: #4b5563;
+    --line: rgba(17, 24, 39, .08);
 
     position: sticky;
-
     top: 0;
-
     z-index: 1000;
-
-    font-family:
-        "Inter",
-        "Segoe UI",
-        system-ui,
-        -apple-system,
-        sans-serif;
-
-    border-bottom:
-        1px solid rgba(0, 0, 0, 0.06);
+    width: 100%;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 16px rgba(17, 24, 39, .06);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
 }
 
-
-/* =========================================================
-   CONTAINER
-========================================================= */
-
-.site-header .container {
-
-    max-width: 1440px;
-
-    width: 100%;
-
-    margin: 0 auto;
-
-    padding: 0 32px;
-
+.site-header *,
+.site-header *::before,
+.site-header *::after {
     box-sizing: border-box;
 }
 
+.site-header button,
+.site-header a {
+    touch-action: manipulation;
+}
 
-/* =========================================================
-   HEADER TOP
-========================================================= */
+.header-wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+}
+
+
+/* ROW 1: LOGO + ACTIONS */
 
 .header-top {
-
-    max-width: 1650px;
-
-    width: 100%;
-
     height: 76px;
-
-    margin: 0 auto;
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 36px;
-
-    padding: 8px 40px;
-
-    box-sizing: border-box;
 }
 
+.header-top .header-wrap {
+    height: 100%;
+    justify-content: space-between;
+    gap: 16px;
+}
 
-/* =========================================================
-   CUSTOM LOGO
-========================================================= */
+.header-top .header-wrap > * {
+    min-width: 0;
+}
 
 .logo {
-
     display: flex;
-
     align-items: center;
-
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
     text-decoration: none;
-
-    flex-shrink: 0;
-
-    height: 60px;
 }
 
-
-.logo-mark {
-
-    width: 175px;
-
-    height: 60px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: flex-start;
-
-    flex-shrink: 0;
-
-    overflow: visible;
-
-    border-radius: 8px;
-}
-
-
-.logo-mark img {
-
-    width: 175px;
-
-    height: 82px;
-
-    object-fit: contain;
-
+.logo img {
     display: block;
+    width: auto;
+    height: 70px;
+    min-width: 0;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
 }
-
-
-/* =========================================================
-   HEADER ACTIONS
-========================================================= */
 
 .header-actions {
-
     display: flex;
-
     align-items: center;
-
-    gap: 34px;
-
     flex-shrink: 0;
-
+    gap: 12px;
     margin-left: auto;
 }
 
 
-/* =========================================================
-   ACTION ITEMS
-========================================================= */
+/* ROUND ICON BUTTONS */
 
-.action-item {
-
+.round-btn {
     position: relative;
-
-    display: flex;
-
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
     align-items: center;
-
-    gap: 9px;
-
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--soft-blue);
+    color: var(--brand);
+    font-size: 15px;
     text-decoration: none;
+    transition: background .2s ease;
+}
 
-    color: #374151;
+a.round-btn:hover,
+a.round-btn.action-active,
+.profile-btn:hover .round-btn,
+.profile-btn[aria-expanded="true"] .round-btn {
+    background: var(--soft-blue-hover);
+}
 
-    font-size: 0.87rem;
+.round-btn.avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
 
-    font-weight: 500;
+.round-btn:focus-visible,
+.profile-btn:focus-visible,
+.dropdown-item:focus-visible,
+.nav-toggle:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
 
-    transition:
-        color 0.2s ease;
+.main-nav > a:focus-visible,
+.nav-dropdown-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
 
 
-.action-item i {
-
-    font-size: 17px;
-
-    color: #4b5563;
-
-    transition:
-        color 0.2s ease;
-}
-
-
-.action-item:hover {
-
-    color: #3364d7;
-}
-
-
-.action-item:hover i {
-
-    color: #3364d7;
-}
-
-
-/* =========================================================
-   NOTIFICATION BADGE
-========================================================= */
+/* NOTIFICATION BADGE */
 
 .pill-badge {
-
     position: absolute;
-
-    top: -8px;
-
-    right: -14px;
-
-    background: #3364d7;
-
-    color: #ffffff;
-
-    font-size: 0.65rem;
-
-    font-weight: 700;
-
-    min-width: 16px;
-
-    height: 16px;
-
-    border-radius: 50px;
-
+    top: -5px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
-    padding: 0 4px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    background: #ef4444;
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 700;
+    line-height: 1;
 }
 
 
-/* =========================================================
-   SETTINGS
-========================================================= */
+/* PROFILE DROPDOWN */
 
-.settings-menu-wrap {
-
+.menu-wrap {
     position: relative;
 }
 
-
-.settings-top-btn {
-
+.profile-btn {
     display: flex;
-
     align-items: center;
-
     gap: 10px;
-
+    padding: 0;
     border: none;
-
     background: transparent;
-
     cursor: pointer;
-
-    padding: 4px;
-
     font-family: inherit;
 }
 
-
-.settings-icon-circle {
-
-    width: 42px;
-
-    height: 42px;
-
-    border-radius: 50%;
-
-    background: #3364d7;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    color: #ffffff;
-
-    font-size: 16px;
-
-    flex-shrink: 0;
+.profile-btn .arrow {
+    font-size: 10px;
+    color: var(--brand);
+    transition: transform .25s ease;
 }
 
-
-.settings-top-label {
-
-    font-weight: 600;
-
-    font-size: 0.9rem;
-
-    color: #111827;
-
-    white-space: nowrap;
-}
-
-
-.settings-top-btn .arrow {
-
-    font-size: 11px;
-
-    color: #9ca3af;
-
-    margin-left: 2px;
-
-    transition:
-        transform 0.25s ease;
-}
-
-
-.settings-top-btn.open .arrow {
-
+.profile-btn[aria-expanded="true"] .arrow {
     transform: rotate(180deg);
 }
 
-
-/* =========================================================
-   SETTINGS DROPDOWN
-========================================================= */
-
-.settings-top-dropdown {
-
+.menu-dropdown {
     position: absolute;
-
-    right: 0;
-
     top: calc(100% + 12px);
-
-    width: 200px;
-
-    background: #ffffff;
-
+    right: 0;
+    width: 190px;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    background: #fff;
+    border: 1px solid var(--line);
     border-radius: 14px;
-
-    box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.18);
-
-    display: none;
-
-    overflow: hidden;
-
-    z-index: 999;
-
-    border:
-        1px solid rgba(0, 0, 0, 0.08);
-
-    animation:
-        slideDown 0.25s ease;
+    box-shadow: 0 18px 40px rgba(17, 24, 39, .16);
+    z-index: 1001;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
 }
 
-
-.settings-top-dropdown.show {
-
-    display: block;
+.menu-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
-
-@keyframes slideDown {
-
-    from {
-
-        opacity: 0;
-
-        transform:
-            translateY(-8px);
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform:
-            translateY(0);
-    }
-}
-
-
-/* =========================================================
-   SETTINGS MENU ITEM
-========================================================= */
-
-.settings-menu-item {
-
+.dropdown-item {
     display: flex;
-
     align-items: center;
-
-    gap: 10px;
-
+    gap: 12px;
     width: 100%;
-
-    padding: 12px 18px;
-
-    text-decoration: none;
-
-    color: #111827;
-
-    background: none;
-
+    padding: 10px 12px;
     border: none;
-
-    text-align: left;
-
-    cursor: pointer;
-
-    font-size: 0.87rem;
-
-    font-weight: 500;
-
+    border-radius: 9px;
+    background: none;
+    color: var(--ink);
     font-family: inherit;
-
-    transition:
-        background 0.2s ease;
+    font-size: .88rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s ease;
 }
 
-
-.settings-menu-item i {
-
+.dropdown-item i {
     width: 16px;
-
     text-align: center;
-
-    color: #6b7280;
-
     font-size: 14px;
+    color: var(--ink-soft);
 }
 
-
-.settings-menu-item:hover {
-
-    background:
-        rgba(0, 0, 0, 0.04);
+.dropdown-item:hover {
+    background: #f3f4f6;
 }
 
-
-/* =========================================================
-   PROFILE
-========================================================= */
-
-.settings-menu-item.profile {
-
-    color: #1e3a8a;
-}
-
-
-.settings-menu-item.profile i {
-
-    color: #1e3a8a;
-
-    opacity: 0.85;
-}
-
-
-/* =========================================================
-   LOGOUT
-========================================================= */
-
-.settings-menu-item.logout {
-
+.dropdown-item.logout,
+.dropdown-item.logout i {
     color: #dc2626;
+}
 
-    border-top:
-        1px solid rgba(0, 0, 0, 0.06);
+.dropdown-item.logout:hover {
+    background: rgba(220, 38, 38, .08);
+}
+
+.dropdown-divider {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--line);
 }
 
 
-.settings-menu-item.logout i {
-
-    color: #dc2626;
-
-    opacity: 0.75;
-}
-
-
-.settings-menu-item.logout:hover {
-
-    background:
-        rgba(220, 38, 38, 0.06);
-}
-
-
-/* =========================================================
-   BLUE NAVIGATION BAR
-   SAME AS STUDENT NAVBAR
-========================================================= */
+/* ROW 2: BLUE NAVIGATION (DESKTOP) */
 
 .header-bottom {
-
-    width: 100%;
-
-    background:
-        linear-gradient(
-            90deg,
-            #2f57c9,
-            #3364d7
-        );
-
-    padding: 0;
-
-    box-shadow:
-        inset 0 -1px 0
-        rgba(255, 255, 255, 0.08);
-
-    position: relative;
-
-    display: block;
+    background: linear-gradient(90deg, var(--brand-dark), var(--brand));
 }
 
-
-/* =========================================================
-   NAV INNER
-========================================================= */
-
-.header-bottom-inner {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
+.header-bottom .header-wrap {
     min-height: 52px;
+    justify-content: center;
 }
-
-
-/* =========================================================
-   MAIN NAV
-========================================================= */
 
 .main-nav {
-
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
-    gap: 10px;
-
     flex-wrap: wrap;
-
+    gap: 6px;
     width: 100%;
+    padding: 6px 0;
 }
 
-
-/* =========================================================
-   NAV LINKS
-========================================================= */
-
-.main-nav > a {
-
+.main-nav > a,
+.nav-dropdown-toggle {
     display: flex;
-
     align-items: center;
-
-    justify-content: center;
-
-    gap: 7px;
-
-    text-decoration: none;
-
+    gap: 8px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: rgba(255, 255, 255, .88);
+    font-family: inherit;
+    font-size: .86rem;
     font-weight: 500;
-
-    font-size: 0.85rem;
-
-    color:
-        rgba(255, 255, 255, 0.82);
-
-    padding: 10px 16px;
-
-    margin: 5px 0;
-
+    text-decoration: none;
     white-space: nowrap;
-
-    position: relative;
-
-    border-radius: 8px;
-
-    transition:
-        background 0.2s ease,
-        color 0.2s ease;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
 }
 
-
-/* =========================================================
-   NAV ICONS
-========================================================= */
-
-.main-nav > a i {
-
+.main-nav > a i,
+.nav-dropdown-toggle > i:first-child {
     font-size: 13px;
-
-    color:
-        rgba(255, 255, 255, 0.65);
-
-    transition:
-        color 0.2s ease;
+    color: rgba(255, 255, 255, .7);
 }
 
-
-/* =========================================================
-   NAV HOVER
-========================================================= */
-
-.main-nav > a:hover {
-
-    color: #ffffff;
-
-    background:
-        rgba(255, 255, 255, 0.14);
+.main-nav > a:hover,
+.nav-dropdown-toggle:hover,
+.nav-dropdown.open .nav-dropdown-toggle {
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
 }
 
-
-.main-nav > a:hover i {
-
-    color: #ffffff;
+.main-nav > a:hover i,
+.nav-dropdown-toggle:hover i,
+.nav-dropdown.open .nav-dropdown-toggle i {
+    color: #fff;
 }
 
-
-/* =========================================================
-   ACTIVE NAV
-   WHITE PILL STYLE LIKE STUDENT NAV
-========================================================= */
-
-.main-nav > a.active {
-
-    color: #1f2937;
-
+.main-nav > a.active,
+.nav-dropdown-toggle.active {
+    background: #fff;
+    color: var(--brand);
     font-weight: 600;
+}
 
-    background: #ffffff;
-
-    box-shadow:
-        0 2px 8px rgba(0, 0, 0, 0.08);
+.main-nav > a.active i,
+.nav-dropdown-toggle.active i {
+    color: var(--brand);
 }
 
 
-.main-nav > a.active i {
+/* NAV DROPDOWNS (DESKTOP) */
 
-    color: #3364d7;
+.nav-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.nav-dropdown-arrow {
+    font-size: 10px;
+    margin-left: 2px;
+    transition: transform .25s ease;
+}
+
+.nav-dropdown.open .nav-dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    min-width: 210px;
+    margin-top: 8px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(17, 24, 39, .16);
+    z-index: 1001;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(-6px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+}
+
+/* Invisible bridge for hover */
+
+.nav-dropdown-menu::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+}
+
+.nav-dropdown.open .nav-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+.nav-dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #374151;
+    font-size: .85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+.nav-dropdown-menu a i {
+    width: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.nav-dropdown-menu a:hover {
+    background: rgba(51, 100, 215, .08);
+    color: var(--brand);
+}
+
+.nav-dropdown-menu a:hover i {
+    color: var(--brand);
+}
+
+.nav-dropdown-menu a.active {
+    background: rgba(51, 100, 215, .10);
+    color: var(--brand);
+    font-weight: 600;
+}
+
+.nav-dropdown-menu a.active i {
+    color: var(--brand);
 }
 
 
-/* =========================================================
-   MOBILE TOGGLE
-========================================================= */
+/* HAMBURGER BUTTON (hidden on desktop) */
 
 .nav-toggle {
-
     display: none;
-
     flex-direction: column;
-
     align-items: center;
-
     justify-content: center;
-
     gap: 5px;
-
-    background: none;
-
+    width: 38px;
+    height: 38px;
+    padding: 0;
     border: none;
-
+    border-radius: 50%;
+    background: var(--soft-blue);
     cursor: pointer;
+    flex-shrink: 0;
+}
 
-    padding: 6px;
+.nav-toggle span {
+    display: block;
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brand);
+    transition: transform .25s ease, opacity .2s ease;
+}
 
-    width: 40px;
+.nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
 
-    height: 40px;
+.nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
 }
 
 
-.nav-toggle span {
+/* DESKTOP HOVER (only on real desktop widths) */
 
-    display: block;
+@media (min-width: 1101px) and (hover: hover) {
 
-    width: 22px;
+    .nav-dropdown:hover .nav-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(0);
+    }
 
-    height: 2px;
+    .nav-dropdown:hover .nav-dropdown-toggle {
+        background: rgba(255, 255, 255, .15);
+        color: #fff;
+    }
 
-    background: #374151;
+    .nav-dropdown:hover .nav-dropdown-toggle.active {
+        background: #fff;
+        color: var(--brand);
+    }
 
-    border-radius: 2px;
+    .nav-dropdown:hover .nav-dropdown-arrow {
+        transform: rotate(180deg);
+    }
+}
 
-    transition:
-        transform 0.2s ease,
-        opacity 0.2s ease;
+
+/* SMALL DESKTOP: tighten nav so it stays on fewer rows */
+
+@media (max-width: 1280px) and (min-width: 1101px) {
+
+    .main-nav {
+        gap: 2px;
+    }
+
+    .main-nav > a,
+    .nav-dropdown-toggle {
+        padding: 9px 11px;
+        font-size: .82rem;
+    }
 }
 
 
 /* =========================================================
-   TABLET
+   TABLET + MOBILE  (<= 1100px)  → HAMBURGER MENU
 ========================================================= */
 
 @media (max-width: 1100px) {
 
-    .main-nav {
-
-        gap: 4px;
+    .header-wrap {
+        padding: 0 20px;
     }
-
-    .main-nav > a {
-
-        padding: 10px 11px;
-
-        font-size: 0.82rem;
-    }
-
-    .header-actions {
-
-        gap: 20px;
-    }
-}
-
-
-/* =========================================================
-   SMALL TABLET
-========================================================= */
-
-@media (max-width: 900px) {
-
-    .action-item span:not(.pill-badge) {
-
-        display: none;
-    }
-
-    .settings-top-label {
-
-        display: none;
-    }
-
-    .header-actions {
-
-        gap: 16px;
-    }
-
-    .logo-mark {
-
-        width: 150px;
-    }
-
-    .logo-mark img {
-
-        width: 150px;
-    }
-
-    .main-nav {
-
-        gap: 2px;
-    }
-
-    .main-nav > a {
-
-        padding: 10px 9px;
-
-        font-size: 0.78rem;
-    }
-}
-
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
-@media (max-width: 768px) {
 
     .header-top {
-
-        height: 70px;
-
-        flex-wrap: wrap;
-
-        gap: 16px;
-
-        padding: 8px 32px;
-    }
-
-
-    /* Logo */
-
-    .logo {
-
-        height: 54px;
-    }
-
-
-    .logo-mark {
-
-        width: 140px;
-
-        height: 54px;
-    }
-
-
-    .logo-mark img {
-
-        width: 140px;
-
         height: 68px;
     }
 
-
-    /* Hamburger */
-
-    .nav-toggle {
-
-        display: flex;
+    .logo img {
+        height: 58px;
     }
 
+    /* Show hamburger — !important protects against other site CSS */
+    .site-header .nav-toggle {
+        display: flex !important;
+    }
 
-    /* Hide navbar */
-
-    .header-bottom {
-
+    /* Collapsed menu panel */
+    .site-header .header-bottom {
         display: none;
-
-        padding: 0;
     }
 
-
-    /* Show navbar */
-
-    .header-bottom.open {
-
+    .site-header .header-bottom.open {
         display: block;
+        max-height: calc(100vh - 68px);
+        max-height: calc(100dvh - 68px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        border-top: 1px solid rgba(255, 255, 255, .15);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-
-    /* Mobile nav inner */
-
-    .header-bottom-inner {
-
-        display: block;
-
-        min-height: auto;
-
-        padding: 8px 32px;
+    .header-bottom .header-wrap {
+        min-height: 0;
     }
-
-
-    /* Mobile nav */
 
     .main-nav {
-
-        width: 100%;
-
         flex-direction: column;
-
         align-items: stretch;
-
-        justify-content: flex-start;
-
+        flex-wrap: nowrap;
         gap: 2px;
-
-        padding: 0;
+        padding: 10px 0;
     }
 
-
-    .main-nav > a {
-
+    .main-nav > a,
+    .nav-dropdown-toggle {
         width: 100%;
+        min-height: 46px;
+        padding: 12px 14px;
+        gap: 12px;
+        font-size: .92rem;
+        white-space: normal;
+    }
 
-        margin: 2px 0;
+    .main-nav > a i,
+    .nav-dropdown-toggle > i:first-child {
+        width: 18px;
+        text-align: center;
+        font-size: 15px;
+    }
 
-        padding: 12px 16px;
+    /* Dropdowns become inline accordions */
+    .nav-dropdown {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
 
-        justify-content: flex-start;
+    .nav-dropdown-arrow {
+        margin-left: auto;
+    }
 
-        box-sizing: border-box;
+    .nav-dropdown-menu {
+        position: static;
+        display: none;
+        min-width: 0;
+        margin: 2px 0 4px;
+        padding: 4px;
+        background: rgba(0, 0, 0, .18);
+        border: none;
+        box-shadow: none;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .nav-dropdown-menu::before {
+        display: none;
+    }
+
+    .nav-dropdown.open .nav-dropdown-menu {
+        display: flex;
+        transform: none;
+    }
+
+    .nav-dropdown-menu a {
+        min-height: 44px;
+        color: rgba(255, 255, 255, .88);
+    }
+
+    .nav-dropdown-menu a i {
+        color: rgba(255, 255, 255, .65);
+    }
+
+    .nav-dropdown-menu a:hover,
+    .nav-dropdown-menu a.active {
+        background: rgba(255, 255, 255, .14);
+        color: #fff;
+    }
+
+    .nav-dropdown-menu a:hover i,
+    .nav-dropdown-menu a.active i {
+        color: #fff;
     }
 }
 
 
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
+/* PHONES / NARROW SCREENS
+   (640px, not 480px, because the page container can be narrower than the screen) */
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
 
-    .site-header .container {
-
-        padding-left: 16px;
-
-        padding-right: 16px;
+    /* Workplace Support is already in the hamburger menu, so drop this icon
+       and the profile arrow to guarantee the hamburger always fits. */
+    .header-actions .legal-btn,
+    .profile-btn .arrow {
+        display: none;
     }
 
-
-    .header-top {
-
-        height: 64px;
-
-        padding: 8px 16px;
-
-        gap: 12px;
+    .header-wrap {
+        padding: 0 14px;
     }
 
-
-    .logo {
-
-        height: 50px;
-    }
-
-
-    .logo-mark {
-
-        width: 125px;
-
-        height: 50px;
-    }
-
-
-    .logo-mark img {
-
-        width: 125px;
-
-        height: 62px;
-    }
-
-
-    .header-actions {
-
-        gap: 12px;
-    }
-
-
-    .settings-icon-circle {
-
-        width: 38px;
-
-        height: 38px;
-
-        font-size: 14px;
-    }
-
-
-    .header-bottom-inner {
-
-        padding: 8px 16px;
-    }
-
-
-    .main-nav > a {
-
-        padding: 11px 14px;
-
-        font-size: 0.84rem;
-    }
-}
-
-
-/* =========================================================
-   VERY SMALL MOBILE
-========================================================= */
-
-@media (max-width: 360px) {
-
-    .logo-mark {
-
-        width: 110px;
-    }
-
-
-    .logo-mark img {
-
-        width: 110px;
-    }
-
-
-    .header-actions {
-
+    .header-top .header-wrap {
         gap: 8px;
     }
 
+    .header-actions {
+        gap: 8px;
+    }
 
+    .round-btn,
     .nav-toggle {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
 
+    .round-btn.avatar {
         width: 36px;
-
         height: 36px;
+    }
+
+    .profile-btn {
+        gap: 5px;
+    }
+
+    .menu-dropdown {
+        width: 180px;
+    }
+
+    .logo img {
+        height: 50px;
+        max-width: 150px;
     }
 }
 
+@media (max-width: 380px) {
+
+    .header-wrap {
+        padding: 0 10px;
+    }
+
+    .header-actions {
+        gap: 6px;
+    }
+
+    .round-btn,
+    .nav-toggle {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+
+    .round-btn.avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .profile-btn .arrow {
+        display: none;
+    }
+
+    .logo img {
+        height: 44px;
+        max-width: 105px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .site-header * {
+        transition: none !important;
+    }
+}
 </style>
 
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
 
-    /* =====================================================
-       SETTINGS DROPDOWN
-    ===================================================== */
+    /* Must match the CSS breakpoint above (max-width: 1100px) */
+    var MOBILE_MAX = 1100;
 
-    const settingsTopBtn =
-        document.getElementById('settingsTopBtn');
-
-    const settingsTopDropdown =
-        document.getElementById('settingsTopDropdown');
-
-
-    if (settingsTopBtn && settingsTopDropdown) {
-
-        settingsTopBtn.addEventListener(
-            'click',
-            function (e) {
-
-                e.stopPropagation();
-
-                const isOpen =
-                    settingsTopDropdown.classList.toggle(
-                        'show'
-                    );
-
-                settingsTopBtn.classList.toggle(
-                    'open',
-                    isOpen
-                );
-
-                settingsTopBtn.setAttribute(
-                    'aria-expanded',
-                    isOpen ? 'true' : 'false'
-                );
-            }
-        );
+    function isMobile() {
+        return window.innerWidth <= MOBILE_MAX;
     }
 
+    /* ---------------- PROFILE DROPDOWN ---------------- */
 
-    /* =====================================================
-       CLOSE SETTINGS WHEN CLICKING OUTSIDE
-    ===================================================== */
+    var triggers = document.querySelectorAll('.menu-trigger');
 
-    document.addEventListener(
-        'click',
-        function (e) {
+    function closeAllMenus(except) {
+        triggers.forEach(function (btn) {
+            if (btn === except) return;
 
-            if (
-                settingsTopDropdown &&
-                settingsTopBtn &&
-                !settingsTopDropdown.contains(e.target) &&
-                !settingsTopBtn.contains(e.target)
-            ) {
+            var menu = document.getElementById(btn.getAttribute('aria-controls'));
 
-                settingsTopDropdown.classList.remove(
-                    'show'
-                );
-
-                settingsTopBtn.classList.remove(
-                    'open'
-                );
-
-                settingsTopBtn.setAttribute(
-                    'aria-expanded',
-                    'false'
-                );
+            if (menu) {
+                menu.classList.remove('show');
             }
-        }
+
+            btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    /* ---------------- NAV DROPDOWNS (Jobs, Learning) ---------------- */
+
+    var navDropdowns = Array.prototype.slice.call(
+        document.querySelectorAll('.site-header .nav-dropdown')
     );
 
+    function closeNavDropdown(dropdown) {
+        var toggle = dropdown.querySelector('.nav-dropdown-toggle');
 
-    /* =====================================================
-       MOBILE NAVIGATION
-    ===================================================== */
+        dropdown.classList.remove('open');
 
-    const navToggle =
-        document.getElementById('navToggle');
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+    }
 
-    const headerBottom =
-        document.querySelector('.header-bottom');
+    function closeAllNavDropdowns(except) {
+        navDropdowns.forEach(function (dropdown) {
+            if (dropdown !== except) {
+                closeNavDropdown(dropdown);
+            }
+        });
+    }
 
+    navDropdowns.forEach(function (dropdown) {
+
+        var toggle = dropdown.querySelector('.nav-dropdown-toggle');
+
+        if (!toggle) return;
+
+        toggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            closeAllMenus();
+            closeAllNavDropdowns(dropdown);
+
+            var isOpen = dropdown.classList.toggle('open');
+
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        navDropdowns.forEach(function (dropdown) {
+            if (!dropdown.contains(e.target)) {
+                closeNavDropdown(dropdown);
+            }
+        });
+    });
+
+    /* ---------------- PROFILE DROPDOWN EVENTS ---------------- */
+
+    triggers.forEach(function (btn) {
+
+        var menu = document.getElementById(btn.getAttribute('aria-controls'));
+
+        if (!menu) return;
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+
+            closeAllNavDropdowns();
+            closeAllMenus(btn);
+
+            var isOpen = menu.classList.toggle('show');
+
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.menu-wrap')) {
+            closeAllMenus();
+        }
+    });
+
+    /* ---------------- MOBILE NAVIGATION (HAMBURGER) ---------------- */
+
+    var navToggle = document.getElementById('navToggle');
+    var headerBottom = document.getElementById('headerBottom');
+
+    function closeMobileNav() {
+        if (!headerBottom || !navToggle) return;
+
+        headerBottom.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+    }
 
     if (navToggle && headerBottom) {
 
-        navToggle.addEventListener(
-            'click',
-            function () {
+        navToggle.addEventListener('click', function (e) {
+            e.stopPropagation();
 
-                const isOpen =
-                    headerBottom.classList.toggle(
-                        'open'
-                    );
+            closeAllMenus();
 
-                navToggle.setAttribute(
-                    'aria-expanded',
-                    isOpen ? 'true' : 'false'
-                );
+            var isOpen = headerBottom.classList.toggle('open');
+
+            navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+            if (!isOpen) {
+                closeAllNavDropdowns();
             }
-        );
+        });
+
+        /* Close the mobile menu after tapping a real link */
+        document.querySelectorAll(
+            '.main-nav > a, .nav-dropdown-menu a'
+        ).forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (isMobile()) {
+                    closeAllNavDropdowns();
+                    closeMobileNav();
+                }
+            });
+        });
+
+        /* Reset state when resizing back to desktop */
+        window.addEventListener('resize', function () {
+            if (!isMobile()) {
+                closeMobileNav();
+                closeAllNavDropdowns();
+            }
+        });
+
+        /* Tap outside the header closes the mobile menu */
+        document.addEventListener('click', function (e) {
+            if (isMobile() && !e.target.closest('.site-header')) {
+                closeMobileNav();
+            }
+        });
     }
 
+    /* ---------------- KEYBOARD ESCAPE ---------------- */
 
-    /* =====================================================
-       CLOSE MOBILE NAV AFTER CLICK
-    ===================================================== */
-
-    const navLinks =
-        document.querySelectorAll('.main-nav > a');
-
-
-    navLinks.forEach(function (link) {
-
-        link.addEventListener(
-            'click',
-            function () {
-
-                if (window.innerWidth <= 768) {
-
-                    headerBottom.classList.remove(
-                        'open'
-                    );
-
-                    navToggle?.setAttribute(
-                        'aria-expanded',
-                        'false'
-                    );
-                }
-            }
-        );
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeAllMenus();
+            closeAllNavDropdowns();
+            closeMobileNav();
+        }
     });
 
-
-    /* =====================================================
-       RESET MOBILE NAV ON DESKTOP
-    ===================================================== */
-
-    window.addEventListener(
-        'resize',
-        function () {
-
-            if (window.innerWidth > 768) {
-
-                headerBottom?.classList.remove(
-                    'open'
-                );
-
-                navToggle?.setAttribute(
-                    'aria-expanded',
-                    'false'
-                );
-            }
-        }
-    );
-
 });
-
 </script>

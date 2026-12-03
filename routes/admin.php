@@ -13,15 +13,19 @@ use App\Http\Controllers\Admin\StartupApprovalController;
 use App\Http\Controllers\Admin\ArticleApprovalController;
 use App\Http\Controllers\Admin\ConfirmationController;
 use App\Http\Controllers\Admin\MentorshipVerificationController;
-
-// Mentor Program Admin Controllers
+use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\MentorshipManagementController;
 use App\Http\Controllers\Admin\ResumeReviewManagementController;
 use App\Http\Controllers\Admin\WebinarManagementController;
 use App\Http\Controllers\Admin\MockInterviewManagementController;
 use App\Http\Controllers\Admin\LegalHelpController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\TrainingController as AdminTrainingController;
-
+use App\Http\Controllers\Admin\FreelancerServiceReviewController;
+use App\Http\Controllers\Investment\AdminInvestmentReviewController;
+use App\Http\Controllers\Investment\InvestmentDocumentController;
+use App\Http\Controllers\Admin\EventController;
 
 /*
 |--------------------------------------------------------------------------
@@ -73,6 +77,33 @@ Route::name('admin.')->group(function () {
             '/logout',
             [LoginController::class, 'logout']
         )->name('logout');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Settings (change user name / password)
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'settings',
+            [SettingsController::class, 'index']
+        )->name('settings.index');
+
+        Route::put(
+            'settings/username',
+            [SettingsController::class, 'updateUsername']
+        )->name('settings.username');
+
+        Route::put(
+            'settings/email',
+            [SettingsController::class, 'updateEmail']
+        )->name('settings.email');
+
+        Route::put(
+            'settings/password',
+            [SettingsController::class, 'updatePassword']
+        )->name('settings.password');
 
 
         /*
@@ -384,12 +415,18 @@ Route::name('admin.')->group(function () {
         )->name('webinars.publish');
 
 
-       Route::prefix('trainings')->name('trainings.')->group(function () {
-            Route::get('/',                    [AdminTrainingController::class, 'index'])->name('index');
-            Route::get('/{training}',          [AdminTrainingController::class, 'show'])->name('show');
-            Route::post('/{training}/approve', [AdminTrainingController::class, 'approve'])->name('approve');
-            Route::post('/{training}/reject',  [AdminTrainingController::class, 'reject'])->name('reject');
-            Route::post('/{training}/publish', [AdminTrainingController::class, 'publish'])->name('publish');
+        /*
+        |--------------------------------------------------------------------------
+        | 5. Trainings
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('trainings')->name('trainings.')->group(function () {
+            Route::get('/',                      [AdminTrainingController::class, 'index'])->name('index');
+            Route::get('/{training}',            [AdminTrainingController::class, 'show'])->name('show');
+            Route::post('/{training}/approve',   [AdminTrainingController::class, 'approve'])->name('approve');
+            Route::post('/{training}/reject',    [AdminTrainingController::class, 'reject'])->name('reject');
+            Route::post('/{training}/publish',   [AdminTrainingController::class, 'publish'])->name('publish');
             Route::post('/{training}/unpublish', [AdminTrainingController::class, 'unpublish'])->name('unpublish');
         });
 
@@ -414,6 +451,106 @@ Route::name('admin.')->group(function () {
             'mock-interviews/{interview}',
             [MockInterviewManagementController::class, 'show']
         )->name('mock-interviews.show');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | 7. Contact Messages (from the website contact form)
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'contact-messages',
+            [ContactMessageController::class, 'index']
+        )->name('contact-messages.index');
+
+        Route::get(
+            'contact-messages/{contactMessage}',
+            [ContactMessageController::class, 'show']
+        )->name('contact-messages.show');
+
+        Route::patch(
+            'contact-messages/{contactMessage}/toggle-read',
+            [ContactMessageController::class, 'toggleRead']
+        )->name('contact-messages.toggle-read');
+
+        Route::delete(
+            'contact-messages/{contactMessage}',
+            [ContactMessageController::class, 'destroy']
+        )->name('contact-messages.destroy');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Member Management
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/members', [MemberController::class, 'index'])
+            ->name('members.index');
+
+        Route::get('/members/role/{role}', [MemberController::class, 'index'])
+            ->name('members.role');
+
+        Route::get('/members/{user}', [MemberController::class, 'show'])
+            ->whereNumber('user')
+            ->name('members.show');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Events
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource('events', EventController::class);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Freelancer Services Review
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('services')
+            ->name('services.')
+            ->controller(FreelancerServiceReviewController::class)
+            ->group(function () {
+
+                Route::get('/', 'index')
+                    ->name('index');
+
+                Route::post('/{service}/approve', 'approve')
+                    ->name('approve');
+
+                Route::post('/{service}/reject', 'reject')
+                    ->name('reject');
+            });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Investment Review (approve / reject projects seeking investment)
+        |--------------------------------------------------------------------------
+        | Route names: admin.investments.*   URLs: /investment-review/...
+        */
+
+        Route::prefix('investment-review')
+            ->name('investments.')
+            ->group(function () {
+
+                Route::get('/', [AdminInvestmentReviewController::class, 'index'])
+                    ->name('index');
+
+                Route::post('/{opportunity}/approve', [AdminInvestmentReviewController::class, 'approve'])
+                    ->whereNumber('opportunity')->name('approve');
+
+                Route::post('/{opportunity}/reject', [AdminInvestmentReviewController::class, 'reject'])
+                    ->whereNumber('opportunity')->name('reject');
+
+                Route::get('/{opportunity}/documents/{kind}', [InvestmentDocumentController::class, 'download'])
+                    ->whereNumber('opportunity')->name('documents.download');
+            });
 
     });
 

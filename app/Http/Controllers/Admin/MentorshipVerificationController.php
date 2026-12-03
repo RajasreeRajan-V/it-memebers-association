@@ -10,24 +10,33 @@ use Illuminate\Support\Facades\DB;
 
 class MentorshipVerificationController extends Controller
 {
-    // GET /admin/mentorship/pending-verification
- public function pending()
-{
-    $requests = MentorshipRequest::where('status', 'admin_verification')
-        ->with(['mentor', 'student'])
-        ->latest('accepted_at')
-        ->get();
+    /**
+     * GET /admin/mentorship/pending-verification
+     * Display mentorship requests waiting for admin verification.
+     */
+    public function pending()
+    {
+        $requests = MentorshipRequest::where('status', 'admin_verification')
+            ->with(['mentor', 'student'])
+            ->latest('accepted_at')
+            ->get();
 
-    foreach ($requests as $request) {
-        $request->mentor_active_count = Mentorship::where('mentor_id', $request->mentor_id)
-            ->where('status', 'active')
-            ->count();
+        foreach ($requests as $request) {
+            $request->mentor_active_count = Mentorship::where(
+                'mentor_id',
+                $request->mentor_id
+            )
+                ->where('status', 'active')
+                ->count();
+        }
+
+        return view('admin.mentorship.pending', compact('requests'));
     }
 
-    return view('admin.mentorship.pending', compact('requests'));
-}
-
-    // GET /admin/mentorship/pending-verification/{mentorshipRequest}
+    /**
+     * GET /admin/mentorship/pending-verification/{mentorshipRequest}
+     * Display pending mentorship request details.
+     */
     public function show(MentorshipRequest $mentorshipRequest)
     {
         abort_unless(
@@ -50,7 +59,10 @@ class MentorshipVerificationController extends Controller
         );
     }
 
-    // POST /admin/mentorship/{mentorshipRequest}/approve
+    /**
+     * POST /admin/mentorship/{mentorshipRequest}/approve
+     * Approve a pending request and create an active mentorship.
+     */
     public function approve(MentorshipRequest $mentorshipRequest)
     {
         abort_unless(
@@ -60,7 +72,6 @@ class MentorshipVerificationController extends Controller
         );
 
         DB::transaction(function () use ($mentorshipRequest) {
-
             $mentorshipRequest->update([
                 'status'            => 'active',
                 'admin_verified_at' => now(),
@@ -72,9 +83,9 @@ class MentorshipVerificationController extends Controller
                 'student_id'            => $mentorshipRequest->student_id,
                 'mentor_id'             => $mentorshipRequest->mentor_id,
                 'career_goal'           => $mentorshipRequest->career_goal,
-                'status'               => 'active',
-                'progress_percent'     => 0,
-                'started_at'           => now(),
+                'status'                => 'active',
+                'progress_percent'      => 0,
+                'started_at'            => now(),
             ]);
         });
 
@@ -84,7 +95,10 @@ class MentorshipVerificationController extends Controller
         );
     }
 
-    // POST /admin/mentorship/{mentorshipRequest}/reject
+    /**
+     * POST /admin/mentorship/{mentorshipRequest}/reject
+     * Reject a pending mentorship request.
+     */
     public function reject(MentorshipRequest $mentorshipRequest)
     {
         abort_unless(
@@ -104,7 +118,10 @@ class MentorshipVerificationController extends Controller
         );
     }
 
-    // GET /admin/mentorship/active
+    /**
+     * GET /admin/mentorship/active
+     * Display active mentorships.
+     */
     public function active()
     {
         $mentorships = Mentorship::where('status', 'active')
@@ -119,19 +136,24 @@ class MentorshipVerificationController extends Controller
         );
     }
 
-    // GET /admin/mentorship/active/{mentorship}
-    public function activeShow(Mentorship $mentorship)
-    {
-        $mentorship->load([
-            'mentor',
-            'student',
-            'sessions',
-            'feedback'
-        ]);
+    /**
+     * GET /admin/mentorship/active/{mentorship}
+     * Display details for a specific mentorship.
+     */
+  public function activeShow($id)
+{
+    $mentorship = Mentorship::with([
+        'mentor',
+        'student',
+        'sessions',
+        'feedback',
+    ])->findOrFail($id);
 
-        return view(
-            'admin.mentorship.active-show',
-            compact('mentorship')
-        );
-    }
+    abort_unless($mentorship->status === 'active', 404);
+
+    return view(
+        'admin.mentorship.active-show',
+        compact('mentorship')
+    );
+}
 }

@@ -17,11 +17,12 @@
         }
 
         .job-card {
-            transition: transform .2s ease, box-shadow .2s ease;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
         }
 
         .job-card:hover {
             transform: translateY(-3px);
+            border-color: #cfd8f7;
         }
 
         .shadow-card {
@@ -108,10 +109,80 @@
             width: 12px;
             height: 12px;
         }
+
+        /* ---------- Filter checkbox-style radios ---------- */
+        .filter-check {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 5px;
+            border: 1.5px solid #cfd5e6;
+            background: #fff;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all .15s ease;
+            display: inline-block;
+            position: relative;
+        }
+
+        .filter-check:hover {
+            border-color: #3457D5;
+        }
+
+        .filter-check:checked {
+            background-color: #3457D5;
+            border-color: #3457D5;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");
+            background-size: 12px 12px;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* ---------- Hero ---------- */
+        .hero-bg {
+            background:
+                radial-gradient(900px 400px at 85% 10%, rgba(123, 143, 247, .22), transparent 60%),
+                radial-gradient(700px 360px at 0% 100%, rgba(255, 107, 74, .07), transparent 60%),
+                linear-gradient(135deg, #EAF0FF 0%, #F3F6FF 55%, #F7F9FF 100%);
+        }
+
+        .float-card {
+            animation: floaty 5s ease-in-out infinite;
+        }
+
+        .float-card.delay-1 {
+            animation-delay: 1.2s;
+        }
+
+        .float-card.delay-2 {
+            animation-delay: 2.4s;
+        }
+
+        @keyframes floaty {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* ---------- Kebab menu ---------- */
+        details.kebab>summary {
+            list-style: none;
+            cursor: pointer;
+        }
+
+        details.kebab>summary::-webkit-details-marker {
+            display: none;
+        }
     </style>
 
     {{-- ================= TAILWIND CONFIG ================= --}}
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -140,113 +211,127 @@
     </script>
 
     {{-- ================= HERO / SEARCH ================= --}}
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#EAF0FF] via-[#F3F6FF] to-[#FBF4EF]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-20 sm:pb-28 relative z-10">
-            <div class="grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center">
+    <div class="bg-[#F5F7FC]">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+        <div class="relative overflow-hidden rounded-2xl hero-bg ring-1 ring-black/[0.03]">
+            <div class="px-5 sm:px-8 lg:px-10 py-10 sm:py-12 relative z-10">
+                <div class="grid lg:grid-cols-[1fr_1fr] gap-6 items-center">
 
-                {{-- LEFT: COPY + SEARCH --}}
-                <div class="flex flex-col items-center text-center">
-                    <div class="max-w-2xl">
-                        <span
-                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase text-brand bg-brand/10 px-3 py-1.5 rounded-full">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                            {{ $projects->total() }} open roles
-                        </span>
+                    {{-- LEFT: COPY + SEARCH --}}
+                    <div class="flex flex-col items-start text-left min-w-0 w-full">
+                        <div class="max-w-xl w-full">
+                            <span
+                                class="inline-flex items-center text-[10px] font-bold tracking-wider uppercase text-brand bg-brand/10 px-2.5 py-1 rounded-md">
+                                Freelancer Jobs
+                            </span>
 
-                        <h1
-                            class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.1] tracking-tight text-ink mt-4 sm:mt-5">
-                            Find the Right Job,<br>
-                            <span class="text-brand">Build Your Future</span>
-                        </h1>
-                        <p class="mt-3 sm:mt-4 text-slate2 max-w-md mx-auto text-sm md:text-base leading-relaxed">
-                            Explore thousands of opportunities from vetted employers and take the next step in your career
-                            journey.
-                        </p>
+                            <h1
+                                class="font-display text-3xl sm:text-4xl lg:text-[42px] sm:whitespace-nowrap font-extrabold leading-[1.12] tracking-tight text-ink mt-4 break-words">
+                                Find Your Next<br>
+                                <span class="text-brand">Freelance Opportunity</span>
+                            </h1>
+                            <p class="mt-4 text-slate2 max-w-md text-sm sm:text-[15px] leading-relaxed">
+                                Explore flexible and rewarding freelance projects. Work on exciting tasks, build your
+                                portfolio and grow your career with top clients.
+                            </p>
+                        </div>
+
+                        <form action="{{ route('freelancer.job') }}" method="GET"
+                            class="mt-5 bg-white rounded-xl shadow-card ring-1 ring-black/[0.04] p-1.5 flex gap-1.5 max-w-md w-full min-w-0">
+                            <input type="hidden" name="location" value="{{ request('location') }}">
+                            <label class="flex items-center gap-2 px-2.5 sm:px-3.5 py-2 flex-1 min-w-0">
+                                <svg class="w-4 h-4 text-slate2 shrink-0" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input type="text" name="q" placeholder="Search jobs, skills or keywords..."
+                                    value="{{ request('q') }}"
+                                    class="w-full min-w-0 text-[13px] text-ink outline-none placeholder:text-slate2/70">
+                            </label>
+                            <button type="submit"
+                                class="btn-primary bg-brand hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 text-white text-[13px] font-semibold px-4 sm:px-6 py-2.5 rounded-lg whitespace-nowrap shrink-0">
+                                Search
+                            </button>
+                        </form>
+
+                        <div class="mt-3.5 flex flex-wrap items-center justify-start gap-2 text-xs">
+                            @foreach (['Web Development', 'Graphic Design', 'Content Writing', 'Mobile App', 'UI/UX Design'] as $tag)
+                                <a href="?q={{ urlencode($tag) }}"
+                                    class="px-3 py-1.5 rounded-lg bg-white/90 hover:bg-white hover:text-brand hover:shadow-sm transition-all border border-line text-slate2 font-medium">{{ $tag }}</a>
+                            @endforeach
+                        </div>
                     </div>
 
-                    <form action="{{ route('freelancer.job') }}" method="GET"
-                        class="mt-6 sm:mt-8 bg-white rounded-xl shadow-card ring-1 ring-black/[0.03] p-1 flex flex-col md:flex-row gap-1 max-w-2xl w-full">
-                        <label
-                            class="flex items-center gap-2 px-3 py-2.5 md:py-2 flex-1 border-b md:border-b-0 md:border-r border-line">
-                            <svg class="w-3.5 h-3.5 text-slate2 shrink-0" fill="none" stroke="currentColor"
-                                stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            <input type="text" name="q" placeholder="Job title, keywords or company"
-                                value="{{ request('q') }}"
-                                class="w-full text-xs sm:text-sm text-ink outline-none placeholder:text-slate2/70">
-                        </label>
-                        <label
-                            class="flex items-center gap-2 px-3 py-2.5 md:py-2 flex-1 border-b md:border-b-0 md:border-r border-line">
-                            <svg class="w-3.5 h-3.5 text-slate2 shrink-0" fill="none" stroke="currentColor"
-                                stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            <input type="text" name="location" placeholder="City, State, or Country"
-                                value="{{ request('location') }}"
-                                class="w-full text-xs sm:text-sm text-ink outline-none placeholder:text-slate2/70">
-                        </label>
-                        <button type="submit"
-                            class="btn-primary bg-brand hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 md:py-2 rounded-lg whitespace-nowrap self-center">
-                            Search Jobs
-                        </button>
-                    </form>
+                    {{-- RIGHT: HERO IMAGE --}}
+                    <div class="hidden lg:flex justify-center items-center relative min-h-[320px]">
+                        <img src="{{ asset('assets/img/ii.webp') }}" alt="Find your next job"
+                            class="relative z-10 w-full max-w-lg max-h-80 h-auto object-contain border-0 m-0 select-none pointer-events-none"
+                            onerror="this.style.display='none'">
 
-                    <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs px-2">
-                        <span class="font-semibold text-ink/70 mr-1">Popular:</span>
-                        @foreach (['Web Developer', 'UI/UX Designer', 'Flutter Developer', 'Data Analyst'] as $tag)
-                            <a href="?q={{ urlencode($tag) }}"
-                                class="px-3 py-1.5 rounded-full bg-white/80 hover:bg-white hover:text-brand hover:shadow-sm transition-all border border-line text-slate2 font-medium">{{ $tag }}</a>
-                        @endforeach
+                        {{-- Floating card: Flexible Work --}}
+                        <div
+                            class="float-card absolute top-0 right-0 z-20 bg-white/95 rounded-xl shadow-lg ring-1 ring-black/[0.04] p-2 pr-4 flex items-center gap-2">
+                            <span class="w-9 h-9 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-ink leading-tight">Flexible Work</p>
+                                <p class="text-[10px] text-slate2 leading-tight">Your time, your rules</p>
+                            </div>
+                        </div>
+
+                        {{-- Floating card: Build Your Portfolio --}}
+                        <div
+                            class="float-card delay-1 absolute top-[36%] right-[-4px] z-20 bg-white/95 rounded-xl shadow-lg ring-1 ring-black/[0.04] p-2 pr-4 flex items-center gap-2">
+                            <span class="w-9 h-9 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-ink leading-tight">Build Your Portfolio</p>
+                                <p class="text-[10px] text-slate2 leading-tight">Showcase your skills</p>
+                            </div>
+                        </div>
+
+                        {{-- Floating card: Global Clients --}}
+                        <div
+                            class="float-card delay-2 absolute bottom-2 right-6 z-20 bg-white/95 rounded-xl shadow-lg ring-1 ring-black/[0.04] p-2 pr-4 flex items-center gap-2">
+                            <span class="w-9 h-9 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="text-xs font-bold text-ink leading-tight">Global Clients</p>
+                                <p class="text-[10px] text-slate2 leading-tight">Work with top brands</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-
-                {{-- RIGHT: HERO IMAGE --}}
-                <div class="hidden lg:flex justify-center items-center relative max-h-72">
-                    <div class="absolute -top-2 left-2 z-20 bg-white rounded-2xl shadow-xl p-2.5 flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
-                            <svg class="w-3.5 h-3.5 text-brand" fill="none" stroke="currentColor" stroke-width="2"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9 12h6m-6 4h6M9 8h1M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                            </svg>
-                        </span>
-                        <span class="text-[11px] font-semibold text-ink pr-1">{{ $projects->total() }} Jobs</span>
-                    </div>
-
-                    <div class="absolute bottom-6 left-0 z-20 bg-white rounded-2xl shadow-xl p-2.5 flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-mint/10 flex items-center justify-center shrink-0">
-                            <svg class="w-3.5 h-3.5 text-mint" fill="none" stroke="currentColor" stroke-width="2.5"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                        </span>
-                        <span class="text-[11px] font-semibold text-ink pr-1">Browse The Jobs</span>
-                    </div>
-
-                    <img src="{{ asset('assets/img/bagg.png') }}" alt="Find your next job"
-                        class="relative z-10 w-full max-w-md max-h-72 h-auto object-contain border-0 m-0 select-none pointer-events-none"
-                        onerror="this.style.display='none'">
                 </div>
             </div>
         </div>
     </section>
 
     {{-- ================= MAIN CONTENT ================= --}}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 sm:-mt-12 relative z-10 pb-24">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 mt-6 relative z-10 pb-24">
 
-        <div class="grid grid-cols-1 lg:grid-cols-[248px_1fr_300px] gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-[250px_1fr_300px] gap-6 items-start">
 
             {{-- FILTERS SIDEBAR --}}
-            <aside class="bg-white rounded-2xl shadow-card ring-1 ring-black/[0.03] p-5 h-fit lg:sticky lg:top-6">
+            <aside class="bg-white rounded-2xl shadow-card ring-1 ring-black/[0.04] p-5 h-fit lg:sticky lg:top-6">
                 <input type="checkbox" id="mobile-filters-toggle" class="peer hidden">
 
-                <div class="flex items-center justify-between mb-5 pb-4 border-b border-line">
+                <div class="flex items-center justify-between mb-4 pb-4 border-b border-line">
                     <h3 class="font-display font-bold text-sm text-ink flex items-center gap-2">
                         <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
@@ -256,7 +341,7 @@
                     </h3>
                     <div class="flex items-center gap-3">
                         <a href="{{ route('freelancer.job') }}"
-                            class="text-xs text-brand font-semibold hover:underline">Clear
+                            class="text-[11px] text-brand font-semibold hover:underline">Clear
                             all</a>
                         <label for="mobile-filters-toggle"
                             class="lg:hidden flex items-center justify-center w-7 h-7 rounded-lg border border-line text-slate2 cursor-pointer">
@@ -270,22 +355,49 @@
 
                 <div class="hidden peer-checked:block lg:block">
                     <form id="filter-form" method="GET" action="{{ route('freelancer.job') }}">
-                        <input type="hidden" name="q" value="{{ request('q') }}">
-                        <input type="hidden" name="location" value="{{ request('location') }}">
-                        <div class="mb-6 pb-6 border-b border-line">
-                            <h4 class="text-[11px] font-bold text-slate2 uppercase tracking-wider mb-3">Project Type</h4>
-                            <div class="space-y-2.5 text-sm">
+
+                        {{-- Search --}}
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-2.5">Search</h4>
+                            <label
+                                class="flex items-center gap-2 border border-line rounded-lg px-3 py-2 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand/30">
+                                <svg class="w-3.5 h-3.5 text-slate2 shrink-0" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input type="text" name="q" placeholder="Search jobs, skills or keywords..."
+                                    value="{{ request('q') }}"
+                                    class="w-full text-[11px] text-ink outline-none placeholder:text-slate2/70">
+                            </label>
+                        </div>
+
+                        {{-- Location --}}
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-2.5">Location</h4>
+                            <label
+                                class="flex items-center gap-2 border border-line rounded-lg px-3 py-2 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand/30">
+                                <svg class="w-3.5 h-3.5 text-slate2 shrink-0" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <input type="text" name="location" placeholder="City, State, or Country"
+                                    value="{{ request('location') }}"
+                                    class="w-full text-[11px] text-ink outline-none placeholder:text-slate2/70">
+                            </label>
+                        </div>
+
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-3">Job Type</h4>
+                            <div class="space-y-2.5 text-[12px]">
                                 @foreach (['' => 'All Types', 'fixed' => 'Fixed Price', 'hourly' => 'Hourly'] as $value => $label)
                                     <label class="group flex items-center gap-2.5 cursor-pointer">
-                                        <span
-                                            class="relative flex items-center justify-center w-4 h-4 shrink-0 rounded-full border-2 border-line group-hover:border-brand/60 peer-checked:border-brand transition-colors">
-                                            <input type="radio" name="project_type" value="{{ $value }}"
-                                                {{ request('project_type') == $value ? 'checked' : '' }}
-                                                onchange="this.form.submit()"
-                                                class="peer appearance-none absolute inset-0 w-full h-full cursor-pointer">
-                                            <span
-                                                class="w-2 h-2 rounded-full bg-brand scale-0 peer-checked:scale-100 transition-transform"></span>
-                                        </span>
+                                        <input type="radio" name="project_type" value="{{ $value }}"
+                                            {{ request('project_type') == $value ? 'checked' : '' }}
+                                            onchange="this.form.submit()" class="filter-check">
                                         <span
                                             class="text-ink/80 group-hover:text-ink transition-colors">{{ $label }}</span>
                                     </label>
@@ -293,25 +405,17 @@
                             </div>
                         </div>
 
-                        <div class="mb-6 pb-6 border-b border-line">
-                            <h4 class="text-[11px] font-bold text-slate2 uppercase tracking-wider mb-3">
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-3">
                                 Work Mode
                             </h4>
 
-                            <div class="space-y-2.5 text-sm">
-                                @foreach (['' => 'All Modes', 'onsite' => 'Onsite', 'hybrid' => 'Hybrid', 'remote' => 'Remote'] as $value => $label)
+                            <div class="space-y-2.5 text-[12px]">
+                                @foreach (['' => 'All Modes', 'remote' => 'Remote', 'onsite' => 'Onsite', 'hybrid' => 'Hybrid'] as $value => $label)
                                     <label class="group flex items-center gap-2.5 cursor-pointer">
-                                        <span
-                                            class="relative flex items-center justify-center w-4 h-4 shrink-0 rounded-full border-2 border-line group-hover:border-brand/60 peer-checked:border-brand transition-colors">
-
-                                            <input type="radio" name="work_mode" value="{{ $value }}"
-                                                {{ request('work_mode') == $value ? 'checked' : '' }}
-                                                onchange="this.form.submit()"
-                                                class="peer appearance-none absolute inset-0 w-full h-full cursor-pointer">
-
-                                            <span
-                                                class="w-2 h-2 rounded-full bg-brand scale-0 peer-checked:scale-100 transition-transform"></span>
-                                        </span>
+                                        <input type="radio" name="work_mode" value="{{ $value }}"
+                                            {{ request('work_mode') == $value ? 'checked' : '' }}
+                                            onchange="this.form.submit()" class="filter-check">
 
                                         <span class="text-ink/80 group-hover:text-ink transition-colors">
                                             {{ $label }}
@@ -321,24 +425,40 @@
                             </div>
                         </div>
 
+                        {{-- Experience Level --}}
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-3">Experience Level</h4>
+                            <div class="space-y-2.5 text-[12px]">
+                                @foreach (['' => 'All Levels', 'beginner' => 'Beginner', 'intermediate' => 'Intermediate', 'expert' => 'Expert'] as $value => $label)
+                                    <label class="group flex items-center gap-2.5 cursor-pointer">
+                                        <input type="radio" name="experience_level" value="{{ $value }}"
+                                            {{ request('experience_level') == $value ? 'checked' : '' }}
+                                            onchange="this.form.submit()" class="filter-check">
+                                        <span
+                                            class="text-ink/80 group-hover:text-ink transition-colors">{{ $label }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+
                         {{-- Budget Range --}}
-                        <div class="mb-6 pb-6 border-b border-line">
-                            <h4 class="text-[11px] font-bold text-slate2 uppercase tracking-wider mb-3">Budget Range</h4>
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-3">Budget Range</h4>
                             <div class="flex gap-2">
                                 <input type="number" name="min_budget" id="min-budget" placeholder="Min"
                                     value="{{ request('min_budget') }}"
-                                    class="w-full text-xs border border-line rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30">
+                                    class="w-full text-[11px] border border-line rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30">
                                 <input type="number" name="max_budget" id="max-budget" placeholder="Max"
                                     value="{{ request('max_budget') }}"
-                                    class="w-full text-xs border border-line rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30">
+                                    class="w-full text-[11px] border border-line rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30">
                             </div>
                         </div>
 
                         {{-- Duration --}}
-                        <div class="mb-6 pb-6 border-b border-line">
-                            <h4 class="text-[11px] font-bold text-slate2 uppercase tracking-wider mb-3">Duration</h4>
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-3">Duration</h4>
                             <select name="duration" onchange="this.form.submit()"
-                                class="w-full text-xs border border-line rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 bg-white">
+                                class="w-full text-[11px] border border-line rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 bg-white">
                                 <option value="">Any Duration</option>
                                 <option value="less_than_1_week"
                                     {{ request('duration') == 'less_than_1_week' ? 'selected' : '' }}>Less than 1 week
@@ -358,9 +478,35 @@
                             </select>
                         </div>
 
-                        {{-- SAVED / APPLIED / INTERVIEWS / IN PROGRESS / HIRED / ARCHIVED NAV --}}
+                        {{-- Deadline --}}
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold text-ink mb-3">Deadline</h4>
+                            <select name="deadline" onchange="this.form.submit()"
+                                class="w-full text-[11px] border border-line rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 bg-white">
+                                <option value="">Select deadline</option>
+                                <option value="this_week" {{ request('deadline') == 'this_week' ? 'selected' : '' }}>
+                                    This week</option>
+                                <option value="this_month" {{ request('deadline') == 'this_month' ? 'selected' : '' }}>
+                                    This month</option>
+                                <option value="next_3_months"
+                                    {{ request('deadline') == 'next_3_months' ? 'selected' : '' }}>Next 3 months
+                                </option>
+                            </select>
+                        </div>
+
+                        {{-- Apply Filters --}}
+                        <button type="submit"
+                            class="btn-primary w-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold px-4 py-3 rounded-lg flex items-center justify-center gap-2">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M3 4h18M6 9h12M10 14h4M11 19h2" />
+                            </svg>
+                            Apply Filters
+                        </button>
+
                         {{-- ================= FREELANCER WORK NAVIGATION ================= --}}
-                        <div class="pt-5 border-t border-line space-y-2">
+                        <div class="mt-5 pt-5 border-t border-line space-y-1.5">
 
                             {{-- Saved Jobs --}}
                             <a href="{{ route('freelancer.saved-jobs') }}"
@@ -407,23 +553,6 @@
                                 </svg>
 
                                 <span>My Proposals</span>
-                            </a>
-
-
-                            {{-- Interviews --}}
-                            <a href="{{ route('freelancer.interviews') }}"
-                                class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold
-        {{ request()->routeIs('freelancer.interviews') ? 'bg-brand/10 text-brand' : 'text-ink hover:bg-surface' }}
-        transition-colors">
-
-                                <svg class="w-4 h-4 {{ request()->routeIs('freelancer.interviews') ? 'text-brand' : 'text-slate2' }}"
-                                    fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5v12a2 2 0 002 2z" />
-                                </svg>
-
-                                <span>Interviews</span>
                             </a>
 
 
@@ -483,17 +612,17 @@
             </aside>
 
             {{-- JOB LIST --}}
-            <div id="jobs-list" class="scroll-mt-24">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div id="jobs-list" class="scroll-mt-24 min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div class="flex items-baseline gap-2 flex-wrap">
-                        <h2 class="font-display font-bold text-lg sm:text-xl text-ink">JOBS FOR YOU</h2>
-                        <span class="text-xs text-slate2">{{ $projects->total() }} jobs found</span>
+                        <h2 class="font-display font-bold text-lg sm:text-xl text-ink">Freelance Jobs</h2>
+                        <span class="text-[11px] text-slate2">{{ $projects->total() }} jobs found</span>
                     </div>
 
                     <label
-                        class="text-xs text-slate2 flex items-center gap-2 bg-white border border-line rounded-lg px-3 py-2">
-                        Sort by
-                        <select name="sort" onchange="this.form.submit()"
+                        class="text-[11px] text-slate2 flex items-center gap-2 bg-white border border-line rounded-lg px-3 py-2 shadow-sm">
+                        Sort by:
+                        <select id="jobs-sort-select" name="sort"
                             class="text-ink font-semibold outline-none bg-transparent">
                             <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newest</option>
                             <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Oldest</option>
@@ -516,7 +645,7 @@
 
                             $companyLogo = $employerRegistration->profile_photo ?? null;
 
-                            $companyLogoUrl = $companyLogo ? asset('storage/' . ltrim($companyLogo, '/')) : null;
+                            $companyLogoUrl = $companyLogo ? tln_media_url($companyLogo) : null;
 
                             $applicationsCount = $project->applications()->count();
 
@@ -524,143 +653,32 @@
 
                             $contactPerson = optional($project->employer)->name ?? 'N/A';
 
-                            $allocatedBids = $project->maximum_bids ?? 0;
-                            $receivedBids = $applicationsCount;
+                            $allocatedBids = (int) ($project->maximum_bids ?? 0);
+                            $receivedBids = (int) ($project->freelancer_bids_count ?? 0);
                             $remainingBids = max(0, $allocatedBids - $receivedBids);
 
                             $isSaved = in_array($project->id, $savedProjectIds ?? []);
+
+                            $avatarPalette = [
+                                'bg-blue-50 text-blue-600',
+                                'bg-purple-50 text-purple-600',
+                                'bg-green-50 text-green-600',
+                            ];
+                            $avatarClass = $avatarPalette[$loop->index % 3];
                         @endphp
 
 
                         {{-- ================= JOB CARD ================= --}}
-                        <div class="job-card bg-white rounded-2xl shadow-card ring-1 ring-black/[0.03]
-               p-5 sm:p-6 cursor-pointer transition-all hover:shadow-cardHover"
+                        <div class="job-card bg-white rounded-2xl shadow-card ring-1 ring-black/[0.04] border border-transparent
+               p-5 cursor-pointer transition-all hover:shadow-cardHover"
                             onclick="openJobModal({{ $project->id }})">
 
-                            {{-- ===================================================== --}}
-                            {{-- TOP ROW: TITLE + STATUS + PROJECT TYPE + SAVE BUTTON --}}
-                            {{-- ===================================================== --}}
-                            <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-4">
 
-                                {{-- LEFT SIDE --}}
-                                <div class="min-w-0 flex-1">
-
-                                    {{-- Project Title --}}
-                                    <div class="flex items-start gap-2 flex-wrap">
-
-                                        <h3
-                                            class="font-display font-bold text-base sm:text-lg
-                               text-ink leading-snug">
-                                            {{ $project->title }}
-                                        </h3>
-
-                                        {{-- Status --}}
-                                        @if ($project->status)
-                                            <span
-                                                class="status-badge
-                            {{ $project->status === 'approved'
-                                ? 'status-approved'
-                                : ($project->status === 'pending'
-                                    ? 'status-pending'
-                                    : ($project->status === 'rejected'
-                                        ? 'status-rejected'
-                                        : 'status-closed')) }}">
-                                                {{ strtoupper($project->status) }}
-                                            </span>
-                                        @endif
-
-                                    </div>
-
-                                </div>
-
-
-                                {{-- ================================================= --}}
-                                {{-- RIGHT SIDE: PROJECT TYPE + SAVE BUTTON --}}
-                                {{-- ================================================= --}}
-                                <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-
-                                    @php
-                                        $isSaved = in_array($project->id, $savedProjectIds ?? []);
-                                    @endphp
-
-                                    <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-
-
-                                        {{-- Project Type --}}
-                                        @if ($project->project_type)
-                                            <span
-                                                class="inline-flex items-center px-3 py-1.5
-               rounded-full bg-indigo-50 text-indigo-600
-               text-xs font-semibold whitespace-nowrap">
-                                                {{ ucfirst($project->project_type) }}
-                                            </span>
-                                        @endif
-
-
-                                        {{-- Save / Unsave --}}
-                                        @if ($isSaved)
-                                            <form
-                                                action="{{ route('freelancer.unsave-job', ['project' => $project->id]) }}"
-                                                method="POST" onclick="event.stopPropagation()">
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                    class="w-9 h-9 flex items-center justify-center
-                   rounded-full border border-green-200
-                   bg-green-50 shadow-sm
-                   hover:bg-green-100 transition-all"
-                                                    title="Remove from saved jobs">
-
-                                                    <svg class="w-5 h-5 text-green-600" fill="currentColor"
-                                                        stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            d="M6 3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4V3z" />
-                                                    </svg>
-
-                                                </button>
-                                            </form>
-                                        @else
-                                            <form action="{{ route('freelancer.save-job', ['project' => $project->id]) }}"
-                                                method="POST" onclick="event.stopPropagation()">
-                                                @csrf
-
-                                                <button type="submit"
-                                                    class="w-9 h-9 flex items-center justify-center
-                   rounded-full border border-gray-200
-                   bg-white shadow-sm
-                   hover:border-brand hover:bg-brand/5
-                   transition-all"
-                                                    title="Save job">
-
-                                                    <svg class="w-5 h-5 text-gray-500" fill="none"
-                                                        stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            d="M6 3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4V3z" />
-                                                    </svg>
-
-                                                </button>
-
-                                            </form>
-                                        @endif
-
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-
-                            {{-- ===================================================== --}}
-                            {{-- EMPLOYER INFO --}}
-                            {{-- ===================================================== --}}
-                            <div class="flex items-center gap-2 mt-2 flex-wrap">
-
-                                {{-- Company Logo --}}
+                                {{-- COMPANY LOGO (LEFT) --}}
                                 <div
-                                    class="w-10 h-10 rounded-xl bg-gray-100 border border-line
-               flex items-center justify-center overflow-hidden shrink-0">
+                                    class="hidden sm:flex w-12 h-12 rounded-xl {{ $avatarClass }}
+               items-center justify-center overflow-hidden shrink-0">
 
                                     @if ($companyLogoUrl)
                                         <img src="{{ $companyLogoUrl }}" alt="{{ $companyName }}"
@@ -668,282 +686,448 @@
                                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
 
                                         {{-- Fallback --}}
-                                        <div class="w-full h-full items-center justify-center bg-brand/10 text-brand font-bold text-sm"
+                                        <div class="w-full h-full items-center justify-center font-bold text-xl"
                                             style="display:none;">
                                             {{ strtoupper(substr($companyName, 0, 1)) }}
                                         </div>
                                     @else
-                                        <div
-                                            class="w-full h-full flex items-center justify-center
-                       bg-brand/10 text-brand font-bold text-sm">
+                                        <div class="w-full h-full flex items-center justify-center font-bold text-xl">
                                             {{ strtoupper(substr($companyName, 0, 1)) }}
                                         </div>
                                     @endif
 
                                 </div>
 
-                                {{-- Company Name + Verification --}}
-                                <div class="flex items-center gap-2 flex-wrap">
+                                {{-- MAIN CONTENT --}}
+                                <div class="min-w-0 flex-1">
 
-                                    <span class="text-sm font-semibold text-ink">
-                                        {{ $companyName }}
-                                    </span>
+                                    <div class="flex items-start justify-between gap-3">
 
-                                    @if ($isVerified)
-                                        <span class="verified-badge">
+                                        {{-- LEFT SIDE: badges + title + company --}}
+                                        <div class="min-w-0 flex-1">
 
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                                fill="currentColor">
+                                            {{-- Status + Project Type --}}
+                                            <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
 
-                                                <path fill-rule="evenodd"
-                                                    d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.49 4.49 0 01-1.307 3.497A4.49 4.49 0 0115.603 20.2 4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307z"
-                                                    clip-rule="evenodd" />
+                                                @if ($project->status)
+                                                    <span
+                                                        class="status-badge
+                            {{ $project->status === 'approved'
+                                ? 'status-approved'
+                                : ($project->status === 'pending'
+                                    ? 'status-pending'
+                                    : ($project->status === 'rejected'
+                                        ? 'status-rejected'
+                                        : 'status-closed')) }}">
+                                                        {{ strtoupper($project->status) }}
+                                                    </span>
+                                                @endif
 
-                                                <path d="M16.5 9.5l-5 6-3-3" fill="none" stroke="white"
-                                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
+                                                {{-- Project Type --}}
+                                                @if ($project->project_type)
+                                                    <span
+                                                        class="inline-flex items-center px-2.5 py-[3px]
+               rounded-full bg-indigo-50 text-indigo-600
+               text-[10px] font-semibold whitespace-nowrap">
+                                                        {{ ucfirst($project->project_type) }}
+                                                    </span>
+                                                @endif
 
-                                            Verified Employer
+                                            </div>
 
-                                        </span>
-                                    @endif
+                                            {{-- Project Title --}}
+                                            <h3
+                                                class="font-display font-bold text-[15px] sm:text-base
+                               text-ink leading-snug">
+                                                {{ $project->title }}
+                                            </h3>
 
-                                </div>
+                                            {{-- EMPLOYER INFO --}}
+                                            <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
 
-                            </div>
+                                                <svg class="w-3.5 h-3.5 text-brand shrink-0" fill="none"
+                                                    stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2M5 21H3M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5" />
+                                                </svg>
 
+                                                <span class="text-xs font-semibold text-ink">
+                                                    {{ $companyName }}
+                                                </span>
 
-                            {{-- ===================================================== --}}
-                            {{-- CONTACT PERSON + POSTED DATE --}}
-                            {{-- ===================================================== --}}
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                                                @if ($isVerified)
+                                                    <span class="verified-badge">
 
-                                <span class="text-xs text-slate2">
-                                    Contact Person:
-                                    <span class="font-medium text-ink">
-                                        {{ $contactPerson }}
-                                    </span>
-                                </span>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                                            fill="currentColor">
 
-                                <span class="text-xs text-slate2">
-                                    Posted:
-                                    <span class="font-medium">
-                                        {{ $project->created_at->diffForHumans() }}
-                                    </span>
-                                </span>
+                                                            <path fill-rule="evenodd"
+                                                                d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.49 4.49 0 01-1.307 3.497A4.49 4.49 0 0115.603 20.2 4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307z"
+                                                                clip-rule="evenodd" />
 
-                            </div>
+                                                            <path d="M16.5 9.5l-5 6-3-3" fill="none"
+                                                                stroke="white" stroke-width="2"
+                                                                stroke-linecap="round" stroke-linejoin="round" />
+                                                        </svg>
 
+                                                        Verified Employer
 
-                            {{-- ===================================================== --}}
-                            {{-- LOCATION + WORK MODE --}}
-                            {{-- ===================================================== --}}
-                            <div
-                                class="flex flex-wrap items-center gap-x-3 gap-y-1
-                   mt-2 text-xs text-slate2">
+                                                    </span>
+                                                @endif
 
-                                @if ($project->work_mode === 'remote')
-                                    <span class="flex items-center gap-1 text-blue-600">
+                                            </div>
 
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 0c2.5 2.5 4 6 4 10s-1.5 7.5-4 10m0-20c-2.5 2.5-4 6-4 10s1.5 7.5 4 10M2 12h20" />
-                                        </svg>
+                                            {{-- CONTACT PERSON + POSTED DATE --}}
+                                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
 
-                                        Remote
+                                                <span class="text-[11px] text-slate2">
+                                                    Contact Person:
+                                                    <span class="font-medium text-ink">
+                                                        {{ $contactPerson }}
+                                                    </span>
+                                                </span>
 
-                                    </span>
-                                @elseif ($project->work_mode === 'hybrid')
-                                    <span class="flex items-center gap-1 text-indigo-600">
+                                                <span class="text-slate2/50 text-[11px]">&bull;</span>
 
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M15 9h.01M15 13h.01" />
-                                        </svg>
+                                                <span class="text-[11px] text-slate2">
+                                                    Posted:
+                                                    <span class="font-medium">
+                                                        {{ $project->created_at->diffForHumans() }}
+                                                    </span>
+                                                </span>
 
-                                        Hybrid
+                                            </div>
 
-                                    </span>
-                                @else
-                                    <span class="flex items-center gap-1 text-red-500">
-
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
-
-                                            <circle cx="12" cy="11" r="2" />
-                                        </svg>
-
-                                        {{ collect([$project->city, $project->state, $project->country])->filter()->implode(', ') ?:
-                                            'Onsite' }}
-
-                                    </span>
-                                @endif
-
-
-                                @if ($project->visibility === 'private')
-                                    <span class="flex items-center gap-1 text-gray-600">
-
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M16 10V7a4 4 0 10-8 0v3M5 10h14v10H5V10z" />
-                                        </svg>
-
-                                        Private
-
-                                    </span>
-                                @endif
-
-                            </div>
+                                        </div>
 
 
-                            {{-- ===================================================== --}}
-                            {{-- DESCRIPTION --}}
-                            {{-- ===================================================== --}}
-                            <p class="text-xs text-slate2 mt-3 line-clamp-2">
-                                {{ Str::limit($project->description, 140) }}
-                            </p>
+                                        {{-- RIGHT SIDE: ACTIONS (MENU / VIEW / SAVE / ARCHIVE) --}}
+                                        <div class="flex flex-col items-end gap-3 shrink-0"
+                                            onclick="event.stopPropagation()">
+
+                                            {{-- Archive (inside kebab menu) --}}
+                                            <details class="kebab relative">
+                                                <summary
+                                                    class="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-ink hover:bg-surface transition-all"
+                                                    title="More options">
+                                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                                        <circle cx="12" cy="5" r="1.6" />
+                                                        <circle cx="12" cy="12" r="1.6" />
+                                                        <circle cx="12" cy="19" r="1.6" />
+                                                    </svg>
+                                                </summary>
+
+                                                <div
+                                                    class="absolute right-0 top-8 z-30 w-40 bg-white rounded-xl shadow-xl ring-1 ring-black/[0.06] p-1.5">
+                                                    <form
+                                                        action="{{ route('freelancer.archive-job', ['project' => $project->id]) }}"
+                                                        method="POST" onclick="event.stopPropagation()">
+                                                        @csrf
+
+                                                        <button type="submit"
+                                                            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-ink hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                                                            title="Archive job">
+
+                                                            <svg class="w-4 h-4 text-gray-500" fill="none"
+                                                                stroke="currentColor" stroke-width="1.8"
+                                                                viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M20.54 5.23l-1.39-2.09A1 1 0 0018.32 2H5.68a1 1 0 00-.83.45L3.46 5.23A2 2 0 003 6.34V8a2 2 0 002 2h14a2 2 0 002-2V6.34a2 2 0 00-.46-1.11zM5 10v8a2 2 0 002 2h10a2 2 0 002-2v-8M9 14h6" />
+                                                            </svg>
+                                                            Archive job
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </details>
+
+                                            <div class="flex items-center gap-2">
+
+                                                {{-- View Details --}}
+                                                <button type="button"
+                                                    onclick="event.stopPropagation(); openJobModal({{ $project->id }})"
+                                                    class="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg border border-brand/50 text-brand bg-white hover:bg-brand/5 text-[11px] font-semibold transition-all whitespace-nowrap">
+                                                    View Details
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor"
+                                                        stroke-width="2.5" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M13 5l7 7-7 7" />
+                                                    </svg>
+                                                </button>
+
+                                                {{-- Save / Unsave --}}
+                                                @if ($isSaved)
+                                                    <form
+                                                        action="{{ route('freelancer.unsave-job', ['project' => $project->id]) }}"
+                                                        method="POST" onclick="event.stopPropagation()">
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit"
+                                                            class="w-8 h-8 flex items-center justify-center
+                   rounded-lg border border-green-200
+                   bg-green-50 shadow-sm
+                   hover:bg-green-100 transition-all"
+                                                            title="Remove from saved jobs">
+
+                                                            <svg class="w-4 h-4 text-green-600" fill="currentColor"
+                                                                stroke="currentColor" stroke-width="1.8"
+                                                                viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M6 3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4V3z" />
+                                                            </svg>
+
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <form
+                                                        action="{{ route('freelancer.save-job', ['project' => $project->id]) }}"
+                                                        method="POST" onclick="event.stopPropagation()">
+                                                        @csrf
+
+                                                        <button type="submit"
+                                                            class="w-8 h-8 flex items-center justify-center
+                   rounded-lg border border-line
+                   bg-white shadow-sm
+                   hover:border-brand hover:bg-brand/5
+                   transition-all"
+                                                            title="Save job">
+
+                                                            <svg class="w-4 h-4 text-gray-500" fill="none"
+                                                                stroke="currentColor" stroke-width="1.8"
+                                                                viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M6 3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4V3z" />
+                                                            </svg>
+
+                                                        </button>
+
+                                                    </form>
+                                                @endif
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
 
 
-                            {{-- ===================================================== --}}
-                            {{-- SKILLS --}}
-                            {{-- ===================================================== --}}
-                            @if ($project->skills)
-                                @php
-                                    $skillsList = is_array($project->skills)
-                                        ? $project->skills
-                                        : array_map('trim', explode(',', $project->skills));
-                                @endphp
+                                    {{-- DESCRIPTION --}}
+                                    <p class="text-[11px] text-slate2 mt-2.5 line-clamp-2">
+                                        {{ Str::limit($project->description, 140) }}
+                                    </p>
 
-                                <div class="flex flex-wrap gap-1.5 mt-3">
 
-                                    @foreach (array_slice($skillsList, 0, 5) as $skill)
-                                        <span
-                                            class="text-[11px] font-medium text-ink/70
+                                    {{-- LOCATION + WORK MODE + SKILLS --}}
+                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-[11px] text-slate2">
+
+                                        @if ($project->work_mode === 'remote')
+                                            <span class="flex items-center gap-1.5 text-ink font-medium">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="w-3.5 h-3.5 text-brand" fill="none" viewBox="0 0 24 24"
+                                                    stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 0c2.5 2.5 4 6 4 10s-1.5 7.5-4 10m0-20c-2.5 2.5-4 6-4 10s1.5 7.5 4 10M2 12h20" />
+                                                </svg>
+
+                                                Remote
+
+                                            </span>
+                                        @elseif ($project->work_mode === 'hybrid')
+                                            <span class="flex items-center gap-1.5 text-ink font-medium">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="w-3.5 h-3.5 text-indigo-600" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M15 9h.01M15 13h.01" />
+                                                </svg>
+
+                                                Hybrid
+
+                                            </span>
+                                        @else
+                                            <span class="flex items-center gap-1.5 text-ink font-medium">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="w-3.5 h-3.5 text-red-500" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
+
+                                                    <circle cx="12" cy="11" r="2" />
+                                                </svg>
+
+                                                {{ collect([$project->city, $project->state, $project->country])->filter()->implode(', ') ?:
+                                                    'Onsite' }}
+
+                                            </span>
+                                        @endif
+
+
+                                        @if ($project->visibility === 'private')
+                                            <span class="flex items-center gap-1.5 text-gray-600">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5"
+                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                    stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M16 10V7a4 4 0 10-8 0v3M5 10h14v10H5V10z" />
+                                                </svg>
+
+                                                Private
+
+                                            </span>
+                                        @endif
+
+                                        {{-- SKILLS --}}
+                                        @if ($project->skills)
+                                            @php
+                                                $skillsList = is_array($project->skills)
+                                                    ? $project->skills
+                                                    : array_map('trim', explode(',', $project->skills));
+                                            @endphp
+
+                                            @foreach (array_slice($skillsList, 0, 5) as $skill)
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink/70
                                bg-surface px-2.5 py-1 rounded-full">
-                                            {{ $skill }}
-                                        </span>
-                                    @endforeach
+                                                    <svg class="w-3 h-3 text-brand" fill="none"
+                                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M7 7h.01M7 3h5a1.99 1.99 0 011.414.586l7 7a2 2 0 010 2.828l-5 5a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
+                                                    </svg>
+                                                    {{ $skill }}
+                                                </span>
+                                            @endforeach
 
 
-                                    @if (count($skillsList) > 5)
-                                        <span
-                                            class="text-[11px] font-medium text-slate2
+                                            @if (count($skillsList) > 5)
+                                                <span
+                                                    class="text-[11px] font-medium text-slate2
                                bg-surface px-2.5 py-1 rounded-full">
-                                            +{{ count($skillsList) - 5 }} more
-                                        </span>
-                                    @endif
+                                                    +{{ count($skillsList) - 5 }} more
+                                                </span>
+                                            @endif
+                                        @endif
 
-                                </div>
-                            @endif
-
-
-                            {{-- ===================================================== --}}
-                            {{-- BOTTOM ROW --}}
-                            {{-- ===================================================== --}}
-                            <div
-                                class="flex flex-wrap items-center justify-between gap-3
-                   mt-4 pt-4 border-t border-line">
-
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-
-                                    {{-- Budget --}}
-                                    <span class="text-sm font-bold text-brand">
-                                        {{ $project->budget }}
-                                    </span>
+                                    </div>
 
 
-                                    {{-- Duration --}}
-                                    @if ($project->duration)
-                                        <span class="flex items-center gap-1 text-xs text-slate2">
+                                    {{-- BOTTOM ROW --}}
+                                    <div class="flex flex-wrap items-center justify-between gap-3 mt-3.5">
 
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                                stroke-width="2" viewBox="0 0 24 24">
-                                                <circle cx="12" cy="12" r="9" />
+                                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
 
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3" />
-                                            </svg>
-
-                                            {{ $project->duration }}
-
-                                        </span>
-                                    @endif
-
-
-                                    {{-- Deadline --}}
-                                    @if ($project->deadline)
-                                        <span class="flex items-center gap-1 text-xs text-slate2">
-
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                                stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-
-                                            {{ $project->deadline->format('M d, Y') }}
-
-                                        </span>
-                                    @endif
+                                            {{-- Budget --}}
+                                            <span class="flex items-center gap-1.5 text-xs font-bold text-ink">
+                                                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor"
+                                                    stroke-width="1.8" viewBox="0 0 24 24">
+                                                    <circle cx="12" cy="12" r="9" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M9 8h6M9 12h6m-3 0c-2 0-3 1-3 2.5S10 17 12 17h2" />
+                                                </svg>
+                                                {{ $project->budget }}
+                                            </span>
 
 
-                                    {{-- Bids --}}
-                                    <span class="text-xs text-slate2">
+                                            {{-- Duration --}}
+                                            @if ($project->duration)
+                                                <span class="flex items-center gap-1.5 text-[11px] text-slate2">
 
-                                        <span class="font-semibold text-ink">
-                                            {{ $receivedBids }}
-                                        </span>
+                                                    <svg class="w-4 h-4 text-brand" fill="none"
+                                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                    </svg>
 
-                                        Received •
+                                                    {{ $project->duration }}
 
-                                        <span class="font-semibold text-green-600">
-                                            {{ $remainingBids }}
-                                        </span>
-
-                                        of
-
-                                        <span class="font-semibold text-ink">
-                                            {{ $allocatedBids }}
-                                        </span>
-
-                                        Slots Remaining
-
-                                    </span>
-
-                                </div>
+                                                </span>
+                                            @endif
 
 
-                                {{-- ================================================= --}}
-                                {{-- BID BUTTON --}}
-                                {{-- ================================================= --}}
-                                @if ($project->status === 'approved')
-                                    @if (!in_array($project->id, $biddedProjectIds))
-                                        <button type="button"
-                                            onclick="event.stopPropagation(); openBidModal({{ $project->id }})"
-                                            class="btn-primary bg-brand hover:bg-brand/90
-                               text-white text-xs font-semibold
+                                            {{-- Deadline --}}
+                                            @if ($project->deadline)
+                                                <span class="flex items-center gap-1.5 text-[11px] text-slate2">
+
+                                                    <svg class="w-4 h-4 text-brand" fill="none"
+                                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                    </svg>
+
+                                                    {{ $project->deadline->format('M d, Y') }}
+
+                                                </span>
+                                            @endif
+
+
+                                            {{-- Bids --}}
+                                            <span class="flex items-center gap-1.5 text-[11px] text-slate2">
+
+                                                <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor"
+                                                    stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+
+                                                <span>
+                                                    <span class="font-semibold text-ink">
+                                                        {{ $receivedBids }}
+                                                    </span>
+
+                                                    Received •
+
+                                                    <span class="font-semibold text-green-600">
+                                                        {{ $remainingBids }}
+                                                    </span>
+
+                                                    of
+
+                                                    <span class="font-semibold text-ink">
+                                                        {{ $allocatedBids }}
+                                                    </span>
+
+                                                    Slots Remaining
+                                                </span>
+
+                                            </span>
+
+                                        </div>
+
+
+                                        {{-- BID BUTTON --}}
+                                        @if ($project->status === 'approved')
+                                            @if (!in_array($project->id, $biddedProjectIds))
+                                                <button type="button"
+                                                    onclick="event.stopPropagation(); openBidModal({{ $project->id }})"
+                                                    class="btn-primary bg-brand hover:bg-brand/90
+                               text-white text-[11px] font-semibold
                                px-4 py-2 rounded-lg transition-colors
                                flex items-center gap-1.5">
-                                            Place Bid
+                                                    Place Bid
 
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7" />
-                                            </svg>
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor"
+                                                        stroke-width="2.5" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M13 5l7 7-7 7" />
+                                                    </svg>
 
-                                        </button>
-                                    @else
-                                        <span
-                                            class="inline-flex items-center px-4 py-2
+                                                </button>
+                                            @else
+                                                <span
+                                                    class="inline-flex items-center px-4 py-2
                                rounded-lg bg-green-100 text-green-700
-                               text-xs font-semibold">
-                                            Proposal Submitted
-                                        </span>
-                                    @endif
-                                @endif
+                               text-[11px] font-semibold">
+                                                    Proposal Submitted
+                                                </span>
+                                            @endif
+                                        @endif
+
+                                    </div>
+
+                                </div>
 
                             </div>
 
@@ -951,9 +1135,7 @@
 
                     @empty
 
-                        {{-- ===================================================== --}}
                         {{-- NO JOBS --}}
-                        {{-- ===================================================== --}}
                         <div class="bg-white rounded-2xl shadow-card
                p-8 sm:p-14 text-center">
 
@@ -988,119 +1170,134 @@
                     @endforelse
                 </div>
 
-                <div class="mt-8 overflow-x-auto">
+                <div class="mt-8 overflow-x-auto flex justify-center">
                     {{ $projects->appends(request()->query())->links() }}
                 </div>
             </div>
 
             {{-- RIGHT SIDEBAR --}}
             <aside class="space-y-5 h-fit lg:sticky lg:top-6">
-                @php
-                    $hasResume = !empty($freelancer->resume ?? null);
-                @endphp
+            @php
+                $hasResume = !empty($freelancer->resume ?? null);
+            @endphp
 
-                <div
-                    class="sidebar-card bg-gradient-to-br from-brand to-brand2 rounded-2xl p-5 text-white relative overflow-hidden">
-                    <svg class="w-8 h-8 mb-3 relative z-10" fill="none" stroke="currentColor" stroke-width="1.6"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                    </svg>
+            <div
+                class="sidebar-card bg-gradient-to-br from-brand to-brand2 rounded-2xl p-5 text-white relative overflow-hidden">
+                <svg class="w-8 h-8 mb-3 relative z-10" fill="none" stroke="currentColor" stroke-width="1.6"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
 
-                    @if ($hasResume)
-                        <h4 class="font-display font-bold text-sm relative z-10 flex items-center gap-1.5">
-                            Resume Uploaded
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                        </h4>
-                        <p class="text-xs text-white/85 mt-1.5 relative z-10 leading-relaxed">
-                            Your resume is on file and ready to be attached to new bids.
-                        </p>
-                        <div class="flex items-center gap-2 mt-4 relative z-10">
-                            <a href="{{ asset('storage/' . $freelancer->resume) }}" target="_blank"
-                                class="inline-block bg-white text-brand text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-white/90 transition-colors">
-                                View Resume
-                            </a>
-                            <a href="{{ route('profile') }}"
-                                class="inline-block bg-white/15 text-white text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-white/25 transition-colors">
-                                Replace
-                            </a>
-                        </div>
-                    @else
-                        <h4 class="font-display font-bold text-sm relative z-10">Upload Your Resume</h4>
-                        <p class="text-xs text-white/85 mt-1.5 relative z-10 leading-relaxed">
-                            Add a resume so you don't have to upload one for every bid.
-                        </p>
-
-                        <form action="{{ route('freelancer.resume.upload') }}" method="POST"
-                            enctype="multipart/form-data" class="mt-4 relative z-10">
-                            @csrf
-                            <label class="block cursor-pointer">
-                                <input type="file" name="resume" accept=".pdf,.doc,.docx" required
-                                    onchange="this.form.submit()" class="hidden">
-                                <span
-                                    class="inline-block bg-white text-brand text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-white/90 transition-colors">
-                                    Upload Resume
-                                </span>
-                            </label>
-                        </form>
-                    @endif
-
-                    <div class="absolute -right-6 -bottom-8 w-28 h-28 rounded-full bg-white/10"></div>
-                    <div class="absolute right-8 -top-6 w-16 h-16 rounded-full bg-white/10"></div>
-                </div>
-
-                <div class="sidebar-card bg-white rounded-2xl shadow-card ring-1 ring-black/[0.03] p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <h4 class="font-display font-bold text-sm text-ink">Top Companies Hiring</h4>
-                    </div>
-                    <div class="space-y-1">
-                        <p class="text-xs text-slate2">No active listings yet.</p>
-                    </div>
-                </div>
-
-                <div class="sidebar-card bg-[#E7F1FF] rounded-2xl p-5 relative overflow-hidden">
-                    <div class="flex items-start justify-between gap-3 relative z-10">
-                        <div class="min-w-0">
-                            <h4 class="font-display font-bold text-sm text-ink">Work From Anywhere</h4>
-                            <p class="text-xs text-slate2 mt-1.5 leading-relaxed max-w-[150px]">
-                                Explore remote jobs from top companies hiring globally.
-                            </p>
-                        </div>
-                        <img src="{{ asset('images/earth-icon.png') }}" alt="Globe"
-                            class="w-16 h-16 object-contain shrink-0 -mt-1 -mr-1" onerror="this.style.display='none'">
-                    </div>
-
-                    <a href="{{ route('freelancer.job', ['work_mode' => 'remote']) }}"
-                        class="btn-primary inline-flex items-center gap-1.5 mt-4 bg-brand text-white text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-brand/90 relative z-10">
-                        Explore Remote Jobs
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5"
+                @if ($hasResume)
+                    <h4 class="font-display font-bold text-sm relative z-10 flex items-center gap-1.5">
+                        Resume Uploaded
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
                             viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
-                    </a>
+                    </h4>
+                    <p class="text-xs text-white/85 mt-1.5 relative z-10 leading-relaxed">
+                        Your resume is on file and ready to be attached to new bids.
+                    </p>
+                    <div class="flex items-center gap-2 mt-4 relative z-10">
+                        <a href="{{ asset('storage/' . $freelancer->resume) }}" target="_blank"
+                            class="inline-block bg-white text-brand text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-white/90 transition-colors">
+                            View Resume
+                        </a>
+                        <a href="{{ route('profile') }}"
+                            class="inline-block bg-white/15 text-white text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-white/25 transition-colors">
+                            Replace
+                        </a>
+                    </div>
+                @else
+                    <h4 class="font-display font-bold text-sm relative z-10">Upload Your Resume</h4>
+                    <p class="text-xs text-white/85 mt-1.5 relative z-10 leading-relaxed">
+                        Add a resume so you don't have to upload one for every bid.
+                    </p>
 
-                    <div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-brand/10"></div>
-                </div>
-
-                <div class="sidebar-card bg-white rounded-2xl shadow-card ring-1 ring-black/[0.03] p-5">
-                    <h4 class="font-display font-bold text-sm text-ink">Get Job Alerts</h4>
-                    <p class="text-xs text-slate2 mt-1.5 leading-relaxed">Subscribe and never miss an opportunity that
-                        matches your profile.</p>
-                    <form action="#" method="POST" class="mt-3.5 flex flex-col gap-2">
-                        <input type="email" name="email" placeholder="Enter your email" required
-                            class="w-full text-xs border border-line rounded-lg px-3 py-2.5 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-colors">
-                        <button type="submit"
-                            class="btn-primary bg-brand text-white text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
-                            Subscribe
-                        </button>
+                    <form action="{{ route('freelancer.resume.upload') }}" method="POST"
+                        enctype="multipart/form-data" class="mt-4 relative z-10">
+                        @csrf
+                        <label class="block cursor-pointer">
+                            <input type="file" name="resume" accept=".pdf,.doc,.docx" required
+                                onchange="this.form.submit()" class="hidden">
+                            <span
+                                class="inline-block bg-white text-brand text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-white/90 transition-colors">
+                                Upload Resume
+                            </span>
+                        </label>
                     </form>
+                @endif
+
+                <div class="absolute -right-6 -bottom-8 w-28 h-28 rounded-full bg-white/10"></div>
+                <div class="absolute right-8 -top-6 w-16 h-16 rounded-full bg-white/10"></div>
+            </div>
+
+            <div class="sidebar-card bg-white rounded-2xl shadow-card ring-1 ring-black/[0.04] p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-display font-bold text-sm text-ink">Top Companies Hiring</h4>
                 </div>
+                <div class="space-y-1">
+                    <p class="text-xs text-slate2">No active listings yet.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-card bg-[#E7F1FF] rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex items-start justify-between gap-3 relative z-10">
+                    <div class="min-w-0">
+                        <h4 class="font-display font-bold text-sm text-ink">Work From Anywhere</h4>
+                        <p class="text-xs text-slate2 mt-1.5 leading-relaxed max-w-[150px]">
+                            Explore remote jobs from top companies hiring globally.
+                        </p>
+                    </div>
+                    <img src="{{ asset('images/earth-icon.png') }}" alt="Globe"
+                        class="w-16 h-16 object-contain shrink-0 -mt-1 -mr-1" onerror="this.style.display='none'">
+                </div>
+
+                <a href="{{ route('freelancer.job', ['work_mode' => 'remote']) }}"
+                    class="btn-primary inline-flex items-center gap-1.5 mt-4 bg-brand text-white text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-brand/90 relative z-10">
+                    Explore Remote Jobs
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+
+                <div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-brand/10"></div>
+            </div>
+
+            {{-- ================= GET JOB ALERTS (FIXED) ================= --}}
+            <div class="sidebar-card bg-white rounded-2xl shadow-card ring-1 ring-black/[0.04] p-5">
+                <h4 class="font-display font-bold text-sm text-ink">Get Job Alerts</h4>
+                <p class="text-xs text-slate2 mt-1.5 leading-relaxed">Subscribe and never miss an opportunity that
+                    matches your profile.</p>
+
+                @if (session('alert_success'))
+                    <p
+                        class="mt-3 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                        {{ session('alert_success') }}
+                    </p>
+                @endif
+
+                <form action="{{ route('freelancer.job-alerts.subscribe') }}" method="POST"
+                    class="mt-3.5 flex flex-col gap-2">
+                    @csrf
+                    <input type="email" name="alert_email" placeholder="Enter your email" required
+                        value="{{ old('alert_email') }}"
+                        class="w-full text-xs border border-line rounded-lg px-3 py-2.5 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-colors">
+                    @error('alert_email')
+                        <p class="text-[11px] text-red-600">{{ $message }}</p>
+                    @enderror
+                    <button type="submit"
+                        class="btn-primary bg-brand text-white text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+                        Subscribe
+                    </button>
+                </form>
+            </div>
             </aside>
         </div>
     </section>
+    </div>
 
     {{-- ================= JOB DETAILS MODAL ================= --}}
     <div id="job-modal" class="hidden fixed inset-0 z-[1100]">
@@ -1121,6 +1318,7 @@
             </div>
         </div>
     </div>
+
     {{-- ================= BID FORM MODAL ================= --}}
     <div id="bid-modal" class="hidden fixed inset-0 z-[1200]">
         <div id="bid-modal-backdrop" class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
@@ -1171,9 +1369,7 @@
                                         class="w-full text-sm border border-line rounded-lg pl-8 pr-3 py-2.5 outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-colors"
                                         value="{{ old('bid_amount', $bid->bid_amount ?? '') }}">
                                 </div>
-                                <p class="text-[10px]
-                                        text-slate2 mt-1">Enter your
-                                    competitive bid amount</p>
+                                <p class="text-[10px] text-slate2 mt-1">Enter your competitive bid amount</p>
                             </div>
 
                             {{-- Estimated Delivery --}}
@@ -1336,8 +1532,6 @@
         </div>
     </div>
 
-    {{-- ================= ADD BID FORM JAVASCRIPT ================= --}}
-
     {{-- ================= PASS PROJECT DATA TO JAVASCRIPT ================= --}}
     <script>
         // Store all project data in JavaScript from the Blade data
@@ -1402,7 +1596,7 @@
                     return;
                 }
 
-                // FIX: Build the bid edit URL dynamically without using route() with empty parameters
+                // Build the bid edit URL dynamically
                 var bidUrl = "{{ url('/freelancer/bid') }}/" + projectId + "/edit";
 
                 var companyName = (project.employer && project.employer.employer_registration && project.employer
@@ -1463,11 +1657,11 @@
                     <div class="flex items-center gap-2 mt-1.5 flex-wrap">
                         <span class="text-sm font-semibold text-ink">${companyName}</span>
                         ${isVerified ? `<span class="verified-badge">
-                                                                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
-                                                                                                        <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
-                                                                                                    </svg>
-                                                                                                    Verified
-                                                                                                </span>` : ''}
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                                <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+                            </svg>
+                            Verified
+                        </span>` : ''}
                     </div>
                     <p class="text-xs text-slate2 mt-1">
                         <span class="font-medium">Contact Person:</span> ${contactPerson}
@@ -1478,7 +1672,7 @@
                 </div>
                 <span class="status-badge ${statusClass} shrink-0">${statusLabel}</span>
             </div>
-            
+
             <!-- Key Details -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-surface rounded-lg">
                 <div>
@@ -1490,68 +1684,68 @@
                     <p class="text-sm font-semibold text-brand">${project.budget || 'Not specified'}</p>
                 </div>
                 ${project.duration ? `<div>
-                                                                                            <p class="text-[10px] text-slate2 uppercase tracking-wider">Duration</p>
-                                                                                            <p class="text-sm font-semibold text-ink">${project.duration}</p>
-                                                                                        </div>` : ''}
+                    <p class="text-[10px] text-slate2 uppercase tracking-wider">Duration</p>
+                    <p class="text-sm font-semibold text-ink">${project.duration}</p>
+                </div>` : ''}
                 ${formattedDeadline ? `<div>
-                                                                                            <p class="text-[10px] text-slate2 uppercase tracking-wider">Deadline</p>
-                                                                                            <p class="text-sm font-semibold text-ink">${formattedDeadline}</p>
-                                                                                        </div>` : ''}
+                    <p class="text-[10px] text-slate2 uppercase tracking-wider">Deadline</p>
+                    <p class="text-sm font-semibold text-ink">${formattedDeadline}</p>
+                </div>` : ''}
                 <div>
                     <p class="text-[10px] text-slate2 uppercase tracking-wider">Bids</p>
                     <p class="text-sm font-semibold text-ink">${applicationsCount} ${maxBids ? '/ ' + maxBids : ''}</p>
                 </div>
             </div>
-            
+
             <!-- Tags -->
             <div class="flex flex-wrap gap-2">
                 ${project.work_mode ? `<span class="text-xs font-medium px-3 py-1 rounded-full bg-brand/10 text-brand capitalize">${project.work_mode}</span>` : ''}
                 ${project.visibility ? `<span class="text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-600 capitalize">${project.visibility}</span>` : ''}
             </div>
-            
+
             <!-- Location -->
             ${locationStr ? `<div>
-                                                                                        <h4 class="font-display font-semibold text-sm text-ink mb-1">Location</h4>
-                                                                                        <p class="text-sm text-slate2">${locationStr}</p>
-                                                                                    </div>` : ''}
-            
+                <h4 class="font-display font-semibold text-sm text-ink mb-1">Location</h4>
+                <p class="text-sm text-slate2">${locationStr}</p>
+            </div>` : ''}
+
             <!-- Description -->
             ${project.description ? `<div>
-                                                                                        <h4 class="font-display font-semibold text-sm text-ink mb-1">Description</h4>
-                                                                                        <p class="text-sm text-slate2 leading-relaxed">${project.description}</p>
-                                                                                    </div>` : ''}
-            
+                <h4 class="font-display font-semibold text-sm text-ink mb-1">Description</h4>
+                <p class="text-sm text-slate2 leading-relaxed">${project.description}</p>
+            </div>` : ''}
+
             <!-- Skills -->
             ${skills ? `<div>
-                                                                                        <h4 class="font-display font-semibold text-sm text-ink mb-1">Required Skills</h4>
-                                                                                        <div class="flex flex-wrap gap-1.5">${skills}</div>
-                                                                                    </div>` : ''}
-            
+                <h4 class="font-display font-semibold text-sm text-ink mb-1">Required Skills</h4>
+                <div class="flex flex-wrap gap-1.5">${skills}</div>
+            </div>` : ''}
+
             <!-- Rejection Reason -->
             ${project.rejection_reason ? `<div class="bg-red-50 rounded-lg p-4 border border-red-200">
-                                                                                        <h4 class="font-display font-semibold text-sm text-red-700 mb-1">Rejection Reason</h4>
-                                                                                        <p class="text-sm text-red-600">${project.rejection_reason}</p>
-                                                                                    </div>` : ''}
-            
-            <!-- Action Button with Bid - FIXED with dynamic URL -->
-           <div class="flex items-center justify-between pt-4 border-t border-line">
-    <span class="text-xs text-slate2">Posted ${formattedDate}</span>
+                <h4 class="font-display font-semibold text-sm text-red-700 mb-1">Rejection Reason</h4>
+                <p class="text-sm text-red-600">${project.rejection_reason}</p>
+            </div>` : ''}
 
-    ${
-        project.already_bid
-            ? `<span class="inline-flex items-center px-4 py-2 rounded-lg bg-green-100 text-green-700 text-xs font-semibold">
-                                                                            Proposal Submitted
-                                                                       </span>`
-            : `<a href="${bidUrl}"
-                                                                            onclick="event.stopPropagation()"
-                                                                            class="btn-primary bg-brand hover:bg-brand/90 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
-                                                                            Place Bid
-                                                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7" />
-                                                                            </svg>
-                                                                       </a>`
-    }
-</div>
+            <!-- Action Button with Bid -->
+            <div class="flex items-center justify-between pt-4 border-t border-line">
+                <span class="text-xs text-slate2">Posted ${formattedDate}</span>
+
+                ${
+                    project.already_bid
+                        ? `<span class="inline-flex items-center px-4 py-2 rounded-lg bg-green-100 text-green-700 text-xs font-semibold">
+                            Proposal Submitted
+                        </span>`
+                        : `<a href="${bidUrl}"
+                            onclick="event.stopPropagation()"
+                            class="btn-primary bg-brand hover:bg-brand/90 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
+                            Place Bid
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7" />
+                            </svg>
+                        </a>`
+                }
+            </div>
         </div>
     `;
 
@@ -1571,14 +1765,44 @@
                 if (e.key === 'Escape') closeModal();
             });
 
-            // Auto-submit filters when radio buttons change
-            document.querySelectorAll('input[type="radio"][name]').forEach(function(input) {
-                input.addEventListener('change', function() {
-                    document.getElementById('filter-form').submit();
+            // Close any open card "more options" menu when clicking elsewhere
+            document.addEventListener('click', function(e) {
+                document.querySelectorAll('details.kebab[open]').forEach(function(d) {
+                    if (!d.contains(e.target)) d.removeAttribute('open');
                 });
             });
 
-            // Auto-submit budget inputs with debounce
+            // Sort dropdown submits #filter-form with the chosen sort value
+            var sortSelect = document.getElementById('jobs-sort-select');
+            if (sortSelect) {
+                sortSelect.addEventListener('change', function() {
+                    var ff = document.getElementById('filter-form');
+                    if (ff) {
+                        var hiddenSort = ff.querySelector('input[name="sort"]');
+                        if (!hiddenSort) {
+                            hiddenSort = document.createElement('input');
+                            hiddenSort.type = 'hidden';
+                            hiddenSort.name = 'sort';
+                            ff.appendChild(hiddenSort);
+                        }
+                        hiddenSort.value = this.value;
+                        HTMLFormElement.prototype.submit.call(ff);
+                    } else {
+                        var url = new URL(window.location.href);
+                        url.searchParams.set('sort', this.value);
+                        window.location.href = url.toString();
+                    }
+                });
+            }
+
+            // Auto-submit filters when radio buttons change
+            document.querySelectorAll('input[type="radio"][name]').forEach(function(input) {
+                input.addEventListener('change', function() {
+                    var ff = document.getElementById('filter-form');
+                    if (ff) HTMLFormElement.prototype.submit.call(ff);
+                });
+            });
+
             // Submit budget inputs only when the user finishes (blur) or presses Enter
             (function() {
                 var minBudget = document.getElementById('min-budget');
@@ -1587,9 +1811,9 @@
                 var submitted = false;
 
                 function safeSubmit() {
-                    if (submitted) return;
+                    if (submitted || !filterForm) return;
                     submitted = true;
-                    filterForm.submit();
+                    HTMLFormElement.prototype.submit.call(filterForm);
                 }
 
                 [minBudget, maxBudget].forEach(function(input) {

@@ -11,9 +11,18 @@ class TrainingSession extends Model
         'training_module_id',
         'title',
         'description',
+        'duration_minutes',
+        'is_preview',
+        'scheduled_at',
+        'meeting_link',
         'video_path',
         'pdf_path',
         'order',
+    ];
+
+    protected $casts = [
+        'is_preview'   => 'boolean',
+        'scheduled_at' => 'datetime',
     ];
 
     public function module(): BelongsTo

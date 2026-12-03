@@ -7,42 +7,125 @@ use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\ArticleLike;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
     /**
-     * Employer articles hub — same layout/behaviour as the employee hub,
-     * but read-only (no "New Article" button) and ALWAYS scoped to
-     * approved() articles. Employers can browse, like, and comment.
+     * Category slug => label.
+     */
+    private const CATEGORIES = [
+        'software-development'    => 'Software Development',
+        'web-development'         => 'Web Development',
+        'mobile-development'      => 'Mobile Development',
+        'ui-ux-design'            => 'UI/UX Design',
+        'qa-testing'              => 'QA & Testing',
+        'devops-cloud'            => 'DevOps & Cloud',
+        'data-science'            => 'Data Science',
+        'data-analytics'          => 'Data Analytics',
+        'artificial-intelligence' => 'Artificial Intelligence',
+        'machine-learning'        => 'Machine Learning',
+        'cybersecurity'           => 'Cybersecurity',
+        'database'                => 'Database Administration',
+        'networking'              => 'Networking',
+        'system-administration'   => 'System Administration',
+        'it-support'              => 'IT Support & Help Desk',
+        'project-management'      => 'Project Management',
+        'product-management'      => 'Product Management',
+        'business-analysis'       => 'Business Analysis',
+        'erp-crm'                 => 'ERP & CRM',
+        'blockchain'              => 'Blockchain',
+        'game-development'        => 'Game Development',
+        'iot-embedded'            => 'Embedded Systems & IoT',
+        'technical-writing'       => 'Technical Writing',
+        'programming-languages'   => 'Programming Languages',
+        'frameworks'              => 'Frameworks',
+        'apis'                    => 'API Development',
+        'open-source'             => 'Open Source',
+        'software-architecture'   => 'Software Architecture',
+        'career-advice'           => 'Career Advice',
+        'interview-preparation'   => 'Interview Preparation',
+    ];
+
+    /**
+     * Employer articles hub — read-only and ALWAYS scoped to approved()
+     * articles. Employers can browse, like, and comment.
      */
     public function index(Request $request)
     {
         $tab = $request->query('tab', 'all');
         $category = $request->query('category');
+        $search = trim((string) $request->query('q', ''));
         $sort = $request->query('sort', 'latest');
 
         $query = Article::query()
-            ->with(['author', 'comments.user'])
+            ->with([
+                'author',
+                // newest comments first
+                'comments' => fn ($q) => $q->latest()->with('user'),
+            ])
             ->approved(); // employers only ever see approved articles
 
         if ($category) {
             $query->where('category_slug', $category);
         }
 
-        match ($tab) {
-            'trending'       => $query->orderByDesc('views_count'),
+        /*
+        | SEARCH  (?q=...)
+        | matches title, body, author name and category (slug or label)
+        */
+        if ($search !== '') {
+            $like = '%' . addcslashes($search, '\\%_') . '%';
+
+            $matchedSlugs = collect(self::CATEGORIES)
+                ->filter(fn ($label) => Str::contains(Str::lower($label), Str::lower($search)))
+                ->keys()
+                ->all();
+
+            $slugLike = '%' . addcslashes(Str::slug($search), '\\%_') . '%';
+
+            $query->where(function ($q) use ($like, $slugLike, $matchedSlugs) {
+                $q->where('title', 'like', $like)
+                    ->orWhere('body', 'like', $like)
+                    ->orWhere('category_slug', 'like', $slugLike)
+                    ->orWhereHas('author', fn ($a) => $a->where('name', 'like', $like));
+
+                if ($matchedSlugs) {
+                    $q->orWhereIn('category_slug', $matchedSlugs);
+                }
+            });
+        }
+
+        /*
+        | ORDERING
+        | The sort dropdown wins. The old ?tab= value is only a fallback
+        | when no ?sort= was sent. (Before, "latest" was applied first and
+        | the chosen sort only became a tie-breaker, so sorting looked broken.)
+        */
+        $sortKey = $request->filled('sort')
+            ? $sort
+            : match ($tab) {
+                'trending'       => 'most-viewed',
+                'most-liked'     => 'most-liked',
+                'most-commented' => 'most-commented',
+                default          => 'latest',
+            };
+
+        match ($sortKey) {
+            'most-viewed'    => $query->orderByDesc('views_count'),
             'most-liked'     => $query->orderByDesc('likes_count'),
             'most-commented' => $query->orderByDesc('comments_count'),
             default          => $query->latest('published_at'),
         };
 
-        if ($sort === 'most-viewed') {
-            $query->orderByDesc('views_count');
-        } elseif ($sort === 'most-liked') {
-            $query->orderByDesc('likes_count');
-        }
+        $query->orderByDesc('id'); // stable order for equal values
 
-        $articles = $query->paginate(5)->withQueryString();
+        $sort = in_array($sortKey, ['latest', 'most-viewed', 'most-liked', 'most-commented'], true)
+            ? $sortKey
+            : 'latest';
+
+        // fragment() makes every pagination link jump back to the article list
+        $articles = $query->paginate(5)->withQueryString()->fragment('browse-articles');
 
         $likedArticleIds = $request->user()
             ? ArticleLike::where('user_id', $request->user()->id)
@@ -51,193 +134,27 @@ class ArticleController extends Controller
                 ->all()
             : [];
 
-     $categories = [
-    [
-        'slug' => null,
-        'label' => 'All Articles',
-        'count' => Article::approved()->count(),
-    ],
+        // One grouped query instead of 31 separate count queries.
+        $counts = Article::approved()
+            ->selectRaw('category_slug, COUNT(*) as total')
+            ->groupBy('category_slug')
+            ->pluck('total', 'category_slug');
 
-    [
-        'slug' => 'software-development',
-        'label' => 'Software Development',
-        'count' => Article::approved()->where('category_slug', 'software-development')->count(),
-    ],
+        $categories = [
+            [
+                'slug'  => null,
+                'label' => 'All Articles',
+                'count' => Article::approved()->count(),
+            ],
+        ];
 
-    [
-        'slug' => 'web-development',
-        'label' => 'Web Development',
-        'count' => Article::approved()->where('category_slug', 'web-development')->count(),
-    ],
-
-    [
-        'slug' => 'mobile-development',
-        'label' => 'Mobile Development',
-        'count' => Article::approved()->where('category_slug', 'mobile-development')->count(),
-    ],
-
-    [
-        'slug' => 'ui-ux-design',
-        'label' => 'UI/UX Design',
-        'count' => Article::approved()->where('category_slug', 'ui-ux-design')->count(),
-    ],
-
-    [
-        'slug' => 'qa-testing',
-        'label' => 'QA & Testing',
-        'count' => Article::approved()->where('category_slug', 'qa-testing')->count(),
-    ],
-
-    [
-        'slug' => 'devops-cloud',
-        'label' => 'DevOps & Cloud',
-        'count' => Article::approved()->where('category_slug', 'devops-cloud')->count(),
-    ],
-
-    [
-        'slug' => 'data-science',
-        'label' => 'Data Science',
-        'count' => Article::approved()->where('category_slug', 'data-science')->count(),
-    ],
-
-    [
-        'slug' => 'data-analytics',
-        'label' => 'Data Analytics',
-        'count' => Article::approved()->where('category_slug', 'data-analytics')->count(),
-    ],
-
-    [
-        'slug' => 'artificial-intelligence',
-        'label' => 'Artificial Intelligence',
-        'count' => Article::approved()->where('category_slug', 'artificial-intelligence')->count(),
-    ],
-
-    [
-        'slug' => 'machine-learning',
-        'label' => 'Machine Learning',
-        'count' => Article::approved()->where('category_slug', 'machine-learning')->count(),
-    ],
-
-    [
-        'slug' => 'cybersecurity',
-        'label' => 'Cybersecurity',
-        'count' => Article::approved()->where('category_slug', 'cybersecurity')->count(),
-    ],
-
-    [
-        'slug' => 'database',
-        'label' => 'Database Administration',
-        'count' => Article::approved()->where('category_slug', 'database')->count(),
-    ],
-
-    [
-        'slug' => 'networking',
-        'label' => 'Networking',
-        'count' => Article::approved()->where('category_slug', 'networking')->count(),
-    ],
-
-    [
-        'slug' => 'system-administration',
-        'label' => 'System Administration',
-        'count' => Article::approved()->where('category_slug', 'system-administration')->count(),
-    ],
-
-    [
-        'slug' => 'it-support',
-        'label' => 'IT Support & Help Desk',
-        'count' => Article::approved()->where('category_slug', 'it-support')->count(),
-    ],
-
-    [
-        'slug' => 'project-management',
-        'label' => 'Project Management',
-        'count' => Article::approved()->where('category_slug', 'project-management')->count(),
-    ],
-
-    [
-        'slug' => 'product-management',
-        'label' => 'Product Management',
-        'count' => Article::approved()->where('category_slug', 'product-management')->count(),
-    ],
-
-    [
-        'slug' => 'business-analysis',
-        'label' => 'Business Analysis',
-        'count' => Article::approved()->where('category_slug', 'business-analysis')->count(),
-    ],
-
-    [
-        'slug' => 'erp-crm',
-        'label' => 'ERP & CRM',
-        'count' => Article::approved()->where('category_slug', 'erp-crm')->count(),
-    ],
-
-    [
-        'slug' => 'blockchain',
-        'label' => 'Blockchain',
-        'count' => Article::approved()->where('category_slug', 'blockchain')->count(),
-    ],
-
-    [
-        'slug' => 'game-development',
-        'label' => 'Game Development',
-        'count' => Article::approved()->where('category_slug', 'game-development')->count(),
-    ],
-
-    [
-        'slug' => 'iot-embedded',
-        'label' => 'Embedded Systems & IoT',
-        'count' => Article::approved()->where('category_slug', 'iot-embedded')->count(),
-    ],
-
-    [
-        'slug' => 'technical-writing',
-        'label' => 'Technical Writing',
-        'count' => Article::approved()->where('category_slug', 'technical-writing')->count(),
-    ],
-
-    [
-        'slug' => 'programming-languages',
-        'label' => 'Programming Languages',
-        'count' => Article::approved()->where('category_slug', 'programming-languages')->count(),
-    ],
-
-    [
-        'slug' => 'frameworks',
-        'label' => 'Frameworks',
-        'count' => Article::approved()->where('category_slug', 'frameworks')->count(),
-    ],
-
-    [
-        'slug' => 'apis',
-        'label' => 'API Development',
-        'count' => Article::approved()->where('category_slug', 'apis')->count(),
-    ],
-
-    [
-        'slug' => 'open-source',
-        'label' => 'Open Source',
-        'count' => Article::approved()->where('category_slug', 'open-source')->count(),
-    ],
-
-    [
-        'slug' => 'software-architecture',
-        'label' => 'Software Architecture',
-        'count' => Article::approved()->where('category_slug', 'software-architecture')->count(),
-    ],
-
-    [
-        'slug' => 'career-advice',
-        'label' => 'Career Advice',
-        'count' => Article::approved()->where('category_slug', 'career-advice')->count(),
-    ],
-
-    [
-        'slug' => 'interview-preparation',
-        'label' => 'Interview Preparation',
-        'count' => Article::approved()->where('category_slug', 'interview-preparation')->count(),
-    ],
-];
+        foreach (self::CATEGORIES as $slug => $label) {
+            $categories[] = [
+                'slug'  => $slug,
+                'label' => $label,
+                'count' => (int) ($counts[$slug] ?? 0),
+            ];
+        }
 
         $trendingArticles = Article::approved()->orderByDesc('views_count')->take(4)->get();
 
@@ -262,13 +179,25 @@ class ArticleController extends Controller
 
         $article->increment('views_count');
         $article->refresh();
-        $article->load(['author', 'comments.user']);
+
+        $article->load([
+            'author',
+            // newest comments first
+            'comments' => fn ($q) => $q->latest()->with('user'),
+        ]);
 
         $liked = $article->isLikedBy($request->user()?->id);
 
         $authorName = is_string($article->author ?? null)
             ? $article->author
             : ($article->author->name ?? 'Unknown Author');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Correct image URL for subdirectory installation
+        |--------------------------------------------------------------------------
+        */
+        $imageUrl = tln_media_url($article->image);
 
         return response()->json([
             'id'             => $article->id,
@@ -278,17 +207,20 @@ class ArticleController extends Controller
             'published_at'   => optional($article->published_at)->format('M d, Y'),
             'read_minutes'   => $article->read_minutes ?? 5,
             'views_count'    => $article->views_count,
-            'image'          => $article->image,
+            'image'          => $imageUrl,
             'body'           => $article->body,
             'liked'          => $liked,
             'likes_count'    => $article->likes_count,
             'comments_count' => $article->comments_count,
             'comments'       => $article->comments->map(fn ($c) => [
                 'id'         => $c->id,
+                'article_id' => $article->id,
                 'user_name'  => $c->user->name ?? 'Unknown User',
                 'created_at' => $c->created_at->diffForHumans(),
                 'body'       => $c->body,
-            ]),
+                // only the comment's author sees the delete button
+                'is_owner'   => $request->user() && (int) $c->user_id === (int) $request->user()->id,
+            ])->values(),
         ]);
     }
 
@@ -336,6 +268,7 @@ class ArticleController extends Controller
 
             return response()->json([
                 'id'             => $comment->id,
+                'article_id'     => $article->id,
                 'body'           => $comment->body,
                 'user_name'      => $comment->user->name ?? 'Unknown User',
                 'created_at'     => $comment->created_at->diffForHumans(),
@@ -349,14 +282,22 @@ class ArticleController extends Controller
 
     public function destroyComment(Request $request, ArticleComment $comment)
     {
-        abort_unless($comment->user_id === $request->user()->id, 403);
+        // only the author of the comment can delete it
+        abort_unless((int) $comment->user_id === (int) $request->user()->id, 403);
 
         $article = $comment->article;
         $comment->delete();
-        $article->decrement('comments_count');
+
+        // keep the counter in sync (never below zero)
+        if ($article->comments_count > 0) {
+            $article->decrement('comments_count');
+        }
 
         if ($request->wantsJson()) {
-            return response()->json(['comments_count' => $article->fresh()->comments_count]);
+            return response()->json([
+                'deleted'        => true,
+                'comments_count' => $article->fresh()->comments_count,
+            ]);
         }
 
         return back()->with('success', 'Comment deleted.');

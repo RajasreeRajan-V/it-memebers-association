@@ -23,14 +23,21 @@ class StartupApprovalController extends Controller
 
     public function approve(StartupProfile $startup)
     {
+        // Approve AND publish at the same time.
         $startup->update([
-            'status' => 'approved',
+            'status'           => 'approved',
+            'is_published'     => true,
             'rejection_reason' => null,
         ]);
 
-        Mail::to($startup->contact_email)->send(new StartupProfileApproved($startup));
+        $mailSent = $this->notify($startup, new StartupProfileApproved($startup));
 
-        return back()->with('success', 'Startup profile approved.');
+        return back()->with(
+            'success',
+            $mailSent
+                ? 'Startup profile approved and published.'
+                : 'Startup profile approved and published, but the email could not be delivered.'
+        );
     }
 
     public function reject(Request $request, StartupProfile $startup)
@@ -39,13 +46,44 @@ class StartupApprovalController extends Controller
             'rejection_reason' => ['required', 'string', 'max:500'],
         ]);
 
+        // Rejected profiles must never stay live.
         $startup->update([
-            'status' => 'rejected',
+            'status'           => 'rejected',
+            'is_published'     => false,
             'rejection_reason' => $validated['rejection_reason'],
         ]);
 
-        Mail::to($startup->contact_email)->send(new StartupProfileRejected($startup));
+        $mailSent = $this->notify($startup, new StartupProfileRejected($startup));
 
-        return back()->with('success', 'Startup profile rejected.');
+        return back()->with(
+            'success',
+            $mailSent
+                ? 'Startup profile rejected.'
+                : 'Startup profile rejected, but the email could not be delivered.'
+        );
+    }
+
+    /**
+     * Send an email to the startup without ever breaking the admin action.
+     * Returns true only if the mail was sent.
+     */
+    private function notify(StartupProfile $startup, $mailable): bool
+    {
+        // The employer form only saves startup_email; contact_email is a fallback.
+        $email = $startup->startup_email ?: ($startup->contact_email ?? null);
+
+        if (!$email) {
+            return false;
+        }
+
+        try {
+            Mail::to($email)->send($mailable);
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 }

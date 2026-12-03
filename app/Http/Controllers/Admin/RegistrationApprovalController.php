@@ -39,14 +39,19 @@ class RegistrationApprovalController extends Controller
     {
         $user = User::findOrFail($id);
 
-        // Generate a secure random plaintext password
-        $plainPassword = Str::password(12); // requires Laravel 9+; see note below if unavailable
-
-        $user->update([
+        $plainPassword = null;
+        $updateData = [
             'verification_status' => 'approved',
             'status'               => 'active',
-            'password'             => Hash::make($plainPassword),
-        ]);
+        ];
+
+        if (empty($user->password)) {
+            // Generate a secure random plaintext password if none was set at registration
+            $plainPassword = Str::password(12);
+            $updateData['password'] = Hash::make($plainPassword);
+        }
+
+        $user->update($updateData);
 
         // Send the credentials email
         try {
@@ -91,13 +96,18 @@ class RegistrationApprovalController extends Controller
 
     foreach ($investors as $user) {
 
-        $plainPassword = Str::password(12);
-
-        $user->update([
+        $plainPassword = null;
+        $updateData = [
             'verification_status' => 'approved',
             'status' => 'active',
-            'password' => Hash::make($plainPassword),
-        ]);
+        ];
+
+        if (empty($user->password)) {
+            $plainPassword = Str::password(12);
+            $updateData['password'] = Hash::make($plainPassword);
+        }
+
+        $user->update($updateData);
 
         try {
             Mail::to($user->email)

@@ -375,67 +375,32 @@
             color: #d0d4e0;
         }
 
-        /* User Menu */
-        .user-menu {
+        /* Topbar Full Logo */
+        .topbar-logo-wrap {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            margin-left: auto;
         }
 
-        .user-menu .user-name {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #1a1a2e;
-        }
-
-        .user-menu .user-role {
-            font-size: 0.7rem;
-            color: #8a8fa8;
-            font-weight: 400;
-        }
-
-        .user-menu .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #4a6cf7, #6a4cf7);
-            color: #fff;
+        .topbar-logo-link {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-            box-shadow: 0 2px 8px rgba(74, 108, 247, 0.3);
+            text-decoration: none;
         }
 
-        /* Notification bell */
-        .user-menu .notif-btn {
-            background: none;
-            border: none;
-            color: #5a5f7a;
-            font-size: 1.1rem;
-            cursor: pointer;
-            padding: 0.4rem;
-            border-radius: 50%;
-            transition: background 0.2s, color 0.2s;
-            position: relative;
+        .topbar-logo-img {
+            height: 44px;
+            max-width: 250px;
+            width: auto;
+            object-fit: contain;
+            display: block;
         }
 
-        .user-menu .notif-btn:hover {
-            background: #f0f2f5;
-            color: #1a1a2e;
-        }
-
-        .user-menu .notif-btn .dot {
-            position: absolute;
-            top: 6px;
-            right: 6px;
-            width: 8px;
-            height: 8px;
-            background: #ef4444;
-            border-radius: 50%;
-            border: 2px solid #fff;
+        @media (max-width: 768px) {
+            .topbar-logo-img {
+                height: 32px;
+                max-width: 170px;
+            }
         }
 
         /* ===== PAGE CONTENT ===== */
@@ -511,9 +476,6 @@
                 display: none;
             }
 
-            .user-menu .user-name {
-                display: none;
-            }
 
             .page-content {
                 padding: 1.25rem;
@@ -548,6 +510,8 @@
             background: rgba(255, 255, 255, 0.3);
         }
     </style>
+
+    <link rel="stylesheet" href="{{ asset('css/tln-responsive.css') }}">
 </head>
 <body>
 
@@ -567,29 +531,78 @@
                     <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
                         <i class="fas fa-bars"></i>
                     </button>
+
+                    {{-- Page title: dynamic based on section or current route --}}
                     <div class="page-title">
-                        @yield('page-title', 'Dashboard')
-                        <small>@yield('page-subtitle', 'Overview')</small>
-                    </div>
-                    <div class="breadcrumb">
-                        <a href="#">Home</a>
-                        <span class="separator">/</span>
-                        <span>@yield('page-title', 'Dashboard')</span>
+                        @hasSection('page-title')
+                            @yield('page-title')
+                        @elseif (request()->routeIs('admin.contact-messages.*'))
+                            Contact Messages
+                        @elseif (request()->routeIs('admin.articles.*'))
+                            Article Approvals
+                        @elseif (request()->routeIs('admin.registrations.*'))
+                            Registration Approvals
+                        @elseif (request()->routeIs('admin.legal-help.*'))
+                            Legal Help
+                        @elseif (request()->routeIs('admin.startups.*'))
+                            Startup Approvals
+                        @elseif (request()->routeIs('admin.jobs.*'))
+                            Job Approvals
+                        @elseif (request()->routeIs('admin.events.*'))
+                            @hasSection('title')
+                                @yield('title')
+                            @else
+                                Events
+                            @endif
+                        @elseif (request()->routeIs('admin.members.*'))
+                            @hasSection('title')
+                                @yield('title')
+                            @elseif (request()->route('role'))
+                                {{ ucfirst(request()->route('role')) }} Members
+                            @else
+                                Member Registrations
+                            @endif
+                        @elseif (request()->routeIs('admin.mentorship.pending*'))
+                            Mentorship Verification
+                        @elseif (request()->routeIs('admin.mentorship.active*'))
+                            Active Mentorships
+                        @elseif (request()->routeIs('admin.mentorship*') || request()->routeIs('admin.mentorship-management.*'))
+                            Mentorship Management
+                        @elseif (request()->routeIs('admin.resume-reviews.*'))
+                            Resume Reviews
+                        @elseif (request()->routeIs('admin.webinars.*'))
+                            Webinar Management
+                        @elseif (request()->routeIs('admin.trainings.*'))
+                            Training Management
+                        @elseif (request()->routeIs('admin.mock-interviews.*'))
+                            Mock Interviews
+                        @elseif (request()->routeIs('admin.services.*'))
+                            Services Management
+                        @elseif (request()->routeIs('admin.investments.*'))
+                            Investment Management
+                        @elseif (request()->routeIs('admin.settings.*'))
+                            Settings
+                        @elseif (request()->routeIs('admin.approvals*'))
+                            Approvals
+                        @elseif (@hasSection('title'))
+                            @yield('title')
+                        @else
+                            Dashboard
+                        @endif
+                        <small>@yield('page-subtitle')</small>
                     </div>
                 </div>
 
-                <div class="user-menu">
-                    <button class="notif-btn" aria-label="Notifications">
-                        <i class="fas fa-bell"></i>
-                        <span class="dot"></span>
-                    </button>
-                    <div>
-                        <div class="user-name">{{ auth()->user()->name ?? 'Admin' }}</div>
-                        <div class="user-role">Administrator</div>
-                    </div>
-                    <div class="avatar">
-                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
-                    </div>
+                {{-- Topbar Brand: Full Logo with Name & Tagline --}}
+                <div class="topbar-logo-wrap">
+                    <a href="{{ Route::has('admin.admin-dashboard') ? route('admin.admin-dashboard') : '#' }}"
+                       class="topbar-logo-link"
+                       title="Tech Leaders Network">
+                        <img src="{{ asset('assets/img/logo-transparent.webp') }}"
+                             alt="Tech Leaders Network - Connect. Learn. Grow. Lead."
+                             class="topbar-logo-img"
+                             onerror="this.onerror=null; this.src='{{ asset('assets/img/logo1.webp') }}';">
+                    </a>
                 </div>
             </div>
 

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class RequestController extends Controller
 {
-    // GET /student/mentorship — "My Mentorship" (active mentor card + request history)
+    // GET /student/mentorship — "My Mentorship" (active mentor card + sessions + request history)
     public function index()
     {
         $activeMentorship = Auth::user()->mentorshipsAsStudent()
@@ -29,15 +29,40 @@ class RequestController extends Controller
             'total_count'     => $activeMentorship?->sessions()->count() ?? 0,
         ];
 
-        $sessionHistory = $activeMentorship?->sessions()->orderByDesc('starts_at')->limit(10)->get();
+        // ALL sessions of the active mentorship, paginated (5 per page)
+        $sessionHistory = $activeMentorship
+            ? $activeMentorship->sessions()
+                ->orderByDesc('starts_at')
+                ->paginate(3, ['*'], 'sessions_page')
+                ->withQueryString()
+                ->fragment('session-history')
+            : null;
 
+        // ALL mentorship requests, paginated (5 per page)
         $requests = MentorshipRequest::where('student_id', Auth::id())
             ->with('mentor.mentorRegistration')
             ->latest()
-            ->get();
+            ->paginate(3, ['*'], 'requests_page')
+            ->withQueryString()
+            ->fragment('request-history');
+
+        // Totals for the stat cards (the paginator only holds the current page)
+        $counts = MentorshipRequest::where('student_id', Auth::id())
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN status = 'pending'  THEN 1 ELSE 0 END) as pending,
+                SUM(CASE WHEN status = 'accepted' THEN 1 ELSE 0 END) as accepted
+            ")
+            ->first();
+
+        $requestStats = [
+            'total'    => (int) ($counts->total ?? 0),
+            'pending'  => (int) ($counts->pending ?? 0),
+            'accepted' => (int) ($counts->accepted ?? 0),
+        ];
 
         return view('students.mentorship.index', compact(
-            'activeMentorship', 'upcomingSession', 'stats', 'sessionHistory', 'requests'
+            'activeMentorship', 'upcomingSession', 'stats', 'sessionHistory', 'requests', 'requestStats'
         ));
     }
 

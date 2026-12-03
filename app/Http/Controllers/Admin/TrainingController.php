@@ -5,18 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Training;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class TrainingController extends Controller
 {
     /**
-     * List trainings pending approval (default) or filtered by status.
+     * List every training mentors have created (drafts stay private to the mentor).
      */
     public function index(Request $request)
     {
-        $status = $request->query('status', Training::STATUS_PENDING_APPROVAL);
+        $status = $request->query('status', 'all');
 
-        $query = Training::with('mentor')->latest();
+        $query = Training::with('mentor')
+            ->where('status', '!=', Training::STATUS_DRAFT)
+            ->latest();
 
         if ($status !== 'all') {
             $query->where('status', $status);
@@ -28,7 +29,7 @@ class TrainingController extends Controller
     }
 
     /**
-     * Show full training details for review.
+     * Show full training details (view only).
      */
     public function show(Training $training)
     {
@@ -38,72 +39,18 @@ class TrainingController extends Controller
     }
 
     /**
-     * Approve a pending training.
-     */
-    public function approve(Training $training)
-    {
-        abort_unless($training->status === Training::STATUS_PENDING_APPROVAL, 422, 'Only pending trainings can be approved.');
-
-        $training->update([
-            'status'      => Training::STATUS_APPROVED,
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
-
-        return back()->with('success', 'Training approved. You can now publish it.');
-    }
-
-    /**
-     * Reject a pending training with a reason.
-     */
-    public function reject(Request $request, Training $training)
-    {
-        abort_unless($training->status === Training::STATUS_PENDING_APPROVAL, 422, 'Only pending trainings can be rejected.');
-
-        $request->validate([
-            'rejection_reason' => 'required|string|max:1000',
-        ]);
-
-        $training->update([
-            'status'            => Training::STATUS_REJECTED,
-            'rejection_reason'  => $request->rejection_reason,
-            'approved_by'       => Auth::id(),
-        ]);
-
-        return redirect()
-            ->route('admin.trainings.index')
-            ->with('success', 'Training rejected and sent back to mentor.');
-    }
-
-    /**
-     * Publish an approved training so it becomes visible to students.
-     */
-    public function publish(Training $training)
-    {
-        abort_unless($training->status === Training::STATUS_APPROVED, 422, 'Only approved trainings can be published.');
-
-        $training->update([
-            'status'       => Training::STATUS_PUBLISHED,
-            'published_at' => now(),
-        ]);
-
-        return redirect()
-            ->route('admin.trainings.index', ['status' => 'all'])
-            ->with('success', 'Training published. Now visible to students.');
-    }
-
-    /**
-     * Unpublish a training (take it back off the student catalogue).
+     * Optional moderation: take a published training off the student catalogue.
+     * Remove this method and its route if admins should have no control at all.
      */
     public function unpublish(Training $training)
     {
         abort_unless($training->status === Training::STATUS_PUBLISHED, 422, 'Only published trainings can be unpublished.');
 
         $training->update([
-            'status'       => Training::STATUS_APPROVED,
+            'status'       => Training::STATUS_DRAFT,
             'published_at' => null,
         ]);
 
-        return back()->with('success', 'Training unpublished.');
+        return back()->with('success', 'Training unpublished and returned to the mentor as a draft.');
     }
 }

@@ -1,0 +1,330 @@
+[15-Sep-2026 21:50:45 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Sep-2026 21:50:45 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Sep-2026 22:13:03 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Sep-2026 22:13:03 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Sep-2026 22:20:59 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Sep-2026 22:20:59 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Sep-2026 23:08:41 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Sep-2026 23:08:41 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[24-Sep-2026 13:55:45 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[24-Sep-2026 13:55:45 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Oct-2026 10:15:39 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[15-Oct-2026 10:15:39 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[27-Oct-2026 15:50:56 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[27-Oct-2026 15:50:56 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[30-Oct-2026 11:26:18 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[30-Oct-2026 11:26:18 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[03-Nov-2026 16:42:48 Asia/Kolkata] PHP Fatal error:  Cannot redeclare class App\Http\Controllers\Employer\FreelancerBidController (previously declared in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/app/Http/Controllers/FreelancerBidController.php:8) in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/app/Http/Controllers/FreelancerBidController.php on line 8
+[03-Nov-2026 17:00:50 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:00:50 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:01:30 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:01:30 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:06:18 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:06:18 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:07:09 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:07:09 Asia/Kolkata] PHP Fatal error:  Cannot use App\Http\Controllers\Shared\ParticipantQuestionController as ParticipantQuestionController because the name is already in use in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/routes/employee.php on line 27
+[03-Nov-2026 17:08:30 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[03-Nov-2026 17:08:30 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[03-Nov-2026 17:08:31 Asia/Kolkata] PHP Fatal error:  Cannot redeclare class App\Http\Controllers\Investment\OwnerInvestorController (previously declared in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/app/Http/Controllers/Investment/OwnerInvestmentController.php:8) in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/app/Http/Controllers/Investment/OwnerInvestmentController.php on line 8
+[03-Nov-2026 17:10:46 Asia/Kolkata] PHP Fatal error:  Cannot redeclare class App\Http\Controllers\Investment\OwnerInvestorController (previously declared in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/app/Http/Controllers/Investment/OwnerInvestmentController.php:8) in /home1/astradevelops/public_html/rasma.astradevelops.in/it-memebers-association/app/Http/Controllers/Investment/OwnerInvestmentController.php on line 8
+[04-Nov-2026 09:32:29 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home1/astradevelops/bin/composer/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(146): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Version/VersionGuesser.php(85): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home1/astradevelops/bin/composer/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home1/astradevelops/bin/composer/src/Composer/Factory.php(634): Composer\Factory->createComposer()
+#10 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(559): Composer\Factory::create()
+#11 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(482): Composer\Console\Application->getComposer()
+#12 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(428): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home1/astradevelops/bin/composer/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home1/astradevelops/bin/composer/src/Composer/Console/Application.php(137): Symfony\Component\Console\Application->run()
+#15 phar:///home1/astradevelops/bin/composer/bin/composer(98): Composer\Console\Application->run()
+#16 /home1/astradevelops/bin/composer(29): require('phar:///home1/a...')
+#17 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[04-Nov-2026 09:32:29 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home1/astradevelops/bin/composer/vendor/symfony/process/Process.php on line 1346
+[26-Nov-2026 14:46:23 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php(368): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php(253): Symfony\Component\Process\Process->start()
+#2 phar:///home/techleadersnetwo/composer.phar/src/Composer/Util/ProcessExecutor.php(168): Symfony\Component\Process\Process->run()
+#3 phar:///home/techleadersnetwo/composer.phar/src/Composer/Util/ProcessExecutor.php(213): Composer\Util\ProcessExecutor->runProcess()
+#4 phar:///home/techleadersnetwo/composer.phar/src/Composer/Util/ProcessExecutor.php(96): Composer\Util\ProcessExecutor->doExecute()
+#5 phar:///home/techleadersnetwo/composer.phar/src/Composer/Package/Version/VersionGuesser.php(145): Composer\Util\ProcessExecutor->execute()
+#6 phar:///home/techleadersnetwo/composer.phar/src/Composer/Package/Version/VersionGuesser.php(84): Composer\Package\Version\VersionGuesser->guessGitVersion()
+#7 phar:///home/techleadersnetwo/composer.phar/src/Composer/Package/Loader/RootPackageLoader.php(98): Composer\Package\Version\VersionGuesser->guessVersion()
+#8 phar:///home/techleadersnetwo/composer.phar/src/Composer/Factory.php(394): Composer\Package\Loader\RootPackageLoader->load()
+#9 phar:///home/techleadersnetwo/composer.phar/src/Composer/Factory.php(631): Composer\Factory->createComposer()
+#10 phar:///home/techleadersnetwo/composer.phar/src/Composer/Console/Application.php(629): Composer\Factory::create()
+#11 phar:///home/techleadersnetwo/composer.phar/src/Composer/Console/Application.php(538): Composer\Console\Application->getComposer()
+#12 phar:///home/techleadersnetwo/composer.phar/src/Composer/Console/Application.php(485): Composer\Console\Application->hintCommonErrors()
+#13 phar:///home/techleadersnetwo/composer.phar/vendor/symfony/console/Application.php(171): Composer\Console\Application->doRun()
+#14 phar:///home/techleadersnetwo/composer.phar/src/Composer/Console/Application.php(141): Symfony\Component\Console\Application->run()
+#15 phar:///home/techleadersnetwo/composer.phar/bin/composer(112): Composer\Console\Application->run()
+#16 /home/techleadersnetwo/composer.phar(29): require('phar:///home/te...')
+#17 {main}
+  thrown in phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php on line 1346
+[26-Nov-2026 14:46:23 Asia/Kolkata] PHP Fatal error:  Uncaught Error: Call to undefined function Symfony\Component\Process\proc_get_status() in phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php:1346
+Stack trace:
+#0 phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php(869): Symfony\Component\Process\Process->updateStatus()
+#1 phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php(921): Symfony\Component\Process\Process->isRunning()
+#2 phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php(219): Symfony\Component\Process\Process->stop()
+#3 [internal function]: Symfony\Component\Process\Process->__destruct()
+#4 {main}
+  thrown in phar:///home/techleadersnetwo/composer.phar/vendor/symfony/process/Process.php on line 1346

@@ -30,10 +30,22 @@
         --mi-shadow: 0 2px 10px rgba(23, 32, 51, 0.04);
     }
 
+    .mi-page,
+    .mi-page *,
+    .mi-page *::before,
+    .mi-page *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
     .mi-page {
         min-height: 100vh;
+        min-height: 100dvh;
         background: var(--mi-bg);
         padding: 28px 0 60px;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
     }
 
     .mi-container {
@@ -97,6 +109,10 @@
         grid-template-columns: minmax(0, 1fr) 300px;
         gap: 22px;
         align-items: start;
+    }
+
+    .mi-layout > * {
+        min-width: 0;
     }
 
     /* =========================
@@ -261,16 +277,21 @@
     }
 
     .mi-form-control {
+        display: block;
         width: 100%;
-        box-sizing: border-box;
+        max-width: 100%;
+        min-height: 44px;
         padding: 12px 13px;
         border: 1px solid var(--mi-border);
         border-radius: 10px;
-        background: #FBFCFE;
+        background-color: #FBFCFE;
         color: var(--mi-text);
+        font-family: inherit;
         font-size: 13px;
         outline: none;
         transition: .2s ease;
+        -webkit-appearance: none;
+        -moz-appearance: none;
         appearance: none;
     }
 
@@ -279,6 +300,19 @@
         background-repeat: no-repeat;
         background-position: right 14px center;
         padding-right: 36px;
+        text-overflow: ellipsis;
+    }
+
+    /* iOS datetime-local fixes (height + alignment) */
+    input[type="datetime-local"].mi-form-control {
+        min-height: 44px;
+        line-height: 1.4;
+    }
+
+    input[type="datetime-local"].mi-form-control::-webkit-date-and-time-value {
+        text-align: left;
+        min-height: 1.4em;
+        margin: 0;
     }
 
     .mi-form-control::placeholder {
@@ -291,8 +325,12 @@
 
     .mi-form-control:focus {
         border-color: var(--mi-primary);
-        background: #fff;
+        background-color: #fff;
         box-shadow: 0 0 0 3px rgba(51,118,242,.10);
+    }
+
+    .mi-form-control.is-error {
+        border-color: var(--mi-danger);
     }
 
     textarea.mi-form-control {
@@ -331,6 +369,7 @@
     .focus-dropdown summary {
         list-style: none;
         cursor: pointer;
+        outline: none;
     }
 
     .focus-dropdown summary::-webkit-details-marker {
@@ -343,7 +382,7 @@
         justify-content: space-between;
         gap: 10px;
         width: 100%;
-        box-sizing: border-box;
+        min-height: 44px;
         padding: 12px 13px;
         border: 1px solid var(--mi-border);
         border-radius: 10px;
@@ -365,6 +404,7 @@
 
     .focus-dropdown-trigger-label {
         color: #A8B0BF;
+        min-width: 0;
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -400,6 +440,8 @@
         padding: 8px;
         max-height: 260px;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
     }
 
     .focus-row {
@@ -410,6 +452,7 @@
         border-radius: 9px;
         cursor: pointer;
         transition: .15s ease;
+        margin-bottom: 0;
     }
 
     .focus-row:hover {
@@ -492,6 +535,10 @@
         cursor: pointer;
         transition: .2s ease;
         border: 1px solid transparent;
+        font-family: inherit;
+        min-height: 44px;
+        -webkit-appearance: none;
+        appearance: none;
     }
 
     .mi-btn-submit {
@@ -579,6 +626,7 @@
        RESPONSIVE
     ========================= */
 
+    /* Tablet */
     @media (max-width: 980px) {
 
         .mi-layout {
@@ -590,43 +638,143 @@
         }
     }
 
+    /* Phones + iOS zoom fix:
+       iOS Safari zooms the page when a focused field has a
+       font-size below 16px, so fields use 16px on small screens. */
+    @media (max-width: 768px) {
+
+        .mi-form-control,
+        select.mi-form-control,
+        textarea.mi-form-control,
+        input[type="datetime-local"].mi-form-control,
+        .focus-dropdown-trigger {
+            font-size: 16px;
+        }
+
+        .mi-form-control {
+            min-height: 48px;
+        }
+
+        .focus-dropdown-trigger {
+            min-height: 48px;
+        }
+
+        .focus-row {
+            padding: 12px 10px;
+        }
+
+        .focus-row-label {
+            font-size: 14px;
+        }
+
+        .mi-page {
+            padding: 20px 0 40px;
+        }
+    }
+
     @media (max-width: 650px) {
+
+        .mi-container {
+            width: calc(100% - 28px);
+        }
 
         .mi-page-header {
             flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .mi-page-heading {
+            font-size: 22px;
+        }
+
+        .mi-back-btn {
+            align-self: flex-start;
+            min-height: 40px;
+        }
+
+        .mi-layout {
+            gap: 18px;
         }
 
         .mi-checklist {
-            gap: 12px 18px;
-        }
-
-        .focus-grid {
-            grid-template-columns: repeat(2, 1fr);
+            gap: 10px 16px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
         }
 
         .mi-form-card {
             padding: 18px;
+            border-radius: 16px;
+        }
+
+        .mi-section-header {
+            margin-bottom: 14px;
+        }
+
+        .mi-callout {
+            margin-bottom: 20px;
+        }
+
+        .mi-form-group {
+            margin-bottom: 20px;
+        }
+
+        .mi-divider {
+            margin: 22px 0;
+        }
+
+        .focus-dropdown-panel {
+            max-height: 240px;
         }
 
         .mi-form-footer {
             flex-direction: column-reverse;
             align-items: stretch;
+            margin-top: 22px;
+            padding-top: 18px;
         }
 
         .mi-btn-submit,
         .mi-btn-cancel {
             width: 100%;
+            min-height: 48px;
+            font-size: 14px;
+        }
+
+        .mi-tips-card {
+            padding: 18px;
+            border-radius: 16px;
         }
     }
 
+    /* Small phones */
     @media (max-width: 420px) {
 
-        .focus-option label {
-            aspect-ratio: auto;
-            flex-direction: row;
-            justify-content: flex-start;
-            text-align: left;
-            padding: 10px 12px;
+        .mi-container {
+            width: calc(100% - 24px);
+        }
+
+        .mi-form-card {
+            padding: 16px;
+        }
+
+        .mi-page-heading {
+            font-size: 20px;
+        }
+
+        .mi-page-subheading {
+            font-size: 13px;
+        }
+
+        .mi-section-icon {
+            width: 38px;
+            height: 38px;
+        }
+
+        .mi-checklist-item {
+            font-size: 12px;
         }
     }
 </style>
@@ -787,6 +935,7 @@
                                 class="mi-form-control @error('topic') is-error @enderror"
                                 value="{{ old('topic') }}"
                                 placeholder="e.g. Frontend Developer Interview"
+                                autocomplete="off"
                                 required
                             >
 
@@ -1013,15 +1162,28 @@
             checked.forEach(function (cb) {
                 const chip = document.createElement('span');
                 chip.className = 'focus-chip';
-                chip.innerHTML = '<i class="fa-solid fa-check"></i>' + cb.dataset.label;
+
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-check';
+
+                chip.appendChild(icon);
+                chip.appendChild(document.createTextNode(cb.dataset.label));
                 chipsWrap.appendChild(chip);
             });
         }
 
         checkboxes.forEach(cb => cb.addEventListener('change', refresh));
 
+        // Close when tapping/clicking outside (works for touch too)
         document.addEventListener('click', function (event) {
             if (dropdown.open && !dropdown.contains(event.target)) {
+                dropdown.open = false;
+            }
+        });
+
+        // Close with Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && dropdown.open) {
                 dropdown.open = false;
             }
         });

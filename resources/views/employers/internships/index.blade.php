@@ -1,472 +1,2033 @@
 @extends('layouts.app')
 
+@section('title', 'My Internships')
+
 @section('content')
 
 <style>
-    /* ============================================================
-       INTERNSHIPS PAGE (styled to match Job Posts page)
-    ============================================================ */
-
     :root {
-        --blue: #3376f2;
-        --blue-dark: #245fd0;
-        --blue-light: #eef4ff;
-        --text: #172033;
-        --muted: #7b8498;
-        --border: #e8edf5;
-        --bg: #f8fafc;
+        --job-blue: #3376F2;
+        --job-blue-dark: #245fd0;
+        --job-blue-light: #eef4ff;
+        --job-text: #172033;
+        --job-muted: #64748b;
+        --job-border: #e2e8f0;
+        --job-bg: #f8fafc;
+
+        /* Typography */
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+        --fs-xs: 12px;
+        --fs-sm: 13px;
+        --fs-base: 14px;
+        --fs-md: 16px;
+        --fs-lg: 18px;
+        --fs-xl: 22px;
+        --fs-hero: 44px;
+
+        --fw-regular: 400;
+        --fw-medium: 500;
+        --fw-semibold: 600;
+        --fw-bold: 700;
     }
 
-    .internship-posts-page {
-        font-family:
-            Inter,
-            Poppins,
-            ui-sans-serif,
-            system-ui,
-            -apple-system,
-            BlinkMacSystemFont,
-            "Segoe UI",
-            sans-serif;
+    * {
+        box-sizing: border-box;
     }
 
-
-    /* ============================================================
-       INTERNSHIP CARD
-    ============================================================ */
-
-    .internship-card {
-        position: relative;
-        z-index: 1;
-        border: 1px solid #e8edf5 !important;
-        border-radius: 17px !important;
-        padding: 21px 22px !important;
-        margin-bottom: 16px !important;
-        background: #fff;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, .025) !important;
-        transition:
-            transform .18s ease,
-            box-shadow .18s ease,
-            border-color .18s ease;
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
     }
 
-    .internship-card:hover {
-        transform: translateY(-1px);
-        border-color: #d5e1f7 !important;
-        box-shadow:
-            0 8px 22px rgba(37, 99, 235, .065) !important;
+    .internships-page {
+        background: #f8fafc;
+        min-height: 100vh;
+        color: var(--job-text);
+        width: 100%;
+        overflow-x: hidden;
+        font-family: var(--font-sans);
+        font-size: var(--fs-base);
+        line-height: 1.6;
+        font-weight: var(--fw-regular);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
     }
 
-    .internship-card.menu-active {
-        z-index: 50 !important;
+    .internships-page *,
+    .internships-page button,
+    .internships-page input,
+    .internships-page select,
+    .internships-page textarea {
+        font-family: var(--font-sans);
     }
 
-    .internship-card-inner {
-        display: flex;
-        align-items: flex-start;
-        gap: 16px !important;
+    .internships-page h1,
+    .internships-page h2,
+    .internships-page h3,
+    .internships-page p {
+        margin-top: 0;
     }
 
+    /* =========================================================
+       HERO
+    ========================================================= */
 
-    /* ============================================================
-       INTERNSHIP TYPE ICON
-    ============================================================ */
-
-    .internship-type-icon {
-        position: relative;
-        width: 55px !important;
-        height: 55px !important;
-        min-width: 55px;
-        border-radius: 14px !important;
+    .internships-hero {
+        background: linear-gradient(180deg, #f5f8ff 0%, #f5f8ff 55%, #ffffff 100%);
+        border-bottom: 1px solid #eef2f7;
         overflow: hidden;
-        background: #eef4ff;
-        border: 1px solid #e7ecf4;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #3376f2;
-        font-weight: 700;
-        font-size: 19px;
-        box-shadow: 0 3px 9px rgba(15, 23, 42, .035);
     }
 
+    .hero-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 56px 24px 52px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        align-items: center;
+    }
 
-    /* ============================================================
-       INTERNSHIP CONTENT
-    ============================================================ */
-
-    .internship-content {
-        flex: 1;
+    .hero-left {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
         min-width: 0;
     }
 
-    .internship-top-row {
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(219, 234, 254, .75);
+        color: #1d4ed8;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: var(--fs-xs);
+        font-weight: var(--fw-bold);
+        line-height: 1;
+        letter-spacing: .06em;
+        margin-bottom: 20px;
+    }
+
+    .hero-badge svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .hero-title {
+        margin: 0 0 18px;
+        max-width: 540px;
+        font-size: var(--fs-hero);
+        line-height: 1.15;
+        letter-spacing: -.03em;
+        font-weight: var(--fw-bold);
+        color: #0f172a;
+    }
+
+    .hero-title span {
+        display: block;
+        color: #2563eb;
+    }
+
+    .hero-description {
+        max-width: 480px;
+        margin: 0 0 28px;
+        color: #64748b;
+        font-size: var(--fs-md);
+        line-height: 1.7;
+    }
+
+    .hero-buttons {
         display: flex;
-        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .hero-primary-btn,
+    .hero-secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-semibold);
+        line-height: 1;
+        transition: .2s ease;
+    }
+
+    .hero-primary-btn {
+        color: #fff;
+        background: #2563eb;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, .18);
+    }
+
+    .hero-primary-btn:hover {
+        background: #1d4ed8;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .hero-secondary-btn {
+        color: #475569;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+    }
+
+    .hero-secondary-btn:hover {
+        color: #2563eb;
+        border-color: #93c5fd;
+    }
+
+    .hero-image-wrap {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        max-width: 540px;
+        margin-left: auto;
+        min-height: 300px;
+        min-width: 0;
+    }
+
+    .hero-image {
+        width: 100%;
+        max-width: 440px;
+        height: auto;
+        object-fit: contain;
+        border-radius: 16px;
+        filter: drop-shadow(0 18px 35px rgba(51, 118, 242, .10));
+    }
+
+    .floating-card {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px 14px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .10);
+        border: 1px solid #f1f5f9;
+    }
+
+    .floating-card-one {
+        top: 12px;
+        left: 0;
+    }
+
+    .floating-card-two {
+        top: 96px;
+        right: 0;
+    }
+
+    .floating-card-three {
+        bottom: 15px;
+        left: -5px;
+    }
+
+    .floating-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--fs-base);
+        flex-shrink: 0;
+    }
+
+    .floating-icon-blue {
+        background: #eaf2ff;
+        color: #2563eb;
+    }
+
+    .floating-icon-purple {
+        background: #f3e8ff;
+        color: #7c3aed;
+    }
+
+    .floating-icon-green {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .floating-title {
+        margin: 0;
+        color: #1e293b;
+        font-size: var(--fs-sm);
+        line-height: 1.3;
+        font-weight: var(--fw-semibold);
+    }
+
+    .floating-subtitle {
+        margin: 2px 0 0;
+        color: #94a3b8;
+        font-size: var(--fs-xs);
+        line-height: 1.3;
+    }
+
+    /* =========================================================
+       MAIN
+    ========================================================= */
+
+    .internships-container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 36px 24px 64px;
+    }
+
+    .internships-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 350px;
+        gap: 28px;
+        align-items: start;
+    }
+
+    .internships-main {
+        min-width: 0;
+    }
+
+    #internship-list {
+        scroll-margin-top: 20px;
+    }
+
+    /* =========================================================
+       SUCCESS BANNER
+    ========================================================= */
+
+    .internships-success {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #ecfdf5;
+        border: 1px solid #d1fae5;
+        color: #047857;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-medium);
+        line-height: 1.5;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 22px;
+    }
+
+    /* =========================================================
+       LIST HEADER
+    ========================================================= */
+
+    .internships-list-header {
+        position: relative;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 22px;
+    }
+
+    .internships-list-header > div {
+        text-align: center;
+    }
+
+    .internships-list-title {
+        margin: 0;
+        color: #0f172a;
+        font-size: var(--fs-xl);
+        line-height: 1.3;
+        font-weight: var(--fw-bold);
+        letter-spacing: -.015em;
+    }
+
+    .internships-list-subtitle {
+        margin: 6px 0 0;
+        color: #94a3b8;
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+    }
+
+    .internships-count {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: #eef4ff;
+        border: 1px solid #dbeafe;
+        color: #2563eb;
+        font-size: var(--fs-sm);
+        font-weight: var(--fw-bold);
+    }
+
+    /* =========================================================
+       SEARCH
+    ========================================================= */
+
+    .internships-search-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .03);
+    }
+
+    .internships-search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 170px auto auto;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .internships-search-input-wrap {
+        position: relative;
+        min-width: 0;
+    }
+
+    .internships-search-input-wrap i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: var(--fs-base);
+        pointer-events: none;
+    }
+
+    .internships-search-input,
+    .internships-search-select {
+        width: 100%;
+        height: 42px;
+        border: 1px solid #dbe3ee;
+        border-radius: 10px;
+        background-color: #fff;
+        color: #172033;
+        font-family: inherit;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-regular);
+        outline: none;
+        transition: .2s ease;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .internships-search-input {
+        padding: 0 12px 0 38px;
+    }
+
+    .internships-search-input::placeholder {
+        color: #94a3b8;
+        opacity: 1;
+    }
+
+    .internships-search-select {
+        padding: 0 32px 0 12px;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        text-overflow: ellipsis;
+    }
+
+    .internships-search-input:focus,
+    .internships-search-select:focus {
+        border-color: #3376f2;
+        box-shadow: 0 0 0 3px rgba(51, 118, 242, .12);
+    }
+
+    .internships-search-btn,
+    .internships-clear-btn {
+        height: 42px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-semibold);
+        font-family: inherit;
+        transition: .2s ease;
+        white-space: nowrap;
+    }
+
+    .internships-search-btn {
+        padding: 0 20px;
+        border: 0;
+        background: #3376f2;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .internships-search-btn:hover {
+        background: #245fd0;
+    }
+
+    .internships-clear-btn {
+        padding: 0 16px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #64748b;
+        text-decoration: none;
+    }
+
+    .internships-clear-btn:hover {
+        background: #f8fafc;
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .internships-search-result {
+        margin-top: 10px;
+        padding: 0 4px;
+        color: #94a3b8;
+        font-size: var(--fs-sm);
+        overflow-wrap: anywhere;
+    }
+
+    .internships-search-result strong {
+        color: #64748b;
+        font-weight: var(--fw-semibold);
+    }
+
+    /* =========================================================
+       ACTIVE FILTER BADGE
+    ========================================================= */
+
+    .active-filter-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #eef4ff;
+        color: #2563eb;
+        font-size: var(--fs-xs);
+        line-height: 1;
+        font-weight: var(--fw-semibold);
+    }
+
+    /* =========================================================
+       INTERNSHIP CARD
+    ========================================================= */
+
+    .employer-internship-card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border: 1px solid #dfe6ef;
+        border-radius: 16px;
+        margin-bottom: 16px;
+        overflow: visible;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    /* The card whose menu is open sits above every other card */
+    .employer-internship-card.menu-open {
+        z-index: 1000 !important;
+    }
+
+    .employer-internship-card:hover {
+        border-color: #cbd9ee;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, .06);
+    }
+
+    .employer-internship-card-inner {
+        padding: 22px 24px 20px;
+    }
+
+    .internship-card-top {
+        position: relative;
+        display: flex;
         justify-content: space-between;
-        gap: 12px !important;
+        gap: 16px;
+    }
+
+    .internship-main-info {
+        min-width: 0;
+        flex: 1;
     }
 
     .internship-title-row {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding-right: 52px;
     }
 
-    .internship-title {
-        font-size: 16.5px !important;
-        line-height: 1.35 !important;
-        font-weight: 700;
-        color: #172033;
-        letter-spacing: -.01em;
+    .internship-card-title {
         margin: 0;
+        color: #111827;
+        font-size: var(--fs-lg);
+        line-height: 1.35;
+        font-weight: var(--fw-bold);
+        letter-spacing: -.01em;
+        word-break: break-word;
     }
 
-    .internship-type-tag {
-        margin-top: 3px !important;
-        display: inline-block;
-        font-size: 12.5px !important;
-        line-height: 1.4;
-        font-weight: 600;
-        color: #3376f2;
-    }
+    /* =========================================================
+       INTERNSHIP TYPE
+    ========================================================= */
 
-
-    /* ============================================================
-       ACTION AREA
-    ============================================================ */
-
-    .internship-actions {
-        display: flex;
-        align-items: flex-start !important;
-        gap: 10px !important;
-        flex-shrink: 0;
-    }
-
-    .internship-posted-info {
-        text-align: right;
-    }
-
-    .posted-text {
-        font-size: 11px !important;
-        color: #9aa3b2;
-        font-weight: 500;
-        line-height: 1.4;
-        white-space: nowrap;
-    }
-
-    .status-badge {
-        display: inline-block;
-        margin-top: 4px;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 10px !important;
-        line-height: 1.4;
-        font-weight: 600;
-    }
-
-    .status-active {
-        background: #ecfdf5;
-        color: #059669;
-    }
-
-    .status-inactive {
-        background: #f1f5f9;
-        color: #64748b;
-    }
-
-
-    /* ============================================================
-       3 DOT MENU
-    ============================================================ */
-
-    .internship-menu {
-        position: relative;
-        z-index: 60;
-    }
-
-    .internship-menu > summary {
-        width: 34px !important;
-        height: 34px !important;
-        list-style: none;
-        border: 1px solid #e6ebf3;
-        border-radius: 8px;
-        color: #94a0b2;
-        background: #fff;
-        display: flex;
+    .internship-type {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        cursor: pointer;
-        transition: all .16s ease;
+        min-height: 26px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-size: var(--fs-xs);
+        line-height: 1;
+        font-weight: var(--fw-semibold);
+        white-space: nowrap;
+        border: 1px solid transparent;
     }
 
-    .internship-menu > summary::-webkit-details-marker {
-        display: none;
+    .internship-type-paid {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
     }
 
-    .internship-menu > summary::marker {
-        display: none;
+    .internship-type-unpaid {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
     }
 
-    .internship-menu > summary:hover {
-        color: #3376f2;
-        border-color: #c9dafa;
-        background: #f8fbff;
+    .internship-type-summer {
+        background: #fff7ed;
+        color: #c2410c;
+        border-color: #fed7aa;
     }
 
-    .internship-menu[open] > summary {
+    .internship-type-winter {
+        background: #f5f3ff;
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .internship-type-full_time {
+        background: #eaf2ff;
         color: #2563eb;
-        border-color: #93c5fd;
-        background: #f8fbff;
+        border-color: #bfdbfe;
     }
 
-    .internship-menu-panel {
-        position: absolute;
-        right: 0;
-        top: 100%;
-        z-index: 100;
-        min-width: 180px !important;
-        margin-top: 7px;
-        padding: 5px !important;
-        background: #fff;
-        border: 1px solid #e7ebf3 !important;
-        border-radius: 11px !important;
-        box-shadow: 0 15px 32px rgba(15, 23, 42, .11) !important;
-        animation: internshipMenuIn .14s ease-out;
-        transform-origin: top right;
+    .internship-type-part_time {
+        background: #fdf4ff;
+        color: #a21caf;
+        border-color: #f5d0fe;
     }
 
-    @keyframes internshipMenuIn {
-        from {
-            opacity: 0;
-            transform: scale(.97) translateY(-4px);
-        }
-
-        to {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-        }
+    .internship-type-default {
+        background: #eaf2ff;
+        color: #2563eb;
+        border-color: #bfdbfe;
     }
 
-    .internship-menu-panel a,
-    .internship-menu-panel button {
-        border-radius: 8px;
-    }
+    /* =========================================================
+       COMPANY / LOCATION
+    ========================================================= */
 
-
-    /* ============================================================
-       INTERNSHIP META
-    ============================================================ */
-
-    .internship-meta {
+    .internship-company-location {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 14px !important;
-        margin-top: 11px !important;
+        flex-wrap: wrap;
+        gap: 8px;
+        color: #64748b;
+        font-size: var(--fs-base);
+        margin-bottom: 10px;
+    }
+
+    .internship-company-location i {
+        color: #64748b;
+        font-size: var(--fs-base);
+    }
+
+    .internship-company-name {
+        font-weight: var(--fw-semibold);
+        color: #475569;
+        overflow-wrap: anywhere;
+    }
+
+    .startup-internship-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        margin-left: 2px;
+        border-radius: 999px;
+        background: #eef4ff;
+        color: #2563eb;
+        border: 1px solid #dbeafe;
+        font-size: var(--fs-xs);
+        line-height: 1;
+        font-weight: var(--fw-semibold);
+    }
+
+    .startup-internship-badge i {
+        color: #2563eb;
+        font-size: var(--fs-xs);
+    }
+
+    .internship-separator {
+        color: #cbd5e1;
+    }
+
+    .internship-location {
+        color: #64748b;
+        font-weight: var(--fw-medium);
+        overflow-wrap: anywhere;
+    }
+
+    .internship-meta-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        color: #64748b;
+        font-size: var(--fs-sm);
     }
 
     .internship-meta-item {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 12.5px !important;
-        color: #7b8498;
+    }
+
+    .internship-meta-item i {
+        color: #94a3b8;
+        font-size: var(--fs-sm);
+    }
+
+    /* =========================================================
+       THREE DOT MENU
+    ========================================================= */
+
+    .internship-menu-wrap {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 50;
+    }
+
+    .internship-menu-toggle {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        border: 1px solid #bfdbfe;
+        background: #eef6ff;
+        color: #2563eb;
+        cursor: pointer;
+        font-size: var(--fs-lg);
+        transition: .2s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .internship-menu-toggle:hover,
+    .internship-menu-toggle:focus {
+        background: #dbeafe;
+        border-color: #60a5fa;
+        color: #1d4ed8;
+        outline: none;
+        transform: translateY(-1px);
+    }
+
+    .internship-menu {
+        position: absolute;
+        top: 48px;
+        right: 0;
+        width: 230px;
+        max-width: calc(100vw - 40px);
+        padding: 8px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, .13);
+        display: none;
+        z-index: 100;
+    }
+
+    .internship-menu.show {
+        display: block;
+    }
+
+    .internship-menu-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #475569;
+        text-decoration: none;
+        font-family: inherit;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-medium);
+        cursor: pointer;
+        text-align: left;
+        transition: .15s ease;
+    }
+
+    .internship-menu-item:hover {
+        background: #f8fafc;
+        color: #2563eb;
+    }
+
+    .internship-menu-item i {
+        width: 18px;
+        color: #64748b;
+        font-size: var(--fs-md);
+    }
+
+    .internship-menu-item:hover i {
+        color: #2563eb;
+    }
+
+    .internship-menu-divider {
+        height: 1px;
+        background: #eef2f7;
+        margin: 6px 2px;
+    }
+
+    .internship-menu-item.danger,
+    .internship-menu-item.danger i {
+        color: #dc2626;
+    }
+
+    .internship-menu-item.danger:hover {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    /* =========================================================
+       INTERNSHIP STATS
+    ========================================================= */
+
+    .internship-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .internship-stat {
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #f8fafc;
+        min-width: 0;
+    }
+
+    .internship-stat > div {
+        min-width: 0;
+    }
+
+    .internship-stat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: var(--fs-md);
+    }
+
+    .internship-stat-blue .internship-stat-icon {
+        background: #eaf2ff;
+        color: #2563eb;
+    }
+
+    .internship-stat-green .internship-stat-icon {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .internship-stat-orange .internship-stat-icon {
+        background: #fff7ed;
+        color: #ea580c;
+    }
+
+    .internship-stat-number {
+        display: block;
+        color: #172033;
+        font-size: var(--fs-lg);
+        line-height: 1.1;
+        font-weight: var(--fw-bold);
+        overflow-wrap: anywhere;
+    }
+
+    .internship-stat-label {
+        display: block;
+        margin-top: 4px;
+        color: #94a3b8;
+        font-size: var(--fs-xs);
+        line-height: 1.2;
+    }
+
+    /* =========================================================
+       CARD FOOTER
+    ========================================================= */
+
+    .internship-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 18px;
+    }
+
+    .internship-status-area {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .internship-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: var(--fs-xs);
+        line-height: 1;
+        font-weight: var(--fw-semibold);
+    }
+
+    .internship-status-active {
+        color: #047857;
+        background: #ecfdf5;
+    }
+
+    .internship-status-closed {
+        color: #64748b;
+        background: #f1f5f9;
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .internship-posted-time {
+        color: #94a3b8;
+        font-size: var(--fs-sm);
+    }
+
+    .internship-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .internship-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 0 16px;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: var(--fs-sm);
+        font-weight: var(--fw-semibold);
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .18s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .internship-view-btn {
+        color: #2563eb;
+        background: #eef4ff;
+        border: 1px solid #dbeafe;
+    }
+
+    .internship-view-btn:hover {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .internship-modules-btn {
+        color: #6d28d9;
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+    }
+
+    .internship-modules-btn:hover {
+        background: #ede9fe;
+        border-color: #c4b5fd;
+        color: #5b21b6;
+    }
+
+    .internship-applications-btn {
+        color: #fff;
+        background: #2563eb;
+        border: 1px solid #2563eb;
+    }
+
+    .internship-applications-btn:hover {
+        background: #1d4ed8;
+        color: #fff;
+    }
+
+    /* =========================================================
+       EMPTY
+    ========================================================= */
+
+    .internships-empty {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 56px 24px;
+        text-align: center;
+    }
+
+    .internships-empty-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        background: #eef4ff;
+        color: #3376f2;
+        font-size: 24px;
+    }
+
+    .internships-empty h3 {
+        margin: 0 0 8px;
+        font-size: var(--fs-xl);
+        line-height: 1.3;
+        font-weight: var(--fw-bold);
+        color: #172033;
+    }
+
+    .internships-empty p {
+        margin: 0 auto 22px;
+        max-width: 420px;
+        color: #94a3b8;
+        font-size: var(--fs-base);
+        line-height: 1.7;
+    }
+
+    .internships-primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 22px;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #fff;
+        text-decoration: none;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-semibold);
+    }
+
+    .internships-primary-btn:hover {
+        background: #1d4ed8;
+        color: #fff;
+    }
+
+    /* =========================================================
+       PAGINATION
+    ========================================================= */
+
+    .internships-pagination {
+        margin-top: 22px;
+    }
+
+    .internships-pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 14px 18px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .03);
+    }
+
+    .internships-pager-info {
+        margin: 0;
+        color: #64748b;
+        font-size: var(--fs-base);
+    }
+
+    .internships-pager-info strong {
+        color: #172033;
+        font-weight: var(--fw-bold);
+    }
+
+    .internships-pager-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .internships-page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 38px;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #64748b;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-semibold);
+        text-decoration: none;
+        transition: .18s ease;
+    }
+
+    a.internships-page-link:hover {
+        background: #eef4ff;
+        border-color: #bfdbfe;
+        color: #2563eb;
+    }
+
+    a.internships-page-link:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+    }
+
+    .internships-page-link.is-active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, .28);
+    }
+
+    .internships-page-link.is-disabled {
+        opacity: .45;
+        cursor: not-allowed;
+        background: #f8fafc;
+    }
+
+    .internships-page-link.is-dots {
+        border-color: transparent;
+        background: transparent;
+        min-width: 24px;
+        padding: 0 4px;
+    }
+
+    /* =========================================================
+       SIDEBAR
+    ========================================================= */
+
+    .internships-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+
+    .sidebar-cta {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #3376f2 0%, #5366df 100%);
+        border-radius: 18px;
+        padding: 28px;
+        color: #fff;
+        min-height: 190px;
+    }
+
+    .sidebar-cta::before {
+        content: "";
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        right: -35px;
+        bottom: -55px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.10);
+    }
+
+    .sidebar-cta::after {
+        content: "";
+        position: absolute;
+        width: 95px;
+        height: 95px;
+        right: -20px;
+        top: 20px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.08);
+    }
+
+    .sidebar-cta-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .sidebar-cta h3 {
+        margin: 0 0 8px;
+        font-size: var(--fs-xl);
+        line-height: 1.3;
+        font-weight: var(--fw-bold);
+        color: #fff;
+    }
+
+    .sidebar-cta p {
+        margin: 0 0 20px;
+        max-width: 250px;
+        font-size: var(--fs-base);
+        line-height: 1.65;
+        color: rgba(255,255,255,.88);
+    }
+
+    .sidebar-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        background: #fff;
+        color: #2563eb;
+        border-radius: 10px;
+        padding: 0 18px;
+        text-decoration: none;
+        font-size: var(--fs-sm);
+        font-weight: var(--fw-bold);
+    }
+
+    .sidebar-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+    }
+
+    .sidebar-card-title {
+        margin: 0 0 18px;
+        color: #172033;
+        font-size: var(--fs-lg);
+        line-height: 1.3;
+        font-weight: var(--fw-bold);
+    }
+
+    .sidebar-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .sidebar-list-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: #64748b;
+        font-size: var(--fs-base);
         line-height: 1.5;
     }
 
-    .internship-meta-item svg {
-        width: 14px !important;
-        height: 14px !important;
-        color: #9aa4b3;
+    .sidebar-check {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #10b981;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .sidebar-overview {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .sidebar-overview-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sidebar-overview-label {
+        color: #64748b;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-medium);
+    }
+
+    .sidebar-overview-value {
+        color: #172033;
+        font-size: var(--fs-md);
+        font-weight: var(--fw-bold);
+    }
+
+    /* =========================================================
+       MODAL
+    ========================================================= */
+
+    .internship-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        font-family: var(--font-sans);
+    }
+
+    .internship-modal.is-open {
+        display: flex;
+    }
+
+    .internship-modal-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, .58);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+
+    .internship-modal-card {
+        position: relative;
+        z-index: 2;
+        width: min(720px, 100%);
+        max-height: 88vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 30px 80px rgba(15, 23, 42, .24);
+        color: var(--job-text);
+        font-size: var(--fs-base);
+        line-height: 1.6;
+        animation: internshipModalIn .18s ease;
+    }
+
+    .internship-modal-card *,
+    .internship-modal-card button {
+        font-family: var(--font-sans);
+    }
+
+    @keyframes internshipModalIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px) scale(.98);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    body.internship-modal-open {
+        overflow: hidden;
+    }
+
+    .internship-modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #64748b;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 5;
+    }
+
+    .internship-modal-close:hover {
+        background: #f8fafc;
+        color: #ef4444;
+        border-color: #fecaca;
+    }
+
+    .internship-modal-header {
+        display: flex;
+        gap: 16px;
+        padding: 26px 60px 20px 26px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .internship-modal-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: #eaf2ff;
+        color: #3376f2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
         flex-shrink: 0;
     }
 
+    .internship-modal-header-content {
+        min-width: 0;
+    }
 
-    /* ============================================================
-       FILTER BAR
-    ============================================================ */
+    .internship-modal-title {
+        margin: 8px 0 6px;
+        color: #111827;
+        font-size: var(--fs-xl);
+        line-height: 1.3;
+        font-weight: var(--fw-bold);
+        letter-spacing: -.01em;
+        word-break: break-word;
+    }
 
-    .internship-filters {
+    .internship-modal-company {
+        margin: 0;
         display: flex;
-        gap: 10px;
-        margin-bottom: 20px;
+        align-items: center;
         flex-wrap: wrap;
+        gap: 6px;
+        color: #64748b;
+        font-size: var(--fs-base);
     }
 
-    .internship-filters input,
-    .internship-filters select {
-        border: 1px solid #e8edf5;
+    .internship-modal-company i {
+        margin-right: 0;
+    }
+
+    .internship-modal-body {
+        padding: 22px 26px 24px;
+    }
+
+    .internship-modal-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .internship-modal-meta {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid #eef2f7;
+        border-radius: 12px;
+        background: #f8fafc;
+        min-width: 0;
+    }
+
+    .internship-modal-meta > i {
+        color: #3376f2;
+        font-size: var(--fs-md);
+        width: 18px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .internship-modal-meta > div {
+        min-width: 0;
+    }
+
+    .internship-modal-meta-label {
+        display: block;
+        color: #94a3b8;
+        font-size: 11px;
+        line-height: 1.2;
+        font-weight: var(--fw-semibold);
+        text-transform: uppercase;
+        letter-spacing: .06em;
+    }
+
+    .internship-modal-meta-value {
+        display: block;
+        margin-top: 5px;
+        color: #172033;
+        font-size: var(--fs-base);
+        line-height: 1.45;
+        font-weight: var(--fw-semibold);
+        word-break: break-word;
+    }
+
+    .internship-modal-section {
+        margin-top: 24px;
+    }
+
+    .internship-modal-section-title {
+        margin: 0 0 10px;
+        color: #172033;
+        font-size: var(--fs-md);
+        line-height: 1.3;
+        font-weight: var(--fw-bold);
+    }
+
+    .internship-modal-description {
+        color: #64748b;
+        font-size: var(--fs-base);
+        line-height: 1.75;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .internship-modal-skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .internship-modal-skill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #eef4ff;
+        color: #2563eb;
+        font-size: var(--fs-xs);
+        line-height: 1.2;
+        font-weight: var(--fw-semibold);
+        border: 1px solid #dbeafe;
+    }
+
+    .internship-modal-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .internship-modal-stat {
+        padding: 14px;
+        border-radius: 12px;
+        background: #f8fafc;
+        text-align: center;
+        border: 1px solid #eef2f7;
+        min-width: 0;
+    }
+
+    .internship-modal-stat strong {
+        display: block;
+        color: #172033;
+        font-size: var(--fs-lg);
+        line-height: 1.1;
+        font-weight: var(--fw-bold);
+        overflow-wrap: anywhere;
+    }
+
+    .internship-modal-stat span {
+        display: block;
+        margin-top: 5px;
+        color: #94a3b8;
+        font-size: var(--fs-xs);
+    }
+
+    .internship-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 16px 26px 22px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .internship-modal-secondary,
+    .internship-modal-primary {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 0 18px;
         border-radius: 10px;
-        padding: 10px 14px;
-        font-size: 13px;
-        color: var(--text);
+        font-family: inherit;
+        font-size: var(--fs-base);
+        font-weight: var(--fw-semibold);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .internship-modal-secondary {
+        border: 1px solid #e2e8f0;
         background: #fff;
+        color: #64748b;
     }
 
-    .internship-filters input {
-        flex: 1;
-        min-width: 220px;
+    .internship-modal-secondary:hover {
+        background: #f8fafc;
+        color: #334155;
     }
 
-    .internship-filters input:focus,
-    .internship-filters select:focus {
-        outline: none;
-        border-color: #93c5fd;
-        box-shadow: 0 0 0 3px rgba(51, 118, 242, .10);
+    .internship-modal-primary {
+        border: 1px solid #2563eb;
+        background: #2563eb;
+        color: #fff;
     }
 
-
-    /* ============================================================
-       HERO
-    ============================================================ */
-
-    .hero-title {
-        letter-spacing: -.035em !important;
+    .internship-modal-primary:hover {
+        background: #1d4ed8;
+        color: #fff;
     }
 
-    .hero-buttons a {
-        box-shadow: 0 7px 18px rgba(37, 99, 235, .08);
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+
+    @media (max-width: 1080px) {
+
+        .internships-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .internships-sidebar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .sidebar-cta {
+            grid-column: 1 / -1;
+        }
     }
 
-    .hero-buttons a:first-child {
-        box-shadow: 0 9px 22px rgba(51, 118, 242, .20);
+    @media (max-width: 1000px) {
+
+        .internships-search-form {
+            grid-template-columns: minmax(0, 1fr) 160px auto auto;
+        }
     }
 
+    @media (max-width: 900px) {
 
-    /* ============================================================
-       SIDEBAR
-    ============================================================ */
-
-    .listing-sidebar-card {
-        border-color: #e8edf5 !important;
-        border-radius: 16px !important;
-        box-shadow: 0 3px 13px rgba(15, 23, 42, .03) !important;
-    }
-
-
-    /* ============================================================
-       EMPTY STATE
-    ============================================================ */
-
-    .empty-state {
-        border-color: #e8edf5 !important;
-        border-radius: 16px !important;
-    }
-
-
-    /* ============================================================
-       MOBILE
-    ============================================================ */
-
-    @media (max-width: 767px) {
-
-        .internship-card {
-            padding: 17px !important;
-            border-radius: 15px !important;
+        .hero-inner {
+            grid-template-columns: 1fr;
+            gap: 32px;
+            padding: 44px 24px 40px;
         }
 
-        .internship-card-inner {
-            gap: 12px !important;
+        .hero-image-wrap {
+            justify-content: center;
+            min-height: 250px;
+            margin: 0 auto;
         }
 
-        .internship-type-icon {
-            width: 49px !important;
-            height: 49px !important;
-            min-width: 49px !important;
-        }
-
-        .internship-top-row {
-            flex-direction: column;
-            align-items: stretch !important;
-            gap: 9px !important;
-        }
-
-        .internship-actions {
-            width: 100%;
-            justify-content: space-between;
-            align-items: center !important;
-        }
-
-        .internship-posted-info {
-            text-align: left !important;
-        }
-
-        .internship-menu {
-            margin-left: auto;
-        }
-
-        .internship-menu-panel {
-            right: 0;
-            width: 180px;
-        }
-
-        .internship-title {
-            font-size: 15.5px !important;
+        .hero-left {
+            align-items: center;
+            text-align: center;
         }
 
         .hero-title {
-            font-size: 34px !important;
+            max-width: 100%;
         }
-    }
 
-
-    @media (max-width: 575px) {
+        .hero-description {
+            text-align: center;
+            max-width: 520px;
+        }
 
         .hero-buttons {
-            width: 100%;
-        }
-
-        .hero-buttons a {
-            flex: 1;
             justify-content: center;
         }
 
-        .internship-meta {
-            gap: 9px !important;
+        .internships-search-form {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         }
 
-        .internship-menu-panel {
-            width: 175px;
+        .internships-search-input-wrap {
+            grid-column: 1 / -1;
+        }
+
+        .internships-search-btn,
+        .internships-clear-btn {
+            width: 100%;
         }
     }
 
+    /* iOS Safari zooms into any field whose font-size is under 16px.
+       Forcing 16px on phones/tablets stops the zoom-in on focus. */
+    @media (max-width: 991px) {
 
-    @media (max-width: 1023px) {
+        .internships-search-input,
+        .internships-search-select,
+        .internships-page input,
+        .internships-page select,
+        .internships-page textarea,
+        .internships-page input[type="text"],
+        .internships-page input[type="search"] {
+            font-size: 16px !important;
+        }
 
-        .internship-posts-page .hero-title {
-            font-size: 42px !important;
+        .internships-search-input,
+        .internships-search-select,
+        .internships-search-btn,
+        .internships-clear-btn {
+            height: 46px;
+        }
+
+        .internships-search-input {
+            padding-left: 38px;
+        }
+
+        .internships-search-input-wrap i {
+            left: 14px;
+            font-size: var(--fs-md);
+        }
+
+        .internships-search-card {
+            padding: 12px;
+        }
+    }
+
+    @media (max-width: 700px) {
+
+        .internships-container {
+            padding: 26px 16px 44px;
+        }
+
+        .hero-inner {
+            padding: 34px 18px 32px;
+        }
+
+        .hero-title {
+            font-size: 34px;
+        }
+
+        .internships-sidebar {
+            grid-template-columns: 1fr;
+        }
+
+        .internships-list-header {
+            padding: 0 48px;
+            min-height: 54px;
+        }
+
+        .internships-list-title {
+            font-size: 20px;
+        }
+
+        .employer-internship-card-inner {
+            padding: 18px;
+        }
+
+        /* Stats as a compact 3-column row instead of a tall stack */
+        .internship-stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .internship-stat {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .internship-card-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        /* Actions: 3 equal buttons in one row where they fit */
+        .internship-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            justify-content: stretch;
+        }
+
+        .internship-action-btn {
+            width: 100%;
+            min-height: 44px;
+            padding: 0 6px;
+        }
+
+        /* Bigger tap targets */
+        .internship-menu-toggle {
+            width: 44px;
+            height: 44px;
+        }
+
+        .internship-menu {
+            width: 240px;
+            top: 52px;
+        }
+
+        .internship-menu-item {
+            min-height: 46px;
+            padding: 10px 14px;
+        }
+
+        .sidebar-cta-btn {
+            min-height: 44px;
+            padding: 0 20px;
+            font-size: var(--fs-base);
+        }
+
+        .internships-primary-btn {
+            min-height: 46px;
+            padding: 0 22px;
+        }
+
+        .internships-empty {
+            padding: 40px 18px;
+        }
+
+        /* Modal */
+        .internship-modal-card {
+            max-height: 90vh;
+            max-height: 90dvh;
+        }
+
+        .internship-modal-close {
+            width: 40px;
+            height: 40px;
+            top: 12px;
+            right: 12px;
+        }
+
+        .internship-modal-secondary,
+        .internship-modal-primary {
+            min-height: 46px;
+        }
+
+        /* Pagination */
+        .internships-pager {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .internships-page-text {
+            display: none;
+        }
+
+        .internships-page-link {
+            min-width: 42px;
+            height: 42px;
+            padding: 0 8px;
+        }
+    }
+
+    @media (max-width: 575px) {
+
+        .hero-inner {
+            padding-top: 28px;
+            padding-bottom: 26px;
+            gap: 24px;
+        }
+
+        .hero-title {
+            font-size: 30px;
+        }
+
+        .hero-buttons {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .hero-primary-btn,
+        .hero-secondary-btn {
+            width: 100%;
+            min-height: 48px;
+            font-size: var(--fs-md);
+        }
+
+        .hero-image-wrap {
+            min-height: 210px;
+            overflow: hidden;
+        }
+
+        .hero-image {
+            max-width: 320px;
+        }
+
+        .internships-container {
+            padding-top: 22px;
+            padding-bottom: calc(40px + env(safe-area-inset-bottom));
+        }
+
+        /* Hide the 2nd + 3rd floating cards so nothing is cut off on narrow screens */
+        .floating-card-two,
+        .floating-card-three {
+            display: none;
+        }
+
+        .floating-card-one {
+            left: 4px;
+            top: 8px;
+            transform: none;
+        }
+
+        .internships-search-form {
+            grid-template-columns: 1fr;
+        }
+
+        .internships-search-input-wrap {
+            grid-column: auto;
+        }
+
+        .internships-search-btn,
+        .internships-clear-btn {
+            width: 100%;
+        }
+
+        .internship-modal {
+            padding: 10px;
+        }
+
+        .internship-modal-card {
+            max-height: 92vh;
+            max-height: 92dvh;
+            border-radius: 16px;
+        }
+
+        .internship-modal-header {
+            padding: 20px 56px 16px 18px;
+        }
+
+        .internship-modal-body {
+            padding: 18px;
+        }
+
+        .internship-modal-meta-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .internship-modal-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .internship-modal-footer {
+            padding: 14px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+            flex-direction: column;
+        }
+
+        .internship-modal-primary,
+        .internship-modal-secondary {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 450px) {
+
+        .employer-internship-card {
+            border-radius: 14px;
+        }
+
+        .employer-internship-card-inner {
+            padding: 16px;
+        }
+
+        .internship-card-title {
+            font-size: var(--fs-md);
+        }
+
+        /* Actions: stack vertically on very small screens */
+        .internship-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .internship-modal-title {
+            font-size: var(--fs-lg);
+        }
+
+        .sidebar-card {
+            padding: 20px;
+        }
+
+        .sidebar-cta {
+            padding: 22px;
+        }
+
+        .internships-list-header {
+            padding: 0 40px;
+        }
+    }
+
+    @media (max-width: 360px) {
+
+        .hero-title {
+            font-size: 27px;
+        }
+
+        .internship-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .internship-stat {
+            flex-direction: row;
+            align-items: center;
+        }
+    }
+
+    /* Touch devices: no sticky hover lift */
+    @media (hover: none) {
+        .hero-primary-btn:hover,
+        .internship-menu-toggle:hover,
+        .internship-menu-toggle:focus {
+            transform: none;
         }
     }
 </style>
 
-<div class="internship-posts-page bg-slate-50 min-h-screen">
 
-{{-- =========================================================
-    HERO SECTION
-========================================================== --}}
-
-<div
-    class="bg-gradient-to-b from-[#F5F8FF] via-[#F5F8FF] to-white border-b border-slate-100">
-
-    <div
-        class="max-w-6xl mx-auto px-6 py-11 md:py-13 grid md:grid-cols-2 gap-7 lg:gap-9 items-center">
+<div class="internships-page">
 
 
-        {{-- LEFT HERO CONTENT --}}
+{{-- =====================================================
+     HERO
+====================================================== --}}
 
-        <div class="flex flex-col items-start text-left">
+<section class="internships-hero">
 
-            <span
-                class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-100/70 px-3.5 py-1.5 rounded-full mb-4">
+    <div class="hero-inner">
 
-                <svg
-                    class="w-3.5 h-3.5"
-                    fill="currentColor"
-                    viewBox="0 0 24 24">
+        <div class="hero-left">
 
+            <span class="hero-badge">
+
+                <svg fill="currentColor" viewBox="0 0 24 24">
                     <path d="M13 2 3 14h7l-1 8 11-14h-7l0-6z"/>
-
                 </svg>
 
                 BUILD YOUR NEXT GENERATION
@@ -474,37 +2035,34 @@
             </span>
 
 
-            <h1
-                class="hero-title text-4xl sm:text-5xl font-bold text-slate-900 leading-[1.12] tracking-tight mb-4 max-w-lg">
+            <h1 class="hero-title">
 
                 Discover Talent,
 
-                <span class="text-blue-600 block">
-                    Post Your Internships
+                <span>
+                    Build Your Future
                 </span>
 
             </h1>
 
 
-            <p
-                class="text-slate-500 text-base mb-6 max-w-md leading-relaxed">
+            <p class="hero-description">
 
-                Publish internship opportunities, review student applications,
-                and bring fresh talent into your company.
+                Post internships, connect with emerging talent, review applications,
+                create learning modules, assign practical tasks, and build a pipeline
+                of future hires with confidence.
 
             </p>
 
 
-            <div
-                class="hero-buttons flex flex-wrap items-center gap-3">
+            <div class="hero-buttons">
 
                 <a
                     href="{{ route('employer.internships.create') }}"
-                    class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-3 rounded-xl transition hover:-translate-y-0.5">
+                    class="hero-primary-btn"
+                >
 
-                    <span class="text-base leading-none">
-                        ＋
-                    </span>
+                    <i class="bi bi-plus-lg"></i>
 
                     Post an Internship
 
@@ -513,9 +2071,10 @@
 
                 <a
                     href="#internship-list"
-                    class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 text-sm font-semibold px-6 py-3 rounded-xl transition">
+                    class="hero-secondary-btn"
+                >
 
-                    Browse Internships
+                    View My Internships
 
                 </a>
 
@@ -524,95 +2083,53 @@
         </div>
 
 
-        {{-- RIGHT HERO IMAGE --}}
-
-        <div
-            class="relative flex justify-center md:justify-end">
+        <div class="hero-image-wrap">
 
             <img
-                src="{{ asset('assets/img/ppp.png') }}"
+                src="{{ asset('assets/img/ppp.webp') }}"
                 alt="Discover emerging talent"
-                class="w-full max-w-sm lg:max-w-[420px] h-auto rounded-xl object-contain drop-shadow-[0_18px_35px_rgba(51,118,242,0.10)]"
+                class="hero-image"
                 onerror="this.style.display='none'"
             >
 
 
-            {{-- VERIFIED STUDENTS --}}
+            <div class="floating-card floating-card-one">
 
-            <div
-                class="absolute top-4 left-0 md:-left-4 flex items-center gap-2 bg-white rounded-xl shadow-lg shadow-blue-900/10 px-3.5 py-2">
-
-                <span
-                    class="w-7 h-7 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 text-blue-600 text-sm">
-
-                    ✓
-
+                <span class="floating-icon floating-icon-blue">
+                    <i class="bi bi-check-lg"></i>
                 </span>
 
                 <div>
-
-                    <p class="text-xs font-semibold text-slate-800 leading-tight">
-                        Verified Students
-                    </p>
-
-                    <p class="text-[10px] text-slate-400 leading-tight">
-                        100% genuine profiles
-                    </p>
-
+                    <p class="floating-title">Verified Students</p>
+                    <p class="floating-subtitle">Genuine profiles</p>
                 </div>
 
             </div>
 
 
-            {{-- SMART MATCHING --}}
+            <div class="floating-card floating-card-two">
 
-            <div
-                class="absolute top-24 right-0 md:right-4 flex items-center gap-2 bg-white rounded-xl shadow-lg shadow-blue-900/10 px-3.5 py-2">
-
-                <span
-                    class="w-7 h-7 rounded-lg bg-violet-100 flex items-center justify-center shrink-0 text-violet-600 text-sm">
-
-                    ◈
-
+                <span class="floating-icon floating-icon-purple">
+                    <i class="bi bi-stars"></i>
                 </span>
 
                 <div>
-
-                    <p class="text-xs font-semibold text-slate-800 leading-tight">
-                        Smart Matching
-                    </p>
-
-                    <p class="text-[10px] text-slate-400 leading-tight">
-                        
-                    </p>
-
+                    <p class="floating-title">Smart Matching</p>
+                    <p class="floating-subtitle">Find relevant talent</p>
                 </div>
 
             </div>
 
 
-            {{-- FASTER HIRING --}}
+            <div class="floating-card floating-card-three">
 
-            <div
-                class="absolute bottom-6 left-0 md:-left-6 flex items-center gap-2 bg-white rounded-xl shadow-lg shadow-blue-900/10 px-3.5 py-2">
-
-                <span
-                    class="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600 text-sm">
-
-                    ⚡
-
+                <span class="floating-icon floating-icon-green">
+                    <i class="bi bi-lightning-charge-fill"></i>
                 </span>
 
                 <div>
-
-                    <p class="text-xs font-semibold text-slate-800 leading-tight">
-                        Faster Onboarding
-                    </p>
-
-                    <p class="text-[10px] text-slate-400 leading-tight">
-                        Fill roles in days
-                    </p>
-
+                    <p class="floating-title">Faster Onboarding</p>
+                    <p class="floating-subtitle">Build your talent pipeline</p>
                 </div>
 
             </div>
@@ -621,38 +2138,24 @@
 
     </div>
 
-</div>
+</section>
 
 
-{{-- =========================================================
-    MAIN CONTENT
-========================================================== --}}
 
-<div
-    class="max-w-7xl mx-auto px-4 py-7 md:py-8">
+{{-- =====================================================
+     MAIN
+====================================================== --}}
+
+<div class="internships-container" id="internship-list">
 
 
-    {{-- SUCCESS MESSAGE --}}
+    {{-- SUCCESS --}}
 
-    @if (session('success'))
+    @if(session('success'))
 
-        <div
-            class="flex items-center gap-2 bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-medium rounded-xl px-4 py-3 mb-4">
+        <div class="internships-success" id="flash-message">
 
-            <svg
-                class="w-4 h-4 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                viewBox="0 0 24 24">
-
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M5 13l4 4L19 7"
-                />
-
-            </svg>
+            <i class="bi bi-check-circle-fill"></i>
 
             {{ session('success') }}
 
@@ -661,426 +2164,776 @@
     @endif
 
 
-    {{-- =====================================================
-        CONTENT LAYOUT
-    ====================================================== --}}
+    {{-- ERROR --}}
 
-    <div
-        class="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-5 lg:gap-6">
+    @if(session('error'))
+
+        <div
+            class="internships-success"
+            id="flash-message"
+            style="background:#fef2f2;border-color:#fecaca;color:#b91c1c;"
+        >
+
+            <i class="bi bi-exclamation-circle-fill"></i>
+
+            {{ session('error') }}
+
+        </div>
+
+    @endif
+
+
+    @if($errors->any())
+
+        <div
+            class="internships-success"
+            id="flash-message"
+            style="background:#fef2f2;border-color:#fecaca;color:#b91c1c;"
+        >
+
+            <i class="bi bi-exclamation-circle-fill"></i>
+
+            {{ $errors->first() }}
+
+        </div>
+
+    @endif
+
+
+    <div class="internships-layout">
 
 
         {{-- =================================================
-            INTERNSHIP LIST
+             INTERNSHIP LIST
         ================================================== --}}
 
-        <section
-            id="internship-list"
-            class="min-w-0">
+        <main class="internships-main">
 
 
-            {{-- FILTER BAR --}}
+            {{-- HEADER --}}
 
-            <form
-                method="GET"
-                class="internship-filters">
+            <div class="internships-list-header">
 
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Search by title...">
+                <div>
 
-                <select name="status">
-                    <option value="">All Statuses</option>
-                    <option value="active" @selected(request('status') == 'active')>Active</option>
-                    <option value="deactive" @selected(request('status') == 'deactive')>Deactive</option>
-                </select>
+                    <h2 class="internships-list-title">
+                        My Internships
+                    </h2>
 
-                <button
-                    type="submit"
-                    class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 text-sm font-semibold px-5 rounded-xl transition">
+                    <p class="internships-list-subtitle">
 
-                    Filter
+                        Manage your internships, applications and learning modules
 
-                </button>
+                        @if(request()->hasAny(['search', 'status']))
 
-            </form>
+                            <span class="active-filter-badge">
 
+                                <i class="bi bi-funnel-fill"></i>
 
-            @php
+                                Filtered Results
 
-                $iconPalette = [
+                            </span>
 
-                    'bg-teal-50 text-teal-600',
+                        @endif
 
-                    'bg-amber-50 text-amber-600',
+                    </p>
 
-                    'bg-rose-50 text-rose-600',
-
-                    'bg-emerald-50 text-emerald-600',
-
-                    'bg-blue-50 text-blue-600',
-
-                    'bg-violet-50 text-violet-600',
-
-                ];
-
-            @endphp
+                </div>
 
 
-            @forelse ($internships as $internship)
+                <span class="internships-count">
+                    {{ $internships->total() ?? $internships->count() }}
+                </span>
+
+            </div>
+
+
+
+            {{-- =================================================
+                 SEARCH / FILTER
+            ================================================== --}}
+
+            <div class="internships-search-card">
+
+                <form
+                    action="{{ route('employer.internships.index') }}"
+                    method="GET"
+                    class="internships-search-form"
+                    id="internshipSearchForm"
+                >
+
+                    {{-- SEARCH --}}
+
+                    <div class="internships-search-input-wrap">
+
+                        <i class="bi bi-search"></i>
+
+                        <input
+                            type="search"
+                            name="search"
+                            class="internships-search-input"
+                            value="{{ request('search') }}"
+                            placeholder="Search internships by title..."
+                            enterkeyhint="search"
+                            autocomplete="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                        >
+
+                    </div>
+
+
+                    {{-- STATUS --}}
+
+                    <select
+                        name="status"
+                        class="internships-search-select"
+                    >
+
+                        <option value="">
+                            All Status
+                        </option>
+
+                        <option
+                            value="active"
+                            {{ request('status') === 'active' ? 'selected' : '' }}
+                        >
+                            Active
+                        </option>
+
+                        <option
+                            value="closed"
+                            {{ request('status') === 'closed' ? 'selected' : '' }}
+                        >
+                            Closed
+                        </option>
+
+                    </select>
+
+
+                    {{-- SEARCH BUTTON --}}
+
+                    <button
+                        type="submit"
+                        class="internships-search-btn"
+                    >
+
+                        <i class="bi bi-search"></i>
+
+                        Search
+
+                    </button>
+
+
+                    {{-- CLEAR BUTTON --}}
+
+                    @if(request()->hasAny(['search', 'status']))
+
+                        <a
+                            href="{{ route('employer.internships.index') }}"
+                            class="internships-clear-btn"
+                        >
+
+                            <i class="bi bi-x-lg"></i>
+
+                            Clear
+
+                        </a>
+
+                    @endif
+
+                </form>
+
+
+                {{-- RESULT TEXT --}}
+
+                @if(request()->hasAny(['search', 'status']))
+
+                    <div class="internships-search-result">
+
+                        Showing filtered results
+
+                        @if(request('search'))
+
+                            for
+                            "<strong>{{ request('search') }}</strong>"
+
+                        @endif
+
+                        @if(request('status'))
+
+                            &middot;
+
+                            {{ ucfirst(request('status')) }}
+
+                        @endif
+
+                    </div>
+
+                @endif
+
+            </div>
+
+
+
+            {{-- =================================================
+                 INTERNSHIP CARDS
+            ================================================== --}}
+
+            @forelse($internships as $internship)
 
                 @php
 
-                    $location = trim(
+                    /* TITLE */
 
-                        ($internship->city ?: '')
-                        .
-                        ($internship->city && $internship->state ? ', ' : '')
-                        .
-                        ($internship->state ?: '')
+                    $internshipTitle = $internship->title ?? 'Untitled Internship';
 
+
+                    /* TYPE */
+
+                    $internshipTypeRaw = $internship->internship_type ?? 'internship';
+
+                    $internshipTypeKey = strtolower(
+                        str_replace(
+                            [' ', '-'],
+                            '_',
+                            trim((string) $internshipTypeRaw)
+                        )
+                    );
+
+                    $internshipTypeLabel = ucwords(
+                        str_replace('_', ' ', $internshipTypeKey)
+                    );
+
+                    $internshipTypeClass = match ($internshipTypeKey) {
+
+                        'paid'      => 'internship-type-paid',
+                        'unpaid'    => 'internship-type-unpaid',
+                        'stipend'   => 'internship-type-summer',
+                        'summer'    => 'internship-type-summer',
+                        'winter'    => 'internship-type-winter',
+                        'full_time' => 'internship-type-full_time',
+                        'part_time' => 'internship-type-part_time',
+                        default     => 'internship-type-default',
+
+                    };
+
+
+                    /* LOCATION */
+
+                    $city     = $internship->city ?? '';
+                    $state    = $internship->state ?? '';
+                    $district = $internship->district ?? '';
+                    $country  = $internship->country ?? '';
+
+                    $location = implode(', ', array_filter([$city, $state]));
+
+                    $modalLocation = implode(
+                        ', ',
+                        array_filter([$city, $district, $state, $country])
                     );
 
 
-                    $isActive =
-                        $internship->status === 'active';
+                    /* COMPANY / STARTUP */
+
+                    $employerRegistration =
+                        optional($internship->employer)->employerRegistration
+                        ?? null;
+
+                    $startupProfile = $internship->startupProfile ?? null;
+
+                    $isStartupInternship =
+                        !empty($internship->startup_profile_id)
+                        && $startupProfile;
+
+                    if ($isStartupInternship) {
+
+                        $companyName = $startupProfile->startup_name ?? 'Startup';
+
+                    } else {
+
+                        $companyName =
+                            optional($employerRegistration)->company_name
+                            ?? $internship->company_name
+                            ?? 'Your Company';
+
+                    }
+
+
+                    /* WORK MODE */
+
+                    $workMode = $internship->work_mode ?? '';
+
+                    $workModeLabel = $workMode
+                        ? ucwords(
+                            str_replace(
+                                ['_', '-'],
+                                ' ',
+                                strtolower((string) $workMode)
+                            )
+                        )
+                        : 'Not specified';
+
+
+                    /* DURATION */
+
+                    $duration = trim((string) ($internship->duration ?? ''));
+
+                    if ($duration === '') {
+                        $duration = 'Not specified';
+                    }
+
+
+                    /* STIPEND */
+
+                    $stipend = trim((string) ($internship->stipend ?? ''));
+
+                    if ($stipend === '') {
+                        $stipend = 'Unpaid / Not specified';
+                    }
+
+
+                    /* SKILLS */
+
+                    $skillsRaw = $internship->skills ?? null;
+
+                    $skillsArray = [];
+
+                    if (is_array($skillsRaw)) {
+
+                        $skillsArray = collect($skillsRaw)
+                            ->flatten()
+                            ->map(fn ($skill) => trim((string) $skill))
+                            ->filter()
+                            ->values()
+                            ->all();
+
+                    } elseif (is_string($skillsRaw) && trim($skillsRaw) !== '') {
+
+                        $decodedSkills = json_decode($skillsRaw, true);
+
+                        if (
+                            json_last_error() === JSON_ERROR_NONE
+                            && is_array($decodedSkills)
+                        ) {
+
+                            $skillsArray = collect($decodedSkills)
+                                ->flatten()
+                                ->map(fn ($skill) => trim((string) $skill))
+                                ->filter()
+                                ->values()
+                                ->all();
+
+                        } else {
+
+                            $skillsArray = array_values(
+                                array_filter(
+                                    array_map(
+                                        'trim',
+                                        preg_split(
+                                            '/[,;\n]+/',
+                                            $skillsRaw,
+                                            -1,
+                                            PREG_SPLIT_NO_EMPTY
+                                        )
+                                    )
+                                )
+                            );
+
+                        }
+
+                    }
+
+
+                    /* DESCRIPTION */
+
+                    $description = trim((string) ($internship->description ?? ''));
+
+                    if ($description === '') {
+                        $description = 'No description provided.';
+                    }
+
+
+                    /* COUNTS */
+
+                    $applicationCount = $internship->applications_count ?? 0;
+
+                    $positions = $internship->positions ?? 1;
+
+
+                    /* STATUS */
+
+                    $isActive = ($internship->status ?? 'active') === 'active';
+
+                    $statusText = $isActive ? 'Active' : 'Closed';
+
+                    $internshipStatusClass = $isActive
+                        ? 'internship-status-active'
+                        : 'internship-status-closed';
+
+
+                    /* POSTED TIME */
+
+                    $postedText = 'Recently';
+
+                    if ($internship->created_at) {
+                        $postedText = $internship->created_at->diffForHumans();
+                    }
 
                 @endphp
 
 
+
                 {{-- =================================================
-                    INTERNSHIP CARD
+                     INTERNSHIP CARD
                 ================================================== --}}
 
-                <article
-                    class="internship-card">
+                <article class="employer-internship-card">
+
+                    <div class="employer-internship-card-inner">
 
 
-                    <div
-                        class="internship-card-inner">
+                        <div class="internship-card-top">
 
 
-                        {{-- TYPE ICON --}}
-
-                        <div
-                            class="internship-type-icon">
-
-                            <svg
-                                class="w-5 h-5"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2">
-
-                                <rect
-                                    x="3"
-                                    y="7"
-                                    width="18"
-                                    height="13"
-                                    rx="2">
-                                </rect>
-
-                                <path
-                                    d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
-                                </path>
-
-                            </svg>
-
-                        </div>
+                            <div class="internship-main-info">
 
 
-                        {{-- CONTENT --}}
+                                <div class="internship-title-row">
 
-                        <div
-                            class="internship-content">
+                                    <h3 class="internship-card-title">
+                                        {{ $internshipTitle }}
+                                    </h3>
 
-
-                            {{-- TOP ROW --}}
-
-                            <div
-                                class="internship-top-row">
-
-
-                                <div class="min-w-0">
-
-                                    <div
-                                        class="internship-title-row">
-
-                                        <h2
-                                            class="internship-title">
-
-                                            {{ $internship->title }}
-
-                                        </h2>
-
-                                    </div>
-
-
-                                    <p
-                                        class="internship-type-tag">
-
-                                        {{ ucfirst($internship->internship_type) }} Internship
-
-                                    </p>
+                                    <span class="internship-type {{ $internshipTypeClass }}">
+                                        {{ $internshipTypeLabel }}
+                                    </span>
 
                                 </div>
 
 
-                                {{-- ACTION AREA --}}
+                                {{-- COMPANY / STARTUP --}}
 
-                                <div
-                                    class="internship-actions">
+                                <div class="internship-company-location">
 
+                                    @if($isStartupInternship)
 
-                                    <div
-                                        class="internship-posted-info">
+                                        <i class="bi bi-rocket-takeoff"></i>
 
-                                        <p
-                                            class="posted-text">
-
-                                            Posted
-                                            {{ optional($internship->created_at)->diffForHumans() }}
-
-                                        </p>
-
-
-                                        <span
-                                            class="status-badge
-                                            {{ $isActive
-                                                ? 'status-active'
-                                                : 'status-inactive'
-                                            }}">
-
-                                            {{ ucfirst($internship->status) }}
-
+                                        <span class="internship-company-name">
+                                            {{ $companyName }}
                                         </span>
 
-                                    </div>
+                                        <span class="startup-internship-badge">
+                                            <i class="bi bi-rocket-takeoff"></i>
+                                            Startup
+                                        </span>
+
+                                    @else
+
+                                        <i class="bi bi-building"></i>
+
+                                        <span class="internship-company-name">
+                                            {{ $companyName }}
+                                        </span>
+
+                                    @endif
 
 
-                                    {{-- 3 DOT MENU --}}
+                                    @if($location)
 
-                                    <details
-                                        class="internship-menu">
+                                        <span class="internship-separator">&bull;</span>
 
+                                        <i class="bi bi-geo-alt"></i>
 
-                                        <summary>
+                                        <span class="internship-location">
+                                            {{ $location }}
+                                        </span>
 
-                                            <svg
-                                                class="w-4 h-4"
-                                                viewBox="0 0 24 24"
-                                                fill="currentColor">
+                                    @endif
 
-                                                <circle cx="12" cy="5" r="1.8"></circle>
-                                                <circle cx="12" cy="12" r="1.8"></circle>
-                                                <circle cx="12" cy="19" r="1.8"></circle>
-
-                                            </svg>
-
-                                        </summary>
+                                </div>
 
 
-                                        <div
-                                            class="internship-menu-panel">
+                                {{-- META --}}
+
+                                <div class="internship-meta-row">
+
+                                    @if($workModeLabel !== 'Not specified')
+
+                                        <span class="internship-meta-item">
+                                            <i class="bi bi-laptop"></i>
+                                            {{ $workModeLabel }}
+                                        </span>
+
+                                    @endif
 
 
-                                            {{-- VIEW --}}
+                                    @if($duration !== 'Not specified')
 
-                                            <a
-                                                href="{{ route('employer.internships.show', $internship) }}"
-                                                class="flex items-center gap-2.5 px-3.5 py-2.5 text-[12px] font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
+                                        <span class="internship-meta-item">
+                                            <i class="bi bi-clock-history"></i>
+                                            {{ $duration }}
+                                        </span>
 
-                                                <svg
-                                                    class="w-4 h-4 shrink-0"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    stroke-width="2">
-
-                                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"></path>
-                                                    <circle cx="12" cy="12" r="3"></circle>
-
-                                                </svg>
-
-                                                View Internship
-
-                                            </a>
+                                    @endif
 
 
-                                            {{-- EDIT --}}
+                                    @if($applicationCount > 0)
 
-                                            <a
-                                                href="{{ route('employer.internships.edit', $internship) }}"
-                                                class="flex items-center gap-2.5 px-3.5 py-2.5 text-[12px] font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
+                                        <span class="internship-meta-item">
+                                            <i class="bi bi-people"></i>
+                                            {{ $applicationCount }}
+                                        </span>
 
-                                                <svg
-                                                    class="w-4 h-4 shrink-0"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    stroke-width="2">
-
-                                                    <path d="M12 20h9"></path>
-                                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-
-                                                </svg>
-
-                                                Edit Internship
-
-                                            </a>
+                                    @endif
 
 
-                                            {{-- TOGGLE STATUS --}}
+                                    @if($stipend !== 'Unpaid / Not specified')
 
-                                            <form
-                                                action="{{ route('employer.internships.toggle-status', $internship) }}"
-                                                method="POST">
+                                        <span class="internship-meta-item">
+                                            <i class="bi bi-cash"></i>
+                                            {{ $stipend }}
+                                        </span>
 
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <button
-                                                    type="submit"
-                                                    class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[12px] font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition text-left">
-
-                                                    <svg
-                                                        class="w-4 h-4 shrink-0"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        stroke-width="2">
-
-                                                        <path d="M8 3 4 7l4 4"></path>
-                                                        <path d="M4 7h11a5 5 0 0 1 5 5v1"></path>
-                                                        <path d="M16 21l4-4-4-4"></path>
-                                                        <path d="M20 17H9a5 5 0 0 1-5-5v-1"></path>
-
-                                                    </svg>
-
-                                                    {{ $isActive ? 'Deactivate' : 'Activate' }}
-
-                                                </button>
-
-                                            </form>
-
-
-                                            <div class="my-1 border-t border-slate-100"></div>
-
-
-                                            {{-- DELETE --}}
-
-                                            <form
-                                                action="{{ route('employer.internships.destroy', $internship) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Delete this internship? This cannot be undone.');">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button
-                                                    type="submit"
-                                                    class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[12px] font-medium text-rose-600 hover:bg-rose-50 transition text-left">
-
-                                                    <svg
-                                                        class="w-4 h-4 shrink-0"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        stroke-width="2">
-
-                                                        <path d="M3 6h18"></path>
-                                                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"></path>
-                                                        <path d="M10 11v6M14 11v6"></path>
-
-                                                    </svg>
-
-                                                    Delete
-
-                                                </button>
-
-                                            </form>
-
-                                        </div>
-
-                                    </details>
+                                    @endif
 
                                 </div>
 
                             </div>
 
 
-                            {{-- META --}}
+                            {{-- =================================================
+                                 THREE DOT MENU
+                            ================================================== --}}
 
-                            <div
-                                class="internship-meta">
+                            <div class="internship-menu-wrap">
+
+                                <button
+                                    type="button"
+                                    class="internship-menu-toggle"
+                                    onclick="toggleInternshipMenu({{ $internship->id }})"
+                                    aria-label="Internship actions"
+                                >
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
 
 
-                                {{-- TYPE --}}
+                                <div
+                                    id="internship-menu-{{ $internship->id }}"
+                                    class="internship-menu"
+                                >
 
-                                <span
-                                    class="internship-meta-item">
+                                    {{-- VIEW --}}
 
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2">
+                                    <button
+                                        type="button"
+                                        class="internship-menu-item"
+                                        onclick="openInternshipModal({{ $internship->id }})"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                        <span>View</span>
+                                    </button>
 
-                                        <rect x="3" y="7" width="18" height="13" rx="2"></rect>
-                                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
 
-                                    </svg>
+                                    {{-- EDIT --}}
 
-                                    {{ ucfirst($internship->internship_type) }}
+                                    <a
+                                        href="{{ route('employer.internships.edit', $internship) }}"
+                                        class="internship-menu-item"
+                                    >
+                                        <i class="bi bi-pencil"></i>
+                                        <span>Edit</span>
+                                    </a>
+
+
+                                    {{-- APPLICANTS --}}
+
+                                    <a
+                                        href="{{ route('employer.internship-applicants.index', ['internship' => $internship->id]) }}"
+                                        class="internship-menu-item"
+                                    >
+                                        <i class="bi bi-people"></i>
+                                        <span>Applicants</span>
+                                    </a>
+
+
+                                    {{-- MANAGE MODULES --}}
+
+                                    <a
+                                        href="{{ route('employer.internships.modules.index', $internship) }}"
+                                        class="internship-menu-item"
+                                    >
+                                        <i class="bi bi-journal-text"></i>
+                                        <span>Manage Modules</span>
+                                    </a>
+
+
+                                    <div class="internship-menu-divider"></div>
+
+
+                                    {{-- ACTIVATE / DEACTIVATE --}}
+
+                                    <form
+                                        action="{{ route('employer.internships.toggle-status', $internship) }}"
+                                        method="POST"
+                                        style="margin:0;"
+                                    >
+
+                                        @csrf
+
+                                        @method('PATCH')
+
+                                        <button
+                                            type="submit"
+                                            class="internship-menu-item"
+                                        >
+
+                                            <i class="bi bi-{{ $isActive ? 'pause-circle' : 'play-circle' }}"></i>
+
+                                            <span>
+                                                {{ $isActive ? 'Close Internship' : 'Reopen Internship' }}
+                                            </span>
+
+                                        </button>
+
+                                    </form>
+
+
+                                    <div class="internship-menu-divider"></div>
+
+
+                                    {{-- DELETE --}}
+
+                                    <form
+                                        action="{{ route('employer.internships.destroy', $internship) }}"
+                                        method="POST"
+                                        style="margin:0;"
+                                        onsubmit="return confirm('Are you sure you want to delete this internship posting? This action cannot be undone.');"
+                                    >
+
+                                        @csrf
+
+                                        @method('DELETE')
+
+                                        <button
+                                            type="submit"
+                                            class="internship-menu-item danger"
+                                        >
+                                            <i class="bi bi-trash3"></i>
+                                            <span>Delete Internship</span>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        {{-- =================================================
+                             STATS
+                        ================================================== --}}
+
+                        <div class="internship-stats">
+
+                            <div class="internship-stat internship-stat-blue">
+
+                                <span class="internship-stat-icon">
+                                    <i class="bi bi-people"></i>
+                                </span>
+
+                                <div>
+                                    <span class="internship-stat-number">{{ $applicationCount }}</span>
+                                    <span class="internship-stat-label">Applications</span>
+                                </div>
+
+                            </div>
+
+
+                            <div class="internship-stat internship-stat-green">
+
+                                <span class="internship-stat-icon">
+                                    <i class="bi bi-person-check"></i>
+                                </span>
+
+                                <div>
+                                    <span class="internship-stat-number">{{ $positions }}</span>
+                                    <span class="internship-stat-label">Positions</span>
+                                </div>
+
+                            </div>
+
+
+                            <div class="internship-stat internship-stat-orange">
+
+                                <span class="internship-stat-icon">
+                                    <i class="bi bi-clock-history"></i>
+                                </span>
+
+                                <div>
+                                    <span class="internship-stat-number">{{ $duration }}</span>
+                                    <span class="internship-stat-label">Duration</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        {{-- =================================================
+                             FOOTER
+                        ================================================== --}}
+
+                        <div class="internship-card-footer">
+
+                            <div class="internship-status-area">
+
+                                <span class="internship-status {{ $internshipStatusClass }}">
+
+                                    <span class="status-dot"></span>
+
+                                    {{ $statusText }}
 
                                 </span>
 
-
-                                {{-- DURATION --}}
-
-                                <span
-                                    class="internship-meta-item">
-
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2">
-
-                                        <circle cx="12" cy="12" r="9"></circle>
-                                        <path d="M12 7v5l3 3"></path>
-
-                                    </svg>
-
-                                    {{ $internship->duration }}
-
+                                <span class="internship-posted-time">
+                                    Posted {{ $postedText }}
                                 </span>
 
+                            </div>
 
-                                {{-- LOCATION --}}
 
-                                @if ($location)
+                            <div class="internship-actions">
 
-                                    <span
-                                        class="internship-meta-item">
+                                <button
+                                    type="button"
+                                    class="internship-action-btn internship-view-btn"
+                                    onclick="openInternshipModal({{ $internship->id }})"
+                                >
+                                    <i class="bi bi-eye"></i>
+                                    View
+                                </button>
 
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2">
 
-                                            <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path>
-                                            <circle cx="12" cy="10" r="2.5"></circle>
+                                <a
+                                    href="{{ route('employer.internships.modules.index', $internship) }}"
+                                    class="internship-action-btn internship-modules-btn"
+                                >
+                                    <i class="bi bi-journal-text"></i>
+                                    Modules
+                                </a>
 
-                                        </svg>
 
-                                        {{ $location }}
-
-                                    </span>
-
-                                @endif
+                                <a
+                                    href="{{ route('employer.internship-applicants.index', ['internship' => $internship->id]) }}"
+                                    class="internship-action-btn internship-applications-btn"
+                                >
+                                    <i class="bi bi-people"></i>
+                                    Applicants
+                                </a>
 
                             </div>
 
@@ -1091,151 +2944,540 @@
                 </article>
 
 
-            @empty
 
-
-                {{-- EMPTY STATE --}}
+                {{-- =================================================
+                     INTERNSHIP MODAL
+                ================================================== --}}
 
                 <div
-                    class="empty-state bg-white border border-slate-200 rounded-2xl shadow-sm py-14 px-6 text-center">
+                    id="internshipModal-{{ $internship->id }}"
+                    class="internship-modal"
+                    aria-hidden="true"
+                >
+
+                    <div
+                        class="internship-modal-overlay"
+                        onclick="closeInternshipModal({{ $internship->id }})"
+                    ></div>
 
 
                     <div
-                        class="w-14 h-14 mx-auto mb-4 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                        class="internship-modal-card"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="internship-modal-title-{{ $internship->id }}"
+                    >
 
-                        <svg
-                            class="w-6 h-6"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2">
+                        <button
+                            type="button"
+                            class="internship-modal-close"
+                            onclick="closeInternshipModal({{ $internship->id }})"
+                            aria-label="Close"
+                        >
+                            <i class="bi bi-x-lg"></i>
+                        </button>
 
-                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                            <path d="M8 10h8M8 14h5"></path>
 
-                        </svg>
+                        {{-- MODAL HEADER --}}
+
+                        <div class="internship-modal-header">
+
+                            <div class="internship-modal-icon">
+                                <i class="bi bi-mortarboard-fill"></i>
+                            </div>
+
+                            <div class="internship-modal-header-content">
+
+                                <span class="internship-type {{ $internshipTypeClass }}">
+                                    {{ $internshipTypeLabel }}
+                                </span>
+
+                                <h2
+                                    id="internship-modal-title-{{ $internship->id }}"
+                                    class="internship-modal-title"
+                                >
+                                    {{ $internshipTitle }}
+                                </h2>
+
+                                <p class="internship-modal-company">
+
+                                    @if($isStartupInternship)
+                                        <i class="bi bi-rocket-takeoff"></i>
+                                    @else
+                                        <i class="bi bi-building"></i>
+                                    @endif
+
+                                    {{ $companyName }}
+
+                                    @if($isStartupInternship)
+                                        <span class="startup-internship-badge">
+                                            Startup
+                                        </span>
+                                    @endif
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        {{-- MODAL BODY --}}
+
+                        <div class="internship-modal-body">
+
+                            <div class="internship-modal-meta-grid">
+
+                                {{-- LOCATION --}}
+
+                                <div class="internship-modal-meta">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <div>
+                                        <span class="internship-modal-meta-label">Location</span>
+                                        <strong class="internship-modal-meta-value">
+                                            {{ $modalLocation ?: 'Not specified' }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+
+                                {{-- WORK MODE --}}
+
+                                <div class="internship-modal-meta">
+                                    <i class="bi bi-laptop"></i>
+                                    <div>
+                                        <span class="internship-modal-meta-label">Work Mode</span>
+                                        <strong class="internship-modal-meta-value">
+                                            {{ $workModeLabel }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+
+                                {{-- DURATION --}}
+
+                                <div class="internship-modal-meta">
+                                    <i class="bi bi-clock-history"></i>
+                                    <div>
+                                        <span class="internship-modal-meta-label">Duration</span>
+                                        <strong class="internship-modal-meta-value">
+                                            {{ $duration }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+
+                                {{-- STIPEND --}}
+
+                                <div class="internship-modal-meta">
+                                    <i class="bi bi-cash-stack"></i>
+                                    <div>
+                                        <span class="internship-modal-meta-label">Stipend</span>
+                                        <strong class="internship-modal-meta-value">
+                                            {{ $stipend }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+
+                                {{-- POSITIONS --}}
+
+                                <div class="internship-modal-meta">
+                                    <i class="bi bi-people"></i>
+                                    <div>
+                                        <span class="internship-modal-meta-label">Positions</span>
+                                        <strong class="internship-modal-meta-value">
+                                            {{ $positions }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+
+                                {{-- STATUS --}}
+
+                                <div class="internship-modal-meta">
+                                    <i class="bi bi-activity"></i>
+                                    <div>
+                                        <span class="internship-modal-meta-label">Status</span>
+                                        <strong class="internship-modal-meta-value">
+                                            {{ $statusText }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            {{-- SKILLS --}}
+
+                            <div class="internship-modal-section">
+
+                                <h3 class="internship-modal-section-title">
+                                    Skills
+                                </h3>
+
+                                @if(count($skillsArray) > 0)
+
+                                    <div class="internship-modal-skills">
+
+                                        @foreach($skillsArray as $skill)
+
+                                            <span class="internship-modal-skill">
+                                                {{ $skill }}
+                                            </span>
+
+                                        @endforeach
+
+                                    </div>
+
+                                @else
+
+                                    <div class="internship-modal-description">
+                                        Not specified
+                                    </div>
+
+                                @endif
+
+                            </div>
+
+
+                            {{-- DESCRIPTION --}}
+
+                            <div class="internship-modal-section">
+
+                                <h3 class="internship-modal-section-title">
+                                    Internship Description
+                                </h3>
+
+                                <div class="internship-modal-description">
+                                    {{ $description }}
+                                </div>
+
+                            </div>
+
+
+                            {{-- STATS --}}
+
+                            <div class="internship-modal-stats">
+
+                                <div class="internship-modal-stat">
+                                    <strong>{{ $applicationCount }}</strong>
+                                    <span>Applications</span>
+                                </div>
+
+                                <div class="internship-modal-stat">
+                                    <strong>{{ $positions }}</strong>
+                                    <span>Positions</span>
+                                </div>
+
+                                <div class="internship-modal-stat">
+                                    <strong>{{ $duration }}</strong>
+                                    <span>Duration</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        {{-- MODAL FOOTER --}}
+
+                        <div class="internship-modal-footer">
+
+                            <button
+                                type="button"
+                                class="internship-modal-secondary"
+                                onclick="closeInternshipModal({{ $internship->id }})"
+                            >
+                                Close
+                            </button>
+
+
+                            <a
+                                href="{{ route('employer.internships.modules.index', $internship) }}"
+                                class="internship-modal-primary"
+                            >
+                                <i class="bi bi-journal-text"></i>
+                                Manage Modules
+                            </a>
+
+
+                            <a
+                                href="{{ route('employer.internship-applicants.index', ['internship' => $internship->id]) }}"
+                                class="internship-modal-primary"
+                            >
+                                <i class="bi bi-people"></i>
+                                View Applicants
+                            </a>
+
+                        </div>
 
                     </div>
 
+                </div>
 
-                    <h3
-                        class="text-lg font-semibold text-slate-800 mb-1.5">
 
-                        No internships posted yet
+            @empty
+
+
+                {{-- =================================================
+                     EMPTY STATE
+                ================================================== --}}
+
+                <div class="internships-empty">
+
+                    <div class="internships-empty-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+
+                    <h3>
+
+                        @if(request()->hasAny(['search', 'status']))
+                            No Matching Internships Found
+                        @else
+                            No Internship Postings Yet
+                        @endif
 
                     </h3>
 
+                    <p>
 
-                    <p
-                        class="text-sm text-slate-400 mb-5">
+                        @if(request()->hasAny(['search', 'status']))
 
-                        Attract emerging talent by posting your first internship.
+                            Try changing your search or filters to find
+                            another internship posting.
+
+                        @else
+
+                            Attract emerging talent by posting your first
+                            internship opportunity.
+
+                        @endif
 
                     </p>
 
+                    @if(request()->hasAny(['search', 'status']))
 
-                    <a
-                        href="{{ route('employer.internships.create') }}"
-                        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-3 rounded-xl transition">
+                        <a
+                            href="{{ route('employer.internships.index') }}"
+                            class="internships-primary-btn"
+                        >
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Clear Filters
+                        </a>
 
-                        + Post an Internship
+                    @else
 
-                    </a>
+                        <a
+                            href="{{ route('employer.internships.create') }}"
+                            class="internships-primary-btn"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                            Post Your First Internship
+                        </a>
+
+                    @endif
 
                 </div>
 
             @endforelse
 
 
-            {{-- PAGINATION --}}
 
-            <div class="mt-5 text-sm">
+            {{-- =================================================
+                 PAGINATION
+            ================================================== --}}
 
-                {{ $internships->withQueryString()->links() }}
+            @if(method_exists($internships, 'hasPages') && $internships->hasPages())
 
-            </div>
+                @php
+                    $internships->withQueryString()->fragment('internship-list');
 
-        </section>
+                    $current = $internships->currentPage();
+                    $last    = $internships->lastPage();
+                    $start   = max(1, $current - 1);
+                    $end     = min($last, $current + 1);
+                @endphp
+
+                <div class="internships-pagination">
+                    <nav class="internships-pager" role="navigation" aria-label="Internships pagination">
+
+                        <p class="internships-pager-info">
+                            Showing
+                            <strong>{{ $internships->firstItem() }}</strong>
+                            –
+                            <strong>{{ $internships->lastItem() }}</strong>
+                            of
+                            <strong>{{ $internships->total() }}</strong>
+                            internships
+                        </p>
+
+                        <ul class="internships-pager-list">
+
+                            {{-- Previous --}}
+                            <li>
+                                @if($internships->onFirstPage())
+                                    <span class="internships-page-link is-disabled" aria-disabled="true">
+                                        <i class="bi bi-chevron-left"></i>
+                                        <span class="internships-page-text">Prev</span>
+                                    </span>
+                                @else
+                                    <a class="internships-page-link" href="{{ $internships->previousPageUrl() }}" rel="prev" aria-label="Previous page">
+                                        <i class="bi bi-chevron-left"></i>
+                                        <span class="internships-page-text">Prev</span>
+                                    </a>
+                                @endif
+                            </li>
+
+                            {{-- First page + dots --}}
+                            @if($start > 1)
+                                <li><a class="internships-page-link" href="{{ $internships->url(1) }}" aria-label="Go to page 1">1</a></li>
+                                @if($start > 2)
+                                    <li><span class="internships-page-link is-dots">…</span></li>
+                                @endif
+                            @endif
+
+                            {{-- Page window --}}
+                            @for($page = $start; $page <= $end; $page++)
+                                <li>
+                                    @if($page === $current)
+                                        <span class="internships-page-link is-active" aria-current="page">{{ $page }}</span>
+                                    @else
+                                        <a class="internships-page-link" href="{{ $internships->url($page) }}" aria-label="Go to page {{ $page }}">{{ $page }}</a>
+                                    @endif
+                                </li>
+                            @endfor
+
+                            {{-- Dots + last page --}}
+                            @if($end < $last)
+                                @if($end < $last - 1)
+                                    <li><span class="internships-page-link is-dots">…</span></li>
+                                @endif
+                                <li><a class="internships-page-link" href="{{ $internships->url($last) }}" aria-label="Go to page {{ $last }}">{{ $last }}</a></li>
+                            @endif
+
+                            {{-- Next --}}
+                            <li>
+                                @if($internships->hasMorePages())
+                                    <a class="internships-page-link" href="{{ $internships->nextPageUrl() }}" rel="next" aria-label="Next page">
+                                        <span class="internships-page-text">Next</span>
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                @else
+                                    <span class="internships-page-link is-disabled" aria-disabled="true">
+                                        <span class="internships-page-text">Next</span>
+                                        <i class="bi bi-chevron-right"></i>
+                                    </span>
+                                @endif
+                            </li>
+
+                        </ul>
+                    </nav>
+                </div>
+
+            @endif
+
+        </main>
+
 
 
         {{-- =====================================================
-            SIDEBAR
+             SIDEBAR
         ====================================================== --}}
 
-        <aside class="space-y-4">
+        <aside class="internships-sidebar">
+
+            {{-- CTA --}}
+
+            <div class="sidebar-cta">
+
+                <div class="sidebar-cta-content">
+
+                    <h3>Need Fresh Talent?</h3>
+
+                    <p>
+                        Post an internship and connect with
+                        motivated students ready to learn.
+                    </p>
+
+                    <a
+                        href="{{ route('employer.internships.create') }}"
+                        class="sidebar-cta-btn"
+                    >
+                        Post Internship
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
 
 
-            {{-- POST INTERNSHIP CTA --}}
+            {{-- OVERVIEW --}}
 
-            <div
-                class="listing-sidebar-card relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white p-5 shadow-lg shadow-blue-900/15">
+            <div class="sidebar-card">
 
-
-                <div class="absolute w-28 h-28 rounded-full bg-white/10 -right-8 -bottom-8"></div>
-                <div class="absolute w-16 h-16 rounded-full bg-white/10 right-10 -top-6"></div>
-
-
-                <h3
-                    class="relative font-bold text-[16px] mb-2">
-
-                    Need fresh talent?
-
+                <h3 class="sidebar-card-title">
+                    Internship Overview
                 </h3>
 
+                <div class="sidebar-overview">
 
-                <p
-                    class="relative text-[13px] text-white/85 leading-relaxed mb-4">
+                    <div class="sidebar-overview-row">
+                        <span class="sidebar-overview-label">Total Internships</span>
+                        <span class="sidebar-overview-value">
+                            {{ $internships->total() ?? $internships->count() }}
+                        </span>
+                    </div>
 
-                    Post an internship and connect with motivated students
-                    ready to learn and contribute.
+                    <div class="sidebar-overview-row">
+                        <span class="sidebar-overview-label">On This Page</span>
+                        <span class="sidebar-overview-value">
+                            {{ $internships->count() }}
+                        </span>
+                    </div>
 
-                </p>
-
-
-                <a
-                    href="{{ route('employer.internships.create') }}"
-                    class="relative inline-flex items-center gap-1.5 bg-white text-blue-600 hover:bg-slate-50 text-[13px] font-bold px-4 py-2.5 rounded-lg transition">
-
-                    Post Internship →
-
-                </a>
+                </div>
 
             </div>
 
 
             {{-- INTERNSHIP TIPS --}}
 
-            <div
-                class="listing-sidebar-card bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+            <div class="sidebar-card">
 
-
-                <h3
-                    class="text-sm font-bold text-slate-800 mb-3">
-
+                <h3 class="sidebar-card-title">
                     Internship Tips
-
                 </h3>
 
+                <div class="sidebar-list">
 
-                <ul
-                    class="text-[12px] text-slate-500 leading-7">
+                    <div class="sidebar-list-item">
+                        <span class="sidebar-check"><i class="bi bi-check-lg"></i></span>
+                        <span>Keep the internship title clear and specific.</span>
+                    </div>
 
-                    <li>✓ Keep your title clear</li>
-                    <li>✓ Mention the duration</li>
-                    <li>✓ Specify remote or on-site</li>
-                    <li>✓ List learning outcomes</li>
-                    <li>✓ Keep your description concise</li>
+                    <div class="sidebar-list-item">
+                        <span class="sidebar-check"><i class="bi bi-check-lg"></i></span>
+                        <span>Mention the duration and start date.</span>
+                    </div>
 
-                </ul>
+                    <div class="sidebar-list-item">
+                        <span class="sidebar-check"><i class="bi bi-check-lg"></i></span>
+                        <span>Specify remote, hybrid, or on-site work mode.</span>
+                    </div>
 
+                    <div class="sidebar-list-item">
+                        <span class="sidebar-check"><i class="bi bi-check-lg"></i></span>
+                        <span>List required skills and learning outcomes.</span>
+                    </div>
 
-                <a
-                    href="#"
-                    class="inline-flex items-center gap-1 mt-2 text-[12px] font-semibold text-blue-600 hover:underline">
+                    <div class="sidebar-list-item">
+                        <span class="sidebar-check"><i class="bi bi-check-lg"></i></span>
+                        <span>Create modules and practical tasks for selected students.</span>
+                    </div>
 
-                    View More Tips →
-
-                </a>
+                </div>
 
             </div>
 
@@ -1245,116 +3487,164 @@
 
 </div>
 
-
 </div>
 
-{{-- ================================================================
-3-DOT MENU JAVASCRIPT
-================================================================ --}}
+
+{{-- =============================================================
+     JAVASCRIPT
+============================================================= --}}
 
 <script>
 
-(function () {
+    /* CLOSE ALL MENUS */
 
-    const menus =
-        document.querySelectorAll('.internship-menu');
+    function closeAllInternshipMenus()
+    {
+        document
+            .querySelectorAll('.internship-menu.show')
+            .forEach(function (menu) {
+                menu.classList.remove('show');
+            });
 
-
-    function closeOtherMenus(currentMenu) {
-
-        menus.forEach(function (menu) {
-
-            if (menu !== currentMenu) {
-
-                menu.removeAttribute('open');
-
-                const card =
-                    menu.closest('.internship-card');
-
-                if (card) {
-
-                    card.classList.remove('menu-active');
-
-                }
-
-            }
-
-        });
-
+        document
+            .querySelectorAll('.employer-internship-card.menu-open')
+            .forEach(function (card) {
+                card.classList.remove('menu-open');
+            });
     }
 
 
-    menus.forEach(function (menu) {
+    /* THREE DOT MENU */
 
-        menu.addEventListener('toggle', function () {
+    function toggleInternshipMenu(internshipId)
+    {
+        const menu = document.getElementById('internship-menu-' + internshipId);
 
-            const card =
-                menu.closest('.internship-card');
+        if (!menu) {
+            return;
+        }
 
+        const isOpen = menu.classList.contains('show');
 
-            if (menu.open) {
+        closeAllInternshipMenus();
 
-                closeOtherMenus(menu);
+        if (!isOpen) {
+            menu.classList.add('show');
 
+            const card = menu.closest('.employer-internship-card');
 
-                if (card) {
-
-                    card.classList.add('menu-active');
-
-                }
-
-            } else {
-
-                if (card) {
-
-                    card.classList.remove('menu-active');
-
-                }
-
+            if (card) {
+                card.classList.add('menu-open');
             }
+        }
+    }
 
-        });
 
-    });
-
+    /* CLOSE MENUS WHEN CLICKING OUTSIDE */
 
     document.addEventListener('click', function (event) {
 
-        menus.forEach(function (menu) {
-
-            if (!menu.contains(event.target)) {
-
-                menu.removeAttribute('open');
-
-
-                const card =
-                    menu.closest('.internship-card');
-
-                if (card) {
-
-                    card.classList.remove('menu-active');
-
-                }
-
-            }
-
-        });
+        if (!event.target.closest('.internship-menu-wrap')) {
+            closeAllInternshipMenus();
+        }
 
     });
 
 
-    menus.forEach(function (menu) {
+    /* OPEN MODAL */
 
-        menu.addEventListener('click', function (event) {
+    function openInternshipModal(internshipId)
+    {
+        const modal = document.getElementById('internshipModal-' + internshipId);
 
-            event.stopPropagation();
+        if (!modal) {
+            return;
+        }
 
-        });
+        closeAllInternshipMenus();
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('internship-modal-open');
+    }
+
+
+    /* CLOSE MODAL */
+
+    function closeInternshipModal(internshipId)
+    {
+        const modal = document.getElementById('internshipModal-' + internshipId);
+
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('internship-modal-open');
+    }
+
+
+    /* ESCAPE KEY CLOSES MODAL */
+
+    document.addEventListener('keydown', function (event) {
+
+        if (event.key !== 'Escape') {
+            return;
+        }
+
+        document
+            .querySelectorAll('.internship-modal.is-open')
+            .forEach(function (modal) {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+            });
+
+        document.body.classList.remove('internship-modal-open');
+
+        closeAllInternshipMenus();
 
     });
 
 
-})();
+    /* KEEP FILTERED RESULTS / PAGINATION AT LIST SECTION */
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        /* If a success/error message exists, scroll it into view */
+
+        const flash = document.getElementById('flash-message');
+
+        if (flash) {
+            setTimeout(function () {
+                flash.scrollIntoView({ behavior: 'auto', block: 'center' });
+            }, 50);
+            return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+
+        const hasFilters = params.has('search') || params.has('status');
+
+        const internshipList = document.getElementById('internship-list');
+
+        if (!internshipList) {
+            return;
+        }
+
+        if (hasFilters) {
+            setTimeout(function () {
+                internshipList.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }, 50);
+        }
+
+        if (window.location.hash === '#internship-list') {
+            setTimeout(function () {
+                internshipList.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }, 100);
+        }
+
+    });
 
 </script>
 

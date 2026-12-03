@@ -101,12 +101,66 @@
 </div>
 
 <style>
+    /* ------------------------------------------------------------
+       Global safety rules (mobile / iPhone)
+       ------------------------------------------------------------ */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    /* iOS Safari zooms into any input whose font-size is below 16px.
+       Forcing 16px on touch-size screens stops the zoom-in on focus. */
+    input,
+    select,
+    textarea,
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="url"] {
+        font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+        input,
+        select,
+        textarea,
+        input[type="text"],
+        input[type="search"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="url"] {
+            font-size: 16px !important;
+            max-width: 100%;
+        }
+
+        /* Search fields: full width, easy to tap, no iOS inner styling */
+        input[type="search"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            min-height: 44px;
+        }
+    }
+
+    /* ------------------------------------------------------------
+       Job view page
+       ------------------------------------------------------------ */
     .jobview-page {
+        width: 100%;
         max-width: 720px;
         margin: 0 auto;
         padding: 44px 20px 80px;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         color: #1f2937;
+        overflow-x: hidden;
     }
 
     .jobview-back {
@@ -123,7 +177,7 @@
         text-decoration: none;
         transition: all 0.2s ease;
     }
-    .jobview-back svg { transition: transform 0.2s ease; }
+    .jobview-back svg { transition: transform 0.2s ease; flex-shrink: 0; }
     .jobview-back:hover {
         color: #2563eb;
         background: #eff6ff;
@@ -138,6 +192,7 @@
         border-radius: 18px;
         padding: 38px;
         box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+        min-width: 0;
     }
 
     /* Header */
@@ -151,6 +206,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
         margin-bottom: 14px;
     }
 
@@ -178,6 +235,8 @@
         margin: 0 0 10px;
         letter-spacing: -0.01em;
         line-height: 1.25;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .jobview-subtags {
@@ -188,12 +247,13 @@
         font-size: 0.88rem;
         color: #6b7280;
     }
+    .jobview-subtag { overflow-wrap: anywhere; }
     .jobview-subtag-dot { color: #d1d5db; }
 
     /* Info grid */
     .jobview-info-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 20px;
         padding-bottom: 26px;
         margin-bottom: 26px;
@@ -205,6 +265,7 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
+        min-width: 0;
     }
 
     .jobview-info-label {
@@ -219,6 +280,8 @@
         font-size: 0.95rem;
         font-weight: 600;
         color: #111827;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     /* Sections */
@@ -238,6 +301,8 @@
         color: #4b5563;
         margin: 0;
         white-space: pre-line;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .jobview-skill-tags {
@@ -252,6 +317,8 @@
         font-weight: 600;
         padding: 5px 14px;
         border-radius: 999px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
     }
 
     /* Location */
@@ -270,7 +337,7 @@
     }
     .jobview-location-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px;
     }
 
@@ -284,12 +351,14 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
     }
 
     .jobview-actions-right {
         display: flex;
         gap: 10px;
     }
+    .jobview-actions-right form { margin: 0; }
 
     .jobview-btn {
         display: inline-flex;
@@ -298,11 +367,15 @@
         border-radius: 8px;
         font-size: 0.85rem;
         font-weight: 600;
+        font-family: inherit;
         padding: 9px 20px;
         cursor: pointer;
         border: none;
         text-decoration: none;
         transition: background-color 0.15s ease, transform 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-appearance: none;
+        appearance: none;
     }
 
     .jobview-btn-primary {
@@ -317,19 +390,75 @@
     }
     .jobview-btn-danger:hover { background: #fee2e2; }
 
+    /* ------------------------------------------------------------
+       Tablet
+       ------------------------------------------------------------ */
+    @media (max-width: 768px) {
+        .jobview-location-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* ------------------------------------------------------------
+       Mobile
+       ------------------------------------------------------------ */
     @media (max-width: 640px) {
-        .jobview-page { padding: 28px 16px 60px; }
-        .jobview-card { padding: 24px; }
+        .jobview-page {
+            padding: 20px 14px calc(60px + env(safe-area-inset-bottom));
+            padding-left: max(14px, env(safe-area-inset-left));
+            padding-right: max(14px, env(safe-area-inset-right));
+        }
+        .jobview-card {
+            padding: 20px 18px;
+            border-radius: 14px;
+        }
+        .jobview-header { padding-bottom: 20px; margin-bottom: 20px; }
         .jobview-header h1 { font-size: 1.35rem; }
-        .jobview-info-grid { grid-template-columns: 1fr 1fr; }
-        .jobview-location-grid { grid-template-columns: 1fr 1fr; }
+        .jobview-subtags { font-size: 0.84rem; gap: 6px; }
+
+        .jobview-info-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        /* Qualification (3rd item) spans the full row so long text fits */
+        .jobview-info-grid .jobview-info-item:nth-child(3) { grid-column: 1 / -1; }
+
+        .jobview-section { margin-bottom: 20px; }
+        .jobview-description { font-size: 0.9rem; line-height: 1.7; }
+
+        .jobview-location { padding: 16px; margin-bottom: 20px; }
+        .jobview-location-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .jobview-footer { padding-top: 18px; }
         .jobview-actions-split {
             flex-direction: column-reverse;
+            align-items: stretch;
             gap: 12px;
         }
         .jobview-actions-right { width: 100%; }
-        .jobview-actions-right .jobview-btn, .jobview-actions-right form { width: 100%; }
-        .jobview-back { align-self: flex-start; }
+        .jobview-actions-right .jobview-btn { width: 100%; }
+        .jobview-actions-right > a,
+        .jobview-actions-right > form { flex: 1; }
+        .jobview-actions-right form .jobview-btn { width: 100%; }
+
+        /* Comfortable touch targets */
+        .jobview-btn { min-height: 44px; font-size: 0.9rem; }
+        .jobview-back {
+            align-self: flex-start;
+            justify-content: center;
+            min-height: 44px;
+        }
+        .jobview-back:hover { transform: none; }
+        .jobview-btn-primary:hover { transform: none; }
+    }
+
+    /* ------------------------------------------------------------
+       Small phones
+       ------------------------------------------------------------ */
+    @media (max-width: 380px) {
+        .jobview-info-grid,
+        .jobview-location-grid { grid-template-columns: 1fr; }
+        .jobview-actions-right { flex-direction: column; }
     }
 </style>
 

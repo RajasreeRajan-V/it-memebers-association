@@ -16,6 +16,7 @@ class MockInterview extends Model
         'student_notes',
         'requested_at',
         'scheduled_at',
+        'duration_minutes',
         'meeting_link',
         'status',
         'mentor_feedback',
@@ -27,6 +28,7 @@ class MockInterview extends Model
     protected $casts = [
         'requested_at' => 'datetime',
         'scheduled_at' => 'datetime',
+        'duration_minutes' => 'integer',
     ];
 
     public function student()
@@ -47,5 +49,10 @@ class MockInterview extends Model
     public function scopeForStudent($query, $studentId)
     {
         return $query->where('student_id', $studentId);
+    }
+
+    public function getEndsAtAttribute()
+    {
+        return $this->scheduled_at?->copy()->addMinutes($this->duration_minutes ?: 60);
     }
 }

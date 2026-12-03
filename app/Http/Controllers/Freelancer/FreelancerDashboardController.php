@@ -10,16 +10,52 @@ use App\Models\FreelancerBid;
 use Illuminate\Support\Facades\DB;
 use App\Services\ProfileService;
 use App\Models\FreelancerSavedJob;
+use App\Models\FreelancerArchivedJob;
+use App\Models\FreelancerServiceInquiry;
 
 class FreelancerDashboardController extends Controller
 {
     public function index()
     {
-        if (Auth::user()->role !== 'freelancer') {
+        $user = Auth::user();
+
+        if ($user->role !== 'freelancer') {
             abort(403, 'Unauthorized');
         }
 
-        return view('freelancers.dashboard');
+        $registration = $user->freelancerRegistration;
+        $bids = $registration
+            ? FreelancerBid::where('freelancer_id', $registration->id)
+            : FreelancerBid::whereRaw('1 = 0');
+
+        $monthlyEarnings = (clone $bids)
+            ->whereNotNull('signed_contract_document')
+            ->whereMonth('signed_contract_received_at', now()->month)
+            ->whereYear('signed_contract_received_at', now()->year)
+            ->sum('bid_amount');
+
+        $stats = [
+            'saved'            => FreelancerSavedJob::where('user_id', $user->id)->count(),
+            'applied'          => (clone $bids)->count(),
+            'interviews'       => (clone $bids)->whereIn('status', ['interview', 'interview_scheduled', 'shortlisted'])->count(),
+            'in_progress'      => (clone $bids)->whereIn('status', [FreelancerBid::STATUS_ACCEPTED, 'in_progress'])->count(),
+            'hired'            => (clone $bids)->whereNotNull('signed_contract_document')->count(),
+            'services'         => $user->services()->count(),
+            'inquiries'        => FreelancerServiceInquiry::whereHas('service', fn ($q) => $q->where('user_id', $user->id))->count(),
+            'monthly_earnings' => (float) $monthlyEarnings,
+        ];
+
+        $latestProjects = Project::with('employer.employerRegistration')
+            ->whereJsonContains('visibility', 'freelancer')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('dashboard-layouts.index', [
+    'role' => 'freelancer',
+    'stats' => $stats,
+    'latestProjects' => $latestProjects,
+]);
     }
 
     function about()
@@ -36,12 +72,18 @@ class FreelancerDashboardController extends Controller
         if (Auth::user()->role !== 'freelancer') {
             abort(403, 'Unauthorized');
         }
-
+        $freelancer = Auth::user()->freelancerProfile;
+        $archivedProjectIds = $freelancer
+        ? FreelancerArchivedJob::where('freelancer_id', $freelancer->id)->select('project_id')
+        : collect();
         $projects = Project::query()
             ->with('employer.employerRegistration')
-
-            ->where('visibility', 'freelancer')
-            ->withCount('applications')
+            ->whereJsonContains('visibility', 'freelancer')
+           
+            ->withCount('freelancerBids')
+            ->when($freelancer, function ($query) use ($archivedProjectIds) {
+            $query->whereNotIn('id', $archivedProjectIds);
+        })
             // Search
             ->when($request->filled('q'), function ($query) use ($request) {
                 $query->where(function ($q) use ($request) {
@@ -218,4 +260,18 @@ class FreelancerDashboardController extends Controller
 
         return back()->with('success', 'Resume uploaded successfully.');
     }
+    
+    public function subscribeAlert(\Illuminate\Http\Request $request)
+{
+    $data = $request->validate([
+        'alert_email' => ['required', 'email', 'max:255'],
+    ]);
+
+    \App\Models\JobAlertSubscription::updateOrCreate(
+        ['email' => $data['alert_email']],
+        ['user_id' => auth()->id()]
+    );
+
+    return back()->with('alert_success', 'You are subscribed to job alerts.');
+}
 }

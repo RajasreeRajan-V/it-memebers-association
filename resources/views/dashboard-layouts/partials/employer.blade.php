@@ -4,13 +4,41 @@
 
 @section('content')
 
+@php
+
+    /*
+    |--------------------------------------------------------------------------
+    | ARTICLE IMAGE URL HELPER
+    |--------------------------------------------------------------------------
+    |
+    | Laravel is installed inside a subdirectory:
+    | https://rasma.astradevelops.in/it-memebers-association/public
+    |
+    | Storage::url() on article->image returns something like:
+    | /storage/articles/example.png
+    |
+    | This needs the subdirectory prefix added back to resolve correctly.
+    | Same logic as employees/articles/index.blade.php — keep both in sync,
+    | or better, move this into App\Models\Article::resolveImageUrl().
+    |
+    */
+
+    $edAppBaseUrl = rtrim(url('/'), '/');
+    $edStorageBaseUrl = $edAppBaseUrl . '/storage';
+
+    $edArticleImageUrl = function ($image) {
+        return tln_media_url($image);
+    };
+
+@endphp
+
 <style>
 
 /* =========================================================
    EMPLOYER DASHBOARD — PREMIUM THEME
 ========================================================= */
 
-.employer-dashboard{
+:root{
     --ed-primary:#3363D6;
     --ed-primary-2:#5b82e8;
     --ed-primary-dark:#284ea8;
@@ -41,7 +69,10 @@
     --ed-shadow-md:0 8px 24px rgba(30,32,80,.07),0 2px 6px rgba(30,32,80,.04);
     --ed-shadow-lg:0 20px 48px rgba(30,32,80,.14),0 6px 16px rgba(30,32,80,.06);
     --ed-shadow-glow:0 14px 30px rgba(67,56,202,.22);
+}
 
+.employer-dashboard{
+    display:block;
     width:100%;
     font-family:Inter,Poppins,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     color:var(--ed-ink);
@@ -586,6 +617,7 @@
     font-weight:800;
     cursor:pointer;
     transition:.22s ease;
+    border:1px solid transparent;
 }
 
 
@@ -606,7 +638,6 @@
 .ed-invite-btn{
     background:linear-gradient(135deg,var(--ed-primary),var(--ed-primary-2));
     color:#fff;
-    border:1px solid transparent;
     box-shadow:0 6px 16px rgba(67,56,202,.20);
 }
 
@@ -627,7 +658,7 @@
 }
 
 
-.ed-empty-icon{
+.ed-empty-recommendations .ed-empty-icon{
     width:54px;
     height:54px;
     margin:0 auto 14px;
@@ -1161,8 +1192,6 @@
     gap:10px;
 }
 
-/* .ed-pipeline-item is an <a> — keep the flex row layout
-   and add link / hover affordances. */
 .ed-pipeline-item{
     display:flex;
     align-items:center;
@@ -1427,14 +1456,12 @@
     margin-top:14px;
 }
 
-.ed-activity-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:14px;
+.ed-activity .ed-panel{
+    overflow:visible;
 }
 
-.ed-activity-grid .ed-panel{
-    overflow:visible;
+.ed-activity .ed-interview-list{
+    max-height:none;
 }
 
 @keyframes edPulseDot{
@@ -1598,110 +1625,6 @@
 
 .ed-interview-cancel{
     color:var(--ed-rose);
-}
-
-
-/* =========================================================
-   INVITE CANDIDATES
-========================================================= */
-
-.ed-invite-list{
-    padding:13px 17px;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    max-height:420px;
-    overflow-y:auto;
-}
-
-.ed-invite-card{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:12px 14px;
-    border:1px solid var(--ed-line);
-    border-radius:13px;
-    background:#fff;
-    transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease;
-    animation:edFadeUp .35s ease both;
-}
-
-.ed-invite-card:hover{
-    border-color:#cfd1f7;
-    box-shadow:0 12px 26px rgba(67,56,202,.10);
-    transform:translateY(-2px);
-}
-
-.ed-invite-avatar{
-    width:39px;
-    height:39px;
-    min-width:39px;
-    border-radius:50%;
-    background:linear-gradient(135deg,var(--ed-primary-soft),#dbdeff);
-    color:var(--ed-primary-dark);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:14px;
-    font-weight:800;
-}
-
-.ed-invite-info{
-    flex:1;
-    min-width:0;
-}
-
-.ed-invite-name{
-    color:#232c47;
-    font-size:12.5px;
-    font-weight:800;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-}
-
-.ed-invite-role{
-    color:var(--ed-ink-faint);
-    font-size:10.5px;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-}
-
-.ed-invite-btn{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-    padding:8px 14px;
-    border-radius:9px;
-    background:var(--ed-primary-soft);
-    color:var(--ed-primary);
-    font-size:10.5px;
-    font-weight:800;
-    text-decoration:none;
-    border:1px solid transparent;
-    cursor:pointer;
-    transition:.22s ease;
-    white-space:nowrap;
-}
-
-.ed-invite-btn i{
-    transition:transform .25s ease;
-}
-
-.ed-invite-btn:hover{
-    background:linear-gradient(135deg,var(--ed-primary),var(--ed-primary-2));
-    color:#fff;
-    box-shadow:0 10px 20px rgba(67,56,202,.28);
-}
-
-.ed-invite-btn:hover i{
-    animation:edFloatBtn .6s ease infinite;
-}
-
-.ed-invite-form{
-    margin:0;
 }
 
 
@@ -2000,10 +1923,6 @@
         height:calc(260px - 52px);
     }
 
-    .ed-activity-grid{
-        grid-template-columns:1fr;
-    }
-
     .ed-hero-inner{
         width:min(100% - 40px,1000px);
         gap:25px;
@@ -2276,7 +2195,7 @@
         <div class="ed-hero-visual">
 
             <img
-                src="{{ asset('assets/img/ccc.png') }}"
+                src="{{ asset('assets/img/ccc.webp') }}"
                 alt="Employer hiring and recruitment"
                 class="ed-hero-image"
                 onerror="this.style.display='none'"
@@ -2500,13 +2419,14 @@
 
             @foreach($latestArticles->take(3) as $article)
 
-                @php
+            @php
 
-                    $articleImage = $article->image ?? '';
+    // Use the URL-building helper instead of the raw DB value
+    $articleImage = $edArticleImageUrl($article->image ?? null);
 
-                    $authorName =
-                        optional($article->author ?? null)->name
-                        ?? 'Admin';
+    $authorName =
+        optional($article->author ?? null)->name
+        ?? 'Admin';
 
                     $articleDescription =
                         $article->body
@@ -2963,7 +2883,7 @@
 
             {{-- NEW APPLICATIONS --}}
 
-            <a href="{{ route('employer.applicants.index', ['status' => 'applied']) }}" class="ed-pipeline-item" title="View new applications">
+            <a href="{{ route('employer.applicants.index', ['tab' => 'applied']) }}" class="ed-pipeline-item" title="View new applications">
 
                 <div class="ed-pipeline-icon">
                     <i class="fas fa-inbox"></i>
@@ -2999,7 +2919,7 @@
 
             {{-- SHORTLISTED --}}
 
-            <a href="{{ route('employer.applicants.index', ['status' => 'shortlisted']) }}" class="ed-pipeline-item" title="View shortlisted applicants">
+            <a href="{{ route('employer.applicants.index', ['tab' => 'shortlisted']) }}" class="ed-pipeline-item" title="View shortlisted applicants">
 
                 <div class="ed-pipeline-icon">
                     <i class="fas fa-star"></i>
@@ -3035,7 +2955,7 @@
 
             {{-- INTERVIEWS --}}
 
-            <a href="{{ route('employer.applicants.index', ['status' => 'interview']) }}" class="ed-pipeline-item" title="View applicants in interview stage">
+            <a href="{{ route('employer.applicants.index', ['tab' => 'interview']) }}" class="ed-pipeline-item" title="View applicants in interview stage">
 
                 <div class="ed-pipeline-icon">
                     <i class="fas fa-comments"></i>
@@ -3071,7 +2991,7 @@
 
             {{-- SELECTED --}}
 
-            <a href="{{ route('employer.applicants.index', ['status' => 'hired']) }}" class="ed-pipeline-item" title="View selected candidates">
+            <a href="{{ route('employer.applicants.index', ['tab' => 'hired']) }}" class="ed-pipeline-item" title="View selected candidates">
 
                 <div class="ed-pipeline-icon">
                     <i class="fas fa-check-circle"></i>
@@ -3148,7 +3068,7 @@
 
         <div class="ed-recommended-grid">
 
-            @foreach($recommendedCandidates as $candidate)
+            @foreach($recommendedCandidates->take(3) as $candidate)
 
                 @php
 
@@ -3217,8 +3137,9 @@
                             @if(!empty($candidate->profile_image))
 
                                 <img
-                                    src="{{ asset('storage/' . $candidate->profile_image) }}"
+                                    src="{{ tln_media_url($candidate->profile_image) }}"
                                     alt="{{ $name }}"
+                                    loading="lazy"
                                 >
 
                             @else
@@ -3368,303 +3289,172 @@
 
 
 {{-- =========================================================
-     UPCOMING INTERVIEWS + INVITE CANDIDATES
+     UPCOMING INTERVIEWS
 ========================================================= --}}
 
 <section class="ed-activity">
 
-    <div class="ed-activity-grid">
+    <div class="ed-panel">
 
+        <div class="ed-panel-header">
 
-        {{-- =================================================
-             UPCOMING INTERVIEWS
-        ================================================= --}}
+            <div class="ed-panel-title">
 
-        <div class="ed-panel">
+                <i class="fas fa-calendar-check"></i>
 
-            <div class="ed-panel-header">
-
-                <div class="ed-panel-title">
-
-                    <i class="fas fa-calendar-check"></i>
-
-                    Upcoming Interviews
-
-                </div>
-
-                <a href="{{ route('employer.applicants.index', ['status' => 'interview']) }}" class="ed-panel-action">
-                    View All →
-                </a>
+                Upcoming Interviews
 
             </div>
 
-
-            @if(($upcomingInterviews ?? collect())->count())
-
-                <div class="ed-interview-list">
-
-                    @foreach($upcomingInterviews as $i => $interview)
-
-                        @php
-
-                            $icApplication =
-                                $interview->application
-                                ?? null;
-
-                            $icName =
-                                optional(
-                                    optional($icApplication)->user
-                                )->name
-                                ?? 'Candidate';
-
-                            $icJob =
-                                optional(
-                                    optional($icApplication)->jobPost
-                                )->title
-                                ?? 'Open Role';
-
-                            $icDate =
-                                $interview->scheduled_at
-                                ?? null;
-
-                            $icIsToday =
-                                $icDate &&
-                                \Illuminate\Support\Carbon::parse($icDate)->isToday();
-
-                        @endphp
-
-
-                        <div
-                            class="ed-interview-row"
-                            style="animation-delay:{{ $i * 60 }}ms"
-                        >
-
-                            <div class="ed-interview-avatar">
-
-                                {{ strtoupper(substr($icName, 0, 1)) }}
-
-                            </div>
-
-
-                            <div class="ed-interview-info">
-
-                                <div class="ed-interview-name">
-                                    {{ $icName }}
-                                </div>
-
-                                <div class="ed-interview-role">
-                                    {{ $icJob }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="ed-interview-when">
-
-                                <span
-                                    class="ed-interview-badge {{ $icIsToday ? 'is-today' : '' }}"
-                                >
-
-                                    {{
-                                        $icDate
-                                            ? \Illuminate\Support\Carbon::parse($icDate)->format('d M, h:i A')
-                                            : 'Scheduled'
-                                    }}
-
-                                </span>
-
-
-                                <div class="ed-interview-actions">
-
-                                    <a href="{{ route('employer.applicants.index', ['status' => 'interview']) }}" class="ed-interview-view">
-                                        View
-                                    </a>
-
-
-                                    @if(
-                                        Route::has('employer.applicants.cancelInterview')
-                                        && $icApplication
-                                    )
-
-                                        <form
-                                            method="POST"
-                                            action="{{ route('employer.applicants.cancelInterview', $icApplication->id) }}"
-                                            style="margin:0;"
-                                        >
-
-                                            @csrf
-
-                                            <button
-                                                type="submit"
-                                                class="ed-interview-cancel"
-                                            >
-                                                Cancel
-                                            </button>
-
-                                        </form>
-
-                                    @endif
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    @endforeach
-
-                </div>
-
-            @else
-
-                <div
-                    class="ed-empty"
-                    style="min-height:230px;"
-                >
-
-                    <div>
-
-                        <div class="ed-empty-icon">
-                            <i class="fas fa-calendar-check"></i>
-                        </div>
-
-                        <strong>
-                            No upcoming interviews
-                        </strong>
-
-                        <span>
-                            Scheduled interviews will appear here.
-                        </span>
-
-                    </div>
-
-                </div>
-
-            @endif
+            <a href="{{ route('employer.applicants.index', ['tab' => 'interview']) }}" class="ed-panel-action">
+                View All →
+            </a>
 
         </div>
 
 
-        {{-- =================================================
-             INVITE CANDIDATES
-        ================================================= --}}
+        @if(($upcomingInterviews ?? collect())->count())
 
-        <div class="ed-panel">
+            <div class="ed-interview-list">
 
-            <div class="ed-panel-header">
+                @foreach($upcomingInterviews as $i => $interview)
 
-                <div class="ed-panel-title">
+                    @php
 
-                    <i class="fas fa-paper-plane"></i>
+                        $icApplication =
+                            $interview->application
+                            ?? null;
 
-                    Invite Candidates to Apply
+                        $icName =
+                            optional(
+                                optional($icApplication)->user
+                            )->name
+                            ?? 'Candidate';
 
-                </div>
+                        $icJob =
+                            optional(
+                                optional($icApplication)->jobPost
+                            )->title
+                            ?? 'Open Role';
 
-                <a href="{{ route('employer.applicants.index') }}" class="ed-panel-action">
-                    Browse All →
-                </a>
+                        $icDate =
+                            $interview->scheduled_at
+                            ?? null;
 
-            </div>
+                        $icIsToday =
+                            $icDate &&
+                            \Illuminate\Support\Carbon::parse($icDate)->isToday();
 
-
-            @if(($recommendedCandidates ?? collect())->count())
-
-                <div class="ed-invite-list">
-
-                    @foreach($recommendedCandidates as $i => $candidate)
-
-                        @php
-
-                            $candidateProfile =
-                                $candidate->employeeRegistration
-                                ?? null;
-
-                            $candidateName =
-                                $candidate->name
-                                ?? 'Employee';
-
-                            $candidateDesignation =
-                                $candidateProfile->designation
-                                ?? 'Software Professional';
-
-                        @endphp
+                    @endphp
 
 
-                        <div
-                            class="ed-invite-card"
-                            style="animation-delay:{{ $i * 60 }}ms"
-                        >
+                    <div
+                        class="ed-interview-row"
+                        style="animation-delay:{{ $i * 60 }}ms"
+                    >
 
-                            <div class="ed-invite-avatar">
+                        <div class="ed-interview-avatar">
 
-                                {{ strtoupper(substr($candidateName, 0, 1)) }}
+                            {{ strtoupper(substr($icName, 0, 1)) }}
 
+                        </div>
+
+
+                        <div class="ed-interview-info">
+
+                            <div class="ed-interview-name">
+                                {{ $icName }}
                             </div>
 
-
-                            <div class="ed-invite-info">
-
-                                <div class="ed-invite-name">
-                                    {{ $candidateName }}
-                                </div>
-
-                                <div class="ed-invite-role">
-                                    {{ $candidateDesignation }}
-                                </div>
-
+                            <div class="ed-interview-role">
+                                {{ $icJob }}
                             </div>
 
+                        </div>
 
-                            {{-- OPEN JOB SELECTION MODAL --}}
 
-                            <button
-                                type="button"
-                                class="ed-invite-btn js-open-invite-modal"
-                                data-candidate-id="{{ $candidate->id }}"
-                                data-candidate-name="{{ $candidateName }}"
+                        <div class="ed-interview-when">
+
+                            <span
+                                class="ed-interview-badge {{ $icIsToday ? 'is-today' : '' }}"
                             >
 
-                                <i class="fas fa-paper-plane"></i>
+                                {{
+                                    $icDate
+                                        ? \Illuminate\Support\Carbon::parse($icDate)->format('d M, h:i A')
+                                        : 'Scheduled'
+                                }}
 
-                                Invite
+                            </span>
 
-                            </button>
+
+                            <div class="ed-interview-actions">
+
+                                <a href="{{ route('employer.applicants.index', ['tab' => 'interview']) }}" class="ed-interview-view">
+                                    View
+                                </a>
+
+
+                                @if(
+                                    Route::has('employer.applicants.cancelInterview')
+                                    && $icApplication
+                                )
+
+                                    <form
+                                        method="POST"
+                                        action="{{ route('employer.applicants.cancelInterview', $icApplication->id) }}"
+                                        style="margin:0;"
+                                    >
+
+                                        @csrf
+
+                                        <button
+                                            type="submit"
+                                            class="ed-interview-cancel"
+                                        >
+                                            Cancel
+                                        </button>
+
+                                    </form>
+
+                                @endif
+
+                            </div>
 
                         </div>
-
-                    @endforeach
-
-                </div>
-
-            @else
-
-                <div
-                    class="ed-empty"
-                    style="min-height:230px;"
-                >
-
-                    <div>
-
-                        <div class="ed-empty-icon">
-                            <i class="fas fa-user-plus"></i>
-                        </div>
-
-                        <strong>
-                            No candidates to invite
-                        </strong>
-
-                        <span>
-                            Matching employee profiles will appear here.
-                        </span>
 
                     </div>
 
+                @endforeach
+
+            </div>
+
+        @else
+
+            <div
+                class="ed-empty"
+                style="min-height:230px;"
+            >
+
+                <div>
+
+                    <div class="ed-empty-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+
+                    <strong>
+                        No upcoming interviews
+                    </strong>
+
+                    <span>
+                        Scheduled interviews will appear here.
+                    </span>
+
                 </div>
 
-            @endif
+            </div>
 
-        </div>
+        @endif
 
     </div>
 

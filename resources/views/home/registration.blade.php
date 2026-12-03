@@ -2,2089 +2,2289 @@
 
 @section('content')
 
-    <!-- Membership Hero -->
-    <section class="hero" id="membership">
-        <div class="container hero-inner">
-            <div class="hero-copy">
-                <p class="eyebrow">Welcome to Our Community</p>
-                <h1>
-                    Become a <span class="accent-text">Premium Member</span>
-                </h1>
-                <p class="hero-sub">
-                    Unlock exclusive benefits, connect with industry leaders, and accelerate your
-                    professional growth with our premium membership program.
+@php
+    $roles = [
+        'student' => 'Student', 'employee' => 'Employee', 'employer' => 'Employer',
+        'freelancer' => 'Freelancer', 'investor' => 'Investor', 'mentor' => 'Mentor',
+    ];
+    $roleMeta = [
+    'student' => [
+        'icon' => 'fa-user-graduate',
+        'color' => '#2563eb',
+        'tint' => '#eff6ff',
+        'tag' => 'Internships & Learning'
+    ],
+    'employee' => [
+        'icon' => 'fa-briefcase',
+        'color' => '#059669',
+        'tint' => '#ecfdf5',
+        'tag' => 'Career Growth & Jobs'
+    ],
+    'freelancer' => [
+        'icon' => 'fa-laptop-code',
+        'color' => '#7c3aed',
+        'tint' => '#f5f3ff',
+        'tag' => 'Client Projects & Showcase'
+    ],
+    'mentor' => [
+        'icon' => 'fa-chalkboard-user',
+        'color' => '#0284c7',
+        'tint' => '#f0f9ff',
+        'tag' => 'Trainings & Guidance'
+    ],
+    'employer' => [
+        'icon' => 'fa-building',
+        'color' => '#ea580c',
+        'tint' => '#fff7ed',
+        'tag' => 'Hiring & Talent Screening'
+    ],
+    'investor' => [
+        'icon' => 'fa-chart-line',
+        'color' => '#dc2626',
+        'tint' => '#fef2f2',
+        'tag' => 'Startups & Deal Flow'
+    ],
+];
+$characterLimits = [
+    // Common account fields
+    'name' => 100,
+    'email' => 150,
+
+    'student' => [
+        'college_name' => 150,
+        'university' => 150,
+        'course' => 100,
+        'skills' => 500,
+        'interested_domain' => 150,
+    ],
+
+    'employee' => [
+        'company_name' => 150,
+        'designation' => 100,
+        'linkedin' => 255,
+        'skills' => 500,
+    ],
+
+    'employer' => [
+        'company_name' => 150,
+        'industry' => 100,
+        'gst_number' => 15,
+        'pan_number' => 10,
+        'website' => 255,
+        'company_address' => 500,
+    ],
+
+    'freelancer' => [
+        'specialization' => 150,
+        'portfolio_link' => 255,
+        'github' => 255,
+        'linkedin' => 255,
+        'skills' => 500,
+    ],
+
+    'investor' => [
+        'organization' => 150,
+        'preferred_sectors' => 200,
+        'linkedin' => 255,
+        'website' => 255,
+        'bio' => 1000,
+    ],
+
+    'mentor' => [
+        'company' => 150,
+        'designation' => 100,
+        'expertise' => 150,
+        'linkedin' => 255,
+        'bio' => 1000,
+    ],
+];
+
+    $requestedRole = request()->query('role');
+    $selectedRole  = old('role', array_key_exists($requestedRole, $roles) ? $requestedRole : 'student');
+
+    // t=type n=name l=label r=required p=placeholder/button text o=options f=full width a=accept x=extra attrs note=helper text
+    $fields = [
+        'student' => [
+            ['t'=>'text','n'=>'college_name','l'=>'College Name','r'=>1,'p'=>'Enter college name'],
+            ['t'=>'text','n'=>'university','l'=>'University','r'=>1,'p'=>'Enter university'],
+            ['t'=>'text','n'=>'course','l'=>'Course','r'=>1,'p'=>'e.g. B.Tech CSE'],
+            ['t'=>'select','n'=>'year','l'=>'Year of Study','r'=>1,'p'=>'Select year','o'=>['1st Year','2nd Year','3rd Year','4th Year','Final Year','Graduated']],
+            ['t'=>'textarea','n'=>'skills','l'=>'Skills','p'=>'e.g. Python, React, Machine Learning','f'=>1],
+            ['t'=>'text','n'=>'interested_domain','l'=>'Interested Domain','p'=>'e.g. Web Development','f'=>1],
+            ['t'=>'file','n'=>'resume','l'=>'Resume','p'=>'Upload Resume','a'=>'.pdf,.doc,.docx'],
+            ['t'=>'file','n'=>'college_id_card','l'=>'College ID Card','p'=>'Upload ID Card','a'=>'.jpg,.jpeg,.png'],
+        ],
+        'employee' => [
+            ['t'=>'text','n'=>'company_name','l'=>'Company Name','r'=>1,'p'=>'Current company name'],
+            ['t'=>'text','n'=>'designation','l'=>'Designation','r'=>1,'p'=>'Your job title'],
+            
+            ['t'=>'number','n'=>'experience_years','l'=>'Years of Experience','r'=>1,'p'=>'e.g. 5','x'=>'min="0" max="60" step="1"'],
+
+            ['t'=>'number','n'=>'current_ctc','l'=>'Current CTC (LPA)','p'=>'e.g. 5.5','x'=>'step="0.01" min="0" max="99.99"'],
+
+            ['t'=>'number','n'=>'expected_ctc','l'=>'Expected CTC (LPA)','p'=>'e.g. 8.0','x'=>'step="0.01" min="0" max="99.99"'],
+                        
+            ['t'=>'url','n'=>'linkedin','l'=>'LinkedIn Profile','p'=>'https://linkedin.com/in/...'],
+            ['t'=>'file','n'=>'profile_photo','l'=>'Profile Photo','p'=>'Upload Profile Photo','a'=>'.jpg,.jpeg,.png','note'=>'JPG, JPEG or PNG. Maximum 3 MB.'],
+            ['t'=>'textarea','n'=>'skills','l'=>'Skills','p'=>'e.g. Java, Spring Boot, AWS','f'=>1],
+            ['t'=>'file','n'=>'resume','l'=>'Resume','p'=>'Upload Resume','a'=>'.pdf,.doc,.docx'],
+            ['t'=>'file','n'=>'experience_proof','l'=>'Experience Proof','p'=>'Upload Proof','a'=>'.pdf,.jpg,.jpeg,.png'],
+        ],
+        'employer' => [
+            ['t'=>'text','n'=>'company_name','l'=>'Company Name','r'=>1,'p'=>'Company name'],
+            ['t'=>'text','n'=>'industry','l'=>'Industry','p'=>'e.g. Technology, Finance'],
+            
+            ['t'=>'text','n'=>'gst_number','l'=>'GST Number','p'=>'Enter GSTIN',
+                'x'=>'maxlength="15" minlength="15" pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z]Z[0-9A-Za-z]" autocomplete="off"'],
+            
+            ['t'=>'text','n'=>'pan_number','l'=>'PAN Number','p'=>'Enter PAN Number',
+                'x'=>'maxlength="10" minlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" autocomplete="off"'],
+            
+            ['t'=>'select','n'=>'company_size','l'=>'Company Size','p'=>'Select range','o'=>['1-10'=>'1–10 employees','11-50'=>'11–50 employees','51-200'=>'51–200 employees','201-500'=>'201–500 employees','500+'=>'500+ employees']],
+            
+            ['t'=>'url','n'=>'website','l'=>'Website','p'=>'https://...'],
+            ['t'=>'textarea','n'=>'company_address','l'=>'Company Address','r'=>1,'p'=>'Full company address','f'=>1],
+            
+            ['t'=>'file','n'=>'company_logo','l'=>'Company Logo','p'=>'Upload Logo','a'=>'.jpg,.jpeg,.png'],
+            
+            ['t'=>'file','n'=>'company_documents','l'=>'Company Documents','p'=>'Upload Documents','a'=>'.pdf,.doc,.docx'],
+        ],
+        'freelancer' => [
+            ['t'=>'text','n'=>'specialization','l'=>'Specialization','r'=>1,'p'=>'e.g. UI/UX Design'],
+            
+            ['t'=>'number','n'=>'experience','l'=>'Years of Experience',
+                 'r'=>1,'p'=>'e.g. 3',
+                 'x'=>'min="0" max="60" step="1"'],
+                
+                ['t'=>'number','n'=>'hourly_rate','l'=>'Hourly Rate (₹)',
+                 'r'=>1,'p'=>'e.g. 500',
+                 'x'=>'min="1" max="999999.99" step="0.01"'],
+            
+            ['t'=>'select','n'=>'availability','l'=>'Availability','p'=>'Select availability','o'=>['Full-time','Part-time','Weekends','Not available'=>'Not available right now']],
+            ['t'=>'url','n'=>'portfolio_link','l'=>'Portfolio Link','p'=>'https://...'],
+            ['t'=>'url','n'=>'github','l'=>'GitHub Profile','p'=>'https://github.com/...'],
+            ['t'=>'url','n'=>'linkedin','l'=>'LinkedIn Profile','p'=>'https://linkedin.com/in/...'],
+            ['t'=>'textarea','n'=>'skills','l'=>'Skills','p'=>'e.g. Figma, React, WordPress','f'=>1],
+        ],
+        'investor' => [
+            ['t'=>'text','n'=>'organization','l'=>'Organization','r'=>1,'p'=>"Fund, firm, or 'Individual'"],
+            ['t'=>'select','n'=>'investment_stage','l'=>'Investment Stage','r'=>1,'p'=>'Select stage','o'=>['Idea','Pre-seed','Seed','Series A','Series B+','Growth']],
+            ['t'=>'select','n'=>'investment_range','l'=>'Investment Range','r'=>1,'p'=>'Select range','o'=>['Under ₹5L'=>'Under ₹5L','₹5L - ₹25L'=>'₹5L – ₹25L','₹25L - ₹1Cr'=>'₹25L – ₹1Cr','₹1Cr - ₹5Cr'=>'₹1Cr – ₹5Cr','₹5Cr+'=>'₹5Cr+']],
+            ['t'=>'text','n'=>'preferred_sectors','l'=>'Preferred Sectors','r'=>1,'p'=>'e.g. Fintech, HealthTech'],
+            ['t'=>'url','n'=>'linkedin','l'=>'LinkedIn Profile','p'=>'https://linkedin.com/in/...'],
+            ['t'=>'url','n'=>'website','l'=>'Website','p'=>'https://...'],
+            ['t'=>'textarea','n'=>'bio','l'=>'Short Bio','p'=>'Tell us about yourself and your investment philosophy...','f'=>1],
+            ['t'=>'file','n'=>'verification_document','l'=>'Verification Document','r'=>1,'p'=>'Upload Document','a'=>'.pdf,.jpg,.jpeg,.png','f'=>1],
+        ],
+        'mentor' => [
+            ['t'=>'text','n'=>'company','l'=>'Company','r'=>1,'p'=>'Current or most recent company'],
+            ['t'=>'text','n'=>'designation','l'=>'Designation','r'=>1,'p'=>'Your job title'],
+            ['t'=>'text','n'=>'expertise','l'=>'Area of Expertise','r'=>1,'p'=>'e.g. Product Management'],
+            
+            ['t'=>'number','n'=>'years_of_experience','l'=>'Years of Experience','r'=>1,'p'=>'e.g. 10','x'=>'min="0" max="60" step="1"'],
+            
+            ['t'=>'select','n'=>'availability','l'=>'Availability','p'=>'Select availability','o'=>['Weekdays','Weekends','Flexible']],
+            ['t'=>'url','n'=>'linkedin','l'=>'LinkedIn Profile','p'=>'https://linkedin.com/in/...'],
+            ['t'=>'textarea','n'=>'bio','l'=>'Short Bio','p'=>'Tell us about your experience and mentoring philosophy...','f'=>1],
+            ['t'=>'file','n'=>'resume','l'=>'Resume','p'=>'Upload Resume','a'=>'.pdf,.doc,.docx'],
+        ],
+    ];
+    $showForm = $errors->registration->any()
+    || session('error')
+    || session('registration_error')
+    || session('status')
+    || request()->has('role')
+    || request()->has('open');
+@endphp
+
+<div class="rg-page">
+
+    {{-- ===== 1. EXECUTIVE MEMBERSHIP HERO ===== --}}
+    <section class="rg-hero" id="membership">
+        <div class="rg-hero-grid-bg" aria-hidden="true"></div>
+        <div class="rg-blob rg-blob--blue" aria-hidden="true"></div>
+        <div class="rg-blob rg-blob--lavender" aria-hidden="true"></div>
+        <div class="rg-blob rg-blob--aqua" aria-hidden="true"></div>
+
+        <div class="rg-wrap rg-hero-grid">
+            <div class="rg-hero-left">
+                <span class="rg-eyebrow">
+                    <span class="rg-eyebrow-dot" aria-hidden="true"></span>
+                    Official Tech Leaders Network Membership
+                </span>
+
+                <h1>Become a <span>Premium Member</span></h1>
+
+                <p class="rg-sub">
+                    Unlock exclusive benefits, connect with verified technology leaders, and accelerate your career or venture inside one unified ecosystem.
                 </p>
-                <div class="hero-badges">
-                    <span class="badge">
-                        <svg viewBox="0 0 24 24" width="16" height="16">
-                            <path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z" fill="currentColor"
-                                stroke="none" />
-                        </svg>
-                        Verified Badge
+
+                <div class="rg-badges">
+                    <span class="rg-badge">
+                        <span class="rg-badge-ico"><i class="fa-solid fa-certificate" aria-hidden="true"></i></span>
+                        <span>Verified Badge</span>
                     </span>
-                    <span class="badge">
-                        <svg viewBox="0 0 24 24" width="16" height="16">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"
-                                fill="none" />
-                            <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" fill="none" />
-                        </svg>
-                        24/7 Support
+                    <span class="rg-badge">
+                        <span class="rg-badge-ico rg-badge-ico--green"><i class="fa-solid fa-headset" aria-hidden="true"></i></span>
+                        <span>24/7 Member Support</span>
                     </span>
-                    <span class="badge">
-                        <svg viewBox="0 0 24 24" width="16" height="16">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2"
-                                fill="none" />
-                            <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"
-                                fill="none" />
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor"
-                                stroke-width="2" fill="none" />
-                        </svg>
-                        Exclusive Network
+                    <span class="rg-badge">
+                        <span class="rg-badge-ico rg-badge-ico--cyan"><i class="fa-solid fa-network-wired" aria-hidden="true"></i></span>
+                        <span>Exclusive Ecosystem</span>
                     </span>
                 </div>
             </div>
 
-            <div class="hero-membership">
-                <div class="membership-card">
-                    <span class="membership-glow"></span>
-                    <div class="membership-badge">
-                        <svg viewBox="0 0 24 24" width="28" height="28">
-                            <path
-                                d="M12 15C15.866 15 19 11.866 19 8C19 4.13401 15.866 1 12 1C8.13401 1 5 4.13401 5 8C5 11.866 8.13401 15 12 15Z"
-                                stroke="white" stroke-width="1.5" fill="rgba(255,255,255,0.15)" />
-                            <path d="M8.21 13.89L7 23L12 20L17 23L15.79 13.88" stroke="white" stroke-width="1.5"
-                                stroke-linejoin="round" />
-                        </svg>
+            <div class="rg-hero-right">
+                <div class="rg-mcard">
+                    <span class="rg-mglow" aria-hidden="true"></span>
+
+                    <div class="rg-mcard-top">
+                        <div class="rg-mbadge">
+                            <i class="fa-solid fa-crown" aria-hidden="true"></i>
+                        </div>
+                        <span class="rg-mpill">6 Dedicated Portals</span>
                     </div>
+
                     <h3>Ready to Get Started?</h3>
-                    <p>Join thousands of professionals who are already part of our growing community.</p>
-                    <div class="membership-actions">
-                        <button class="btn btn-primary" id="joinNowBtn">
+                    <p>Join technology professionals, founders, mentors, and investors building their future in TLN.</p>
+
+                    <ul class="rg-mchecklist">
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Role-tailored onboarding in 3 minutes</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verified directory &amp; portal tools</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Transparent review &amp; activation</li>
+                    </ul>
+
+                    <div class="rg-mactions">
+                        <button type="button" class="rg-btn rg-btn-primary" id="joinNowBtn">
                             <span>Join Now</span>
-                            <svg viewBox="0 0 24 24" width="16" height="16">
-                                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" />
-                            </svg>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </button>
 
                         @guest
-                            <a href="#" class="btn btn-secondary" id="membershipLoginBtn" data-login-trigger>
+                            <a href="#"
+                               class="rg-btn rg-btn-ghost"
+                               id="membershipLoginBtn"
+                               onclick="event.preventDefault(); document.getElementById('loginBtn').click();">
+                                <i class="fa-regular fa-user" aria-hidden="true"></i>
                                 <span>Login</span>
                             </a>
                         @else
                             <form method="POST" action="{{ route('member-logout') }}" style="margin:0;">
                                 @csrf
-                                <button type="submit" class="btn btn-secondary" id="membershipLogoutBtn">
+                                <button type="submit" class="rg-btn rg-btn-ghost" id="membershipLogoutBtn">
+                                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                                     <span>Sign Out</span>
                                 </button>
                             </form>
                         @endguest
                     </div>
-                    <p class="membership-note">
-                        <svg viewBox="0 0 24 24" width="14" height="14">
-                            <path d="M12 2a10 10 0 1 0 10 10 10 10 0 0 0-10-10z" stroke="currentColor" stroke-width="2"
-                                fill="none" />
-                            <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" fill="none" />
-                        </svg>
-                        Free trial available • No credit card required
-                    </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Registration Section - Full Width -->
-    <section class="registration-section" id="registration-section">
-        <div class="registration-wrapper-full">
-            @if (session('status'))
-                <div class="alert alert-success animate-fadeIn">
-                    <svg viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2" fill="none"
-                            stroke-linecap="round" />
-                        <path d="M22 4L12 14.01l-3-3" stroke="currentColor" stroke-width="2" fill="none"
-                            stroke-linecap="round" />
-                    </svg>
-                    {{ session('status') }}
+    {{-- ===== 2. QUICK ROLE TRACK SELECTOR STRIP ===== --}}
+    <section class="rg-tracks" aria-label="Choose a membership portal to start">
+        <div class="rg-wrap">
+            <div class="rg-tracks-head">
+                <div>
+                    <span class="rg-tracks-kicker">Start By Portal</span>
+                    <h2>Choose Your Membership Track</h2>
                 </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="alert alert-error animate-shake">
-                    <svg viewBox="0 0 24 24" width="20" height="20">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                    </svg>
-                    <div>
-                        <strong>Please fix the following errors:</strong>
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-error animate-shake">
-                    <svg viewBox="0 0 24 24" width="20" height="20">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                    </svg>
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <div class="form-header text-center">
-                <h2>Create Your Account</h2>
-                <p>Fill in your details to get started with your professional journey</p>
+                <p>Select your role below to jump straight into registration with tailored fields.</p>
             </div>
 
-            <form method="POST" action="{{ route('do_registration') }}" enctype="multipart/form-data" id="registerForm"
-                novalidate>
+            <div class="rg-track-grid">
+                @foreach ($roles as $value => $label)
+                    @php $meta = $roleMeta[$value];
+                    $characterLimits = [
+                            // Common account fields
+                            'name' => 100,
+                            'email' => 150,
+                        
+                            'student' => [
+                                'college_name' => 150,
+                                'university' => 150,
+                                'course' => 100,
+                                'skills' => 500,
+                                'interested_domain' => 150,
+                            ],
+                        
+                            'employee' => [
+                                'company_name' => 150,
+                                'designation' => 100,
+                                'linkedin' => 255,
+                                'skills' => 500,
+                            ],
+                        
+                            'employer' => [
+                                'company_name' => 150,
+                                'industry' => 100,
+                                'gst_number' => 15,
+                                'pan_number' => 10,
+                                'website' => 255,
+                                'company_address' => 500,
+                            ],
+                        
+                            'freelancer' => [
+                                'specialization' => 150,
+                                'portfolio_link' => 255,
+                                'github' => 255,
+                                'linkedin' => 255,
+                                'skills' => 500,
+                            ],
+                        
+                            'investor' => [
+                                'organization' => 150,
+                                'preferred_sectors' => 200,
+                                'linkedin' => 255,
+                                'website' => 255,
+                                'bio' => 1000,
+                            ],
+                        
+                            'mentor' => [
+                                'company' => 150,
+                                'designation' => 100,
+                                'expertise' => 150,
+                                'linkedin' => 255,
+                                'bio' => 1000,
+                            ],
+                        ];
+                    @endphp
+                    <button
+                        type="button"
+                        class="rg-track-card {{ $selectedRole === $value && $showForm ? 'is-selected' : '' }}"
+                        data-pick-role="{{ $value }}"
+                        style="--track-color: {{ $meta['color'] }}; --track-tint: {{ $meta['tint'] }};"
+                    >
+                        <div class="rg-track-ico">
+                            <i class="fa-solid {{ $meta['icon'] }}" aria-hidden="true"></i>
+                        </div>
+                        <div class="rg-track-copy">
+                            <strong>{{ $label }}</strong>
+                            <span>{{ $meta['tag'] }}</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right rg-track-arrow" aria-hidden="true"></i>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ===== 3. REGISTRATION FORM WORKSPACE ===== --}}
+    <section class="rg-reg {{ $showForm ? 'visible' : '' }}" id="registration-section">
+        <div class="rg-panel">
+
+            @if (session('status'))
+                <div class="rg-alert rg-alert-ok">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <div>{{ session('status') }}</div>
+                </div>
+            @endif
+
+            @if (session('registration_error'))
+                <div class="rg-alert rg-alert-error">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <div>{{ session('registration_error') }}</div>
+                </div>
+            @endif
+
+            <div class="rg-formhead">
+                <span class="rg-formhead-kicker">3-Step Application</span>
+                <h2>Create Your Account</h2>
+                <p>Fill in your details below to get started with your professional TLN portal</p>
+            </div>
+
+            <form method="POST" action="{{ route('do_registration') }}" enctype="multipart/form-data" id="registerForm" novalidate>
                 @csrf
 
-                <!-- Progress Steps -->
-                <div class="progress-steps">
-                    <div class="step active" data-step="1">
-                        <div class="step-circle">
-                            <span class="step-number">1</span>
-                            <svg class="step-check" viewBox="0 0 24 24" width="16" height="16">
-                                <polyline points="20 6 9 17 4 12" stroke="currentColor" stroke-width="3" fill="none"
-                                    stroke-linecap="round" />
-                            </svg>
-                        </div>
-                        <div class="step-label">Account Info</div>
+                {{-- Progress --}}
+                <div class="rg-steps">
+                    <div class="rg-step active" data-step="1">
+                        <div class="rg-circle"><span>1</span></div>
+                        <div class="rg-slabel">Account Info</div>
                     </div>
-                    <div class="step-connector" id="connector1"></div>
-                    <div class="step" data-step="2">
-                        <div class="step-circle">
-                            <span class="step-number">2</span>
-                            <svg class="step-check" viewBox="0 0 24 24" width="16" height="16">
-                                <polyline points="20 6 9 17 4 12" stroke="currentColor" stroke-width="3" fill="none"
-                                    stroke-linecap="round" />
-                            </svg>
-                        </div>
-                        <div class="step-label">Choose Role</div>
+                    <div class="rg-connector" id="connector1"></div>
+                    <div class="rg-step" data-step="2">
+                        <div class="rg-circle"><span>2</span></div>
+                        <div class="rg-slabel">Choose Role</div>
                     </div>
-                    <div class="step-connector" id="connector2"></div>
-                    <div class="step" data-step="3">
-                        <div class="step-circle">
-                            <span class="step-number">3</span>
-                            <svg class="step-check" viewBox="0 0 24 24" width="16" height="16">
-                                <polyline points="20 6 9 17 4 12" stroke="currentColor" stroke-width="3" fill="none"
-                                    stroke-linecap="round" />
-                            </svg>
-                        </div>
-                        <div class="step-label">Role Details</div>
+                    <div class="rg-connector" id="connector2"></div>
+                    <div class="rg-step" data-step="3">
+                        <div class="rg-circle"><span>3</span></div>
+                        <div class="rg-slabel">Role Details</div>
                     </div>
                 </div>
 
-                <div class="form-sections-grid">
-                    <!-- Step 1: Account Information -->
-                    <div class="form-card" id="step1-section">
-                        <div class="card-header">
-                            <div class="card-icon" style="background: linear-gradient(135deg, #2ECC71, #27AE60);">
-                                <svg viewBox="0 0 24 24" width="24" height="24">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="white" stroke-width="2"
-                                        fill="none" />
-                                    <circle cx="12" cy="7" r="4" stroke="white" stroke-width="2"
-                                        fill="none" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3>Account Information</h3>
-                                <p>Fill in your basic details to create your account.</p>
-                            </div>
+                {{-- Step 1 --}}
+                <div class="rg-box" id="step1-section">
+                    <div class="rg-boxhead">
+                        <div class="rg-bicon" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">
+                            <i class="fa-regular fa-user" aria-hidden="true"></i>
                         </div>
-
-                        <div class="form-grid">
-                            <div class="form-group full-width">
-                                <label class="form-label">
-                                    <span>Full Name</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <div class="input-wrapper">
-                                    <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18">
-                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor"
-                                            stroke-width="2" fill="none" />
-                                        <circle cx="12" cy="7" r="4" stroke="currentColor"
-                                            stroke-width="2" fill="none" />
-                                    </svg>
-                                    <input type="text" name="name" value="{{ old('name') }}" required
-                                        placeholder="Enter your full name">
-                                </div>
-                                @error('name')
-                                    <span class="error-message">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">
-                                    <span>Email Address</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <div class="input-wrapper">
-                                    <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18">
-                                        <path
-                                            d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
-                                            stroke="currentColor" stroke-width="2" fill="none" />
-                                        <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"
-                                            fill="none" />
-                                    </svg>
-                                    <input type="email" name="email" value="{{ old('email') }}" required
-                                        placeholder="your@email.com">
-                                </div>
-                                @error('email')
-                                    <span class="error-message">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">
-                                    <span>Phone Number</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <div class="input-wrapper">
-                                    <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18">
-                                        <path
-                                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                                            stroke="currentColor" stroke-width="2" fill="none" />
-                                    </svg>
-                                    <input type="text" name="phone" value="{{ old('phone') }}" required
-                                        placeholder="+91 9XXXXXXXXX">
-                                </div>
-                                @error('phone')
-                                    <span class="error-message">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="form-group" id="passwordFieldGroup">
-                                <label class="form-label">
-                                    <span>Password</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <div class="input-wrapper">
-                                    <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18">
-                                        <rect x="3" y="11" width="18" height="11" rx="2"
-                                            stroke="currentColor" stroke-width="2" fill="none" />
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2"
-                                            fill="none" />
-                                    </svg>
-                                    <input type="password" name="password" id="passwordInput" required
-                                        placeholder="Minimum 8 characters">
-                                </div>
-                                @error('password')
-                                    <span class="error-message">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="form-group" id="passwordConfirmFieldGroup">
-                                <label class="form-label">
-                                    <span>Confirm Password</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <div class="input-wrapper">
-                                    <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18">
-                                        <rect x="3" y="11" width="18" height="11" rx="2"
-                                            stroke="currentColor" stroke-width="2" fill="none" />
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2"
-                                            fill="none" />
-                                    </svg>
-                                    <input type="password" name="password_confirmation" id="passwordConfirmInput"
-                                        required placeholder="Re-enter your password">
-                                </div>
-                            </div>
+                        <div>
+                            <h3>Account Information</h3>
+                            <p>Fill in your basic credentials to create your Tech Leaders Network account.</p>
                         </div>
                     </div>
 
-                    <!-- Step 2: Role Selection -->
-                    <div class="form-card" id="step2-section">
-                        <div class="card-header">
-                            <div class="card-icon" style="background: linear-gradient(135deg, #4A90D9, #357ABD);">
-                                <svg viewBox="0 0 24 24" width="24" height="24">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="white" stroke-width="2"
-                                        fill="none" />
-                                    <circle cx="9" cy="7" r="4" stroke="white" stroke-width="2"
-                                        fill="none" />
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="white"
-                                        stroke-width="2" fill="none" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3>Are you a?</h3>
-                                <p>Select the role that best describes you. This will customize your registration
-                                    experience.</p>
-                            </div>
+                    <div class="rg-grid">
+                        <div class="rg-group full">
+                            <label class="rg-label" for="reg_name">
+                                <span>Full Name</span><span class="rg-req">*</span>
+                            </label>
+                        
+                            <input
+                                type="text"
+                                id="reg_name"
+                                name="name"
+                                value="{{ old('name') }}"
+                                maxlength="100"
+                                data-maxlength="100"
+                                required
+                                class="{{ $errors->registration->has('name') ? 'is-invalid' : '' }}"
+                                placeholder="Enter your full name"
+                            >
+                        
+                            <small class="rg-note rg-character-count" data-for="reg_name">
+                                0 / 100 characters
+                            </small>
+                            
+                            <span class="rg-error" id="nameError" style="display:none;"></span>
+                            @error('name', 'registration')
+                                <span class="rg-error">{{ $message }}</span>
+                            @enderror
                         </div>
 
-                        <div class="role-radio-grid">
-                            @php
-                                $roles = [
-                                    'student' => 'Student',
-                                    'employee' => 'Employee',
-                                    'employer' => 'Employer',
-                                    'freelancer' => 'Freelancer',
-                                    'investor' => 'Investor',
-                                    'mentor' => 'Mentor',
-                                ];
-                                $selectedRole = old('role', 'student');
-                            @endphp
+                        <div class="rg-group">
+                            <label class="rg-label" for="reg_email">
+                                <span>Email Address</span><span class="rg-req">*</span>
+                            </label>
+                        
+                            <input
+                                type="email"
+                                id="reg_email"
+                                name="email"
+                                value="{{ old('email') }}"
+                                maxlength="150"
+                                data-maxlength="150"
+                                required
+                                class="{{ $errors->registration->has('email') ? 'is-invalid' : '' }}"
+                                placeholder="your@email.com"
+                            >
+                        
+                            <small class="rg-note rg-character-count" data-for="reg_email">
+                                0 / 150 characters
+                            </small>
+                        
+                            @error('email', 'registration')
+                                <span class="rg-error">{{ $message }}</span>
+                            @enderror
+                        </div>
 
-                            @foreach ($roles as $value => $label)
-                                <label class="role-radio-card" data-role="{{ $value }}">
-                                    <input type="radio" name="role" value="{{ $value }}"
-                                        {{ $selectedRole === $value ? 'checked' : '' }} required>
-                                    <span class="radio-circle"></span>
-                                    <span class="radio-label">{{ $label }}</span>
-                                </label>
-                            @endforeach
+                      <div class="rg-group">
+                            <label class="rg-label" for="phoneInput">
+                                <span>Phone Number</span><span class="rg-req">*</span>
+                            </label>
+                        
+                            <input
+                                type="tel"
+                                name="phone"
+                                id="phoneInput"
+                                value="{{ old('phone') }}"
+                                required
+                                autocomplete="tel"
+                                inputmode="tel"
+                                maxlength="14"
+                                pattern="^(?:\+91[\s-]?)?[6-9]\d{9}$"
+                                title="Enter a valid 10-digit mobile number (e.g. 9876543210 or +919876543210)"
+                                class="{{ $errors->registration->has('phone') ? 'is-invalid' : '' }}"
+                                placeholder="+919876543210"
+                                aria-describedby="phoneError"
+                            >
+                        
+                            <!--<small class="rg-note">10-digit Indian mobile number, optionally with +91.</small>-->
+                        
+                            {{-- client-side error --}}
+                            <span class="rg-error" id="phoneError" data-client="1" style="display:none;"></span>
+                        
+                            {{-- server-side error --}}
+                            @error('phone', 'registration')
+                                <span class="rg-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="rg-group" id="passwordFieldGroup">
+                            <label class="rg-label" for="passwordInput">
+                                <span>Password</span><span class="rg-req">*</span>
+                            </label>
+                        
+                            <div class="rg-pw">
+                                <input
+                                    type="password"
+                                    name="password"
+                                    id="passwordInput"
+                                    required
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    class="{{ $errors->registration->has('password') ? 'is-invalid' : '' }}"
+                                    placeholder="Minimum 8 characters"
+                                >
+                        
+                                <button
+                                    type="button"
+                                    class="rg-eye"
+                                    data-target="passwordInput"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        
+                            <small class="rg-note">Password must contain at least 8 characters.</small>
+                        
+                            @error('password', 'registration')
+                                <span class="rg-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        
+                        <div class="rg-group" id="passwordConfirmFieldGroup">
+                            <label class="rg-label" for="passwordConfirmInput">
+                                <span>Confirm Password</span><span class="rg-req">*</span>
+                            </label>
+                        
+                            <div class="rg-pw">
+                                <input
+                                    type="password"
+                                    name="password_confirmation"
+                                    id="passwordConfirmInput"
+                                    required
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    class="{{ $errors->registration->has('password_confirmation') ? 'is-invalid' : '' }}"
+                                    placeholder="Re-enter your password"
+                                >
+                        
+                                <button
+                                    type="button"
+                                    class="rg-eye"
+                                    data-target="passwordConfirmInput"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        
+                            @error('password_confirmation', 'registration')
+                                <span class="rg-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Step 2 --}}
+                <div class="rg-box" id="step2-section">
+                    <div class="rg-boxhead">
+                        <div class="rg-bicon" style="background:linear-gradient(135deg,#0284c7,#2563eb)">
+                            <i class="fa-solid fa-users" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3>Are you a?</h3>
+                            <p>Select the role that best describes you. This customizes your portal fields and dashboard.</p>
                         </div>
                     </div>
 
-                    <!-- Step 3: Role-Specific Details -->
-                    <div class="form-card" id="step3-section">
-                        <div class="card-header">
-                            <div class="card-icon" id="roleDetailIcon"
-                                style="background: linear-gradient(135deg, #4A90D9, #357ABD);">
-                                <svg viewBox="0 0 24 24" width="24" height="24">
-                                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="white" stroke-width="2" fill="none" />
-                                    <path d="M2 17l10 5 10-5" stroke="white" stroke-width="2" fill="none" />
-                                    <path d="M2 12l10 5 10-5" stroke="white" stroke-width="2" fill="none" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 id="roleDetailTitle">Student Details</h3>
-                                <p id="roleDescription">Provide your educational details to get started with internships
-                                    and learning opportunities.</p>
-                            </div>
-                        </div>
+                    <div class="rg-roles">
+                        @foreach ($roles as $value => $label)
+                            @php $meta = $roleMeta[$value]; @endphp
+                            <label class="rg-role" data-role="{{ $value }}" style="--role-color: {{ $meta['color'] }}; --role-tint: {{ $meta['tint'] }};">
+                                <input type="radio" name="role" value="{{ $value }}" {{ $selectedRole === $value ? 'checked' : '' }} required>
+                                <span class="rg-radio"></span>
+                                <span class="rg-role-ico"><i class="fa-solid {{ $meta['icon'] }}" aria-hidden="true"></i></span>
+                                <span class="rg-rlabel">{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
 
-                        <div class="form-grid" id="dynamicFields">
-                            <!-- Dynamic fields injected by JavaScript -->
+                {{-- Step 3 --}}
+                <div class="rg-box" id="step3-section">
+                    <div class="rg-boxhead">
+                        <div class="rg-bicon" id="roleDetailIcon" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 id="roleDetailTitle">Student Details</h3>
+                            <p id="roleDescription">Provide your educational details to get started with internships and learning opportunities.</p>
                         </div>
                     </div>
+                    <div class="rg-grid" id="dynamicFields"></div>
+                </div>
 
-                    <!-- Terms and Submit -->
-                    <div class="form-card submit-card">
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="terms" required>
-                            <span class="checkbox-custom">
-                                <svg viewBox="0 0 24 24" width="14" height="14">
-                                    <polyline points="20 6 9 17 4 12" stroke="white" stroke-width="3" fill="none"
-                                        stroke-linecap="round" />
-                                </svg>
-                            </span>
-                            <span class="checkbox-text">
-                                I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy
-                                    Policy</a>.
+                {{-- Terms --}}
+                <div class="rg-box rg-submit" id="terms-section">
+                    <div class="rg-group rg-terms">
+                        <label class="rg-check {{ $errors->registration->has('terms') ? 'is-invalid' : '' }}">
+                            <input type="checkbox" name="terms" value="1" {{ old('terms') ? 'checked' : '' }}>
+                            <span class="rg-tick"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                            <span class="rg-ctext">
+                                I agree to the <a href="{{ route('terms.conditions') }}">Terms of Service</a> and <a href="{{ route('privacy.policy') }}">Privacy Policy</a>.
                                 I understand my details will be reviewed as part of membership verification.
                             </span>
                         </label>
 
-                        <button type="submit" class="submit-btn">
-                            <span>Create Account</span>
-                            <svg viewBox="0 0 24 24" width="20" height="20">
-                                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"
-                                    stroke-linecap="round" />
-                            </svg>
-                        </button>
-
-                        <p class="signin-text">
-                            Already a member?
-                            <a href="{{ route('membership') }}">Sign in to your account</a>
-                        </p>
+                        @error('terms', 'registration')
+                            <span class="rg-error rg-terms-error">You must accept the Terms of Service and Privacy Policy to continue.</span>
+                        @enderror
                     </div>
+
+                    <button type="submit" class="rg-btn rg-btn-submit">
+                        <span>Create Account</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+
+                    <p class="rg-signin">Already a member? <a href="{{ route('membership') }}">Sign in to your account</a></p>
                 </div>
             </form>
         </div>
     </section>
 
-    <!-- Role Templates -->
-    <template id="tpl-student">
-        <div class="form-group">
-            <label class="form-label"><span>College Name</span><span class="required">*</span></label>
-            <input type="text" name="college_name" value="{{ old('college_name') }}" required
-                placeholder="Enter college name">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>University</span><span class="required">*</span></label>
-            <input type="text" name="university" value="{{ old('university') }}" required
-                placeholder="Enter university">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Course</span><span class="required">*</span></label>
-            <input type="text" name="course" value="{{ old('course') }}" required placeholder="e.g. B.Tech CSE">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Year of Study</span><span class="required">*</span></label>
-            <select name="year" required>
-                <option value="">Select year</option>
-                <option value="1st Year" {{ old('year') == '1st Year' ? 'selected' : '' }}>1st Year</option>
-                <option value="2nd Year" {{ old('year') == '2nd Year' ? 'selected' : '' }}>2nd Year</option>
-                <option value="3rd Year" {{ old('year') == '3rd Year' ? 'selected' : '' }}>3rd Year</option>
-                <option value="4th Year" {{ old('year') == '4th Year' ? 'selected' : '' }}>4th Year</option>
-                <option value="Final Year" {{ old('year') == 'Final Year' ? 'selected' : '' }}>Final Year</option>
-                <option value="Graduated" {{ old('year') == 'Graduated' ? 'selected' : '' }}>Graduated</option>
-            </select>
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Skills</span></label>
-            <textarea name="skills" rows="3" placeholder="e.g. Python, React, Machine Learning">{{ old('skills') }}</textarea>
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Interested Domain</span></label>
-            <input type="text" name="interested_domain" value="{{ old('interested_domain') }}"
-                placeholder="e.g. Web Development">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Resume</span></label>
-            <div class="file-upload">
-                <input type="file" name="resume" id="resume-student" accept=".pdf,.doc,.docx">
-                <label for="resume-student" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload Resume</span>
-                </label>
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>College ID Card</span></label>
-            <div class="file-upload">
-                <input type="file" name="college_id_card" id="college-id" accept=".pdf,.jpg,.jpeg,.png">
-                <label for="college-id" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload ID Card</span>
-                </label>
-            </div>
-        </div>
-    </template>
-
-    <template id="tpl-employee">
-        <div class="form-group">
-            <label class="form-label"><span>Company Name</span><span class="required">*</span></label>
-            <input type="text" name="company_name" value="{{ old('company_name') }}" required
-                placeholder="Current company name">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Designation</span><span class="required">*</span></label>
-            <input type="text" name="designation" value="{{ old('designation') }}" required
-                placeholder="Your job title">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Years of Experience</span><span class="required">*</span></label>
-            <input type="number" name="experience_years" value="{{ old('experience_years') }}" min="0" required
-                placeholder="e.g. 5">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Current CTC (LPA)</span></label>
-            <input type="number" name="current_ctc" value="{{ old('current_ctc') }}" step="0.01" min="0"
-                placeholder="e.g. 5.5">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Expected CTC (LPA)</span></label>
-            <input type="number" name="expected_ctc" value="{{ old('expected_ctc') }}" step="0.01" min="0"
-                placeholder="e.g. 8.0">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>LinkedIn Profile</span></label>
-            <input type="url" name="linkedin" value="{{ old('linkedin') }}"
-                placeholder="https://linkedin.com/in/...">
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Skills</span></label>
-            <textarea name="skills" rows="3" placeholder="e.g. Java, Spring Boot, AWS">{{ old('skills') }}</textarea>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Resume</span></label>
-            <div class="file-upload">
-                <input type="file" name="resume" id="resume-employee" accept=".pdf,.doc,.docx">
-                <label for="resume-employee" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload Resume</span>
-                </label>
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Experience Proof</span></label>
-            <div class="file-upload">
-                <input type="file" name="experience_proof" id="exp-proof" accept=".pdf,.jpg,.jpeg,.png">
-                <label for="exp-proof" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload Proof</span>
-                </label>
-            </div>
-        </div>
-    </template>
-
-    <template id="tpl-employer">
-        <div class="form-group">
-            <label class="form-label"><span>Company Name</span><span class="required">*</span></label>
-            <input type="text" name="company_name" value="{{ old('company_name') }}" required
-                placeholder="Company name">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Industry</span></label>
-            <input type="text" name="industry" value="{{ old('industry') }}" placeholder="e.g. Technology, Finance">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>GST Number</span></label>
-            <input type="text" name="gst_number" value="{{ old('gst_number') }}" placeholder="GSTIN">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>PAN Number</span></label>
-            <input type="text" name="pan_number" value="{{ old('pan_number') }}" placeholder="PAN">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Company Size</span></label>
-            <select name="company_size">
-                <option value="">Select range</option>
-                <option value="1-10" {{ old('company_size') == '1-10' ? 'selected' : '' }}>1–10 employees</option>
-                <option value="11-50" {{ old('company_size') == '11-50' ? 'selected' : '' }}>11–50 employees</option>
-                <option value="51-200" {{ old('company_size') == '51-200' ? 'selected' : '' }}>51–200 employees</option>
-                <option value="201-500" {{ old('company_size') == '201-500' ? 'selected' : '' }}>201–500 employees
-                </option>
-                <option value="500+" {{ old('company_size') == '500+' ? 'selected' : '' }}>500+ employees</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Website</span></label>
-            <input type="url" name="website" value="{{ old('website') }}" placeholder="https://...">
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Company Address</span><span class="required">*</span></label>
-            <textarea name="company_address" rows="3" required placeholder="Full company address">{{ old('company_address') }}</textarea>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Company Logo</span></label>
-            <div class="file-upload">
-                <input type="file" name="company_logo" id="company-logo" accept=".jpg,.jpeg,.png,.svg">
-                <label for="company-logo" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload Logo</span>
-                </label>
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Company Documents</span></label>
-            <div class="file-upload">
-                <input type="file" name="company_documents" id="company-docs" accept=".pdf,.doc,.docx">
-                <label for="company-docs" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload Documents</span>
-                </label>
-            </div>
-        </div>
-    </template>
-
-    <template id="tpl-freelancer">
-        <div class="form-group">
-            <label class="form-label"><span>Specialization</span><span class="required">*</span></label>
-            <input type="text" name="specialization" value="{{ old('specialization') }}" required
-                placeholder="e.g. UI/UX Design">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Years of Experience</span><span class="required">*</span></label>
-            <input type="number" name="experience" value="{{ old('experience') }}" min="0" required
-                placeholder="e.g. 3">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Hourly Rate (₹)</span></label>
-            <input type="number" name="hourly_rate" value="{{ old('hourly_rate') }}" step="0.01" min="0"
-                placeholder="e.g. 500">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Availability</span></label>
-            <select name="availability">
-                <option value="">Select availability</option>
-                <option value="Full-time" {{ old('availability') == 'Full-time' ? 'selected' : '' }}>Full-time</option>
-                <option value="Part-time" {{ old('availability') == 'Part-time' ? 'selected' : '' }}>Part-time</option>
-                <option value="Weekends" {{ old('availability') == 'Weekends' ? 'selected' : '' }}>Weekends</option>
-                <option value="Not available" {{ old('availability') == 'Not available' ? 'selected' : '' }}>Not available
-                    right now</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Portfolio Link</span></label>
-            <input type="url" name="portfolio_link" value="{{ old('portfolio_link') }}" placeholder="https://...">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>GitHub Profile</span></label>
-            <input type="url" name="github" value="{{ old('github') }}" placeholder="https://github.com/...">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>LinkedIn Profile</span></label>
-            <input type="url" name="linkedin" value="{{ old('linkedin') }}"
-                placeholder="https://linkedin.com/in/...">
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Skills</span></label>
-            <textarea name="skills" rows="3" placeholder="e.g. Figma, React, WordPress">{{ old('skills') }}</textarea>
-        </div>
-    </template>
-
-    <template id="tpl-investor">
-        <div class="form-group">
-            <label class="form-label"><span>Organization</span><span class="required">*</span></label>
-            <input type="text" name="organization" value="{{ old('organization') }}" required
-                placeholder="Fund, firm, or 'Individual'">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Investment Stage</span><span class="required">*</span></label>
-            <select name="investment_stage" required>
-                <option value="">Select stage</option>
-                <option value="Idea" {{ old('investment_stage') == 'Idea' ? 'selected' : '' }}>Idea</option>
-                <option value="Pre-seed" {{ old('investment_stage') == 'Pre-seed' ? 'selected' : '' }}>Pre-seed</option>
-                <option value="Seed" {{ old('investment_stage') == 'Seed' ? 'selected' : '' }}>Seed</option>
-                <option value="Series A" {{ old('investment_stage') == 'Series A' ? 'selected' : '' }}>Series A</option>
-                <option value="Series B+" {{ old('investment_stage') == 'Series B+' ? 'selected' : '' }}>Series B+
-                </option>
-                <option value="Growth" {{ old('investment_stage') == 'Growth' ? 'selected' : '' }}>Growth</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Investment Range</span><span class="required">*</span></label>
-            <select name="investment_range" required>
-                <option value="">Select range</option>
-                <option value="Under ₹5L" {{ old('investment_range') == 'Under ₹5L' ? 'selected' : '' }}>Under ₹5L
-                </option>
-                <option value="₹5L - ₹25L" {{ old('investment_range') == '₹5L - ₹25L' ? 'selected' : '' }}>₹5L – ₹25L
-                </option>
-                <option value="₹25L - ₹1Cr" {{ old('investment_range') == '₹25L - ₹1Cr' ? 'selected' : '' }}>₹25L – ₹1Cr
-                </option>
-                <option value="₹1Cr - ₹5Cr" {{ old('investment_range') == '₹1Cr - ₹5Cr' ? 'selected' : '' }}>₹1Cr – ₹5Cr
-                </option>
-                <option value="₹5Cr+" {{ old('investment_range') == '₹5Cr+' ? 'selected' : '' }}>₹5Cr+</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Preferred Sectors</span><span class="required">*</span></label>
-            <input type="text" name="preferred_sectors" value="{{ old('preferred_sectors') }}" required
-                placeholder="e.g. Fintech, HealthTech">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>LinkedIn Profile</span></label>
-            <input type="url" name="linkedin" value="{{ old('linkedin') }}"
-                placeholder="https://linkedin.com/in/...">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Website</span></label>
-            <input type="url" name="website" value="{{ old('website') }}" placeholder="https://...">
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Short Bio</span></label>
-            <textarea name="bio" rows="3" placeholder="Tell us about yourself and your investment philosophy...">{{ old('bio') }}</textarea>
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Verification Document</span></label>
-            <div class="file-upload">
-                <input type="file" name="verification_document" id="verification-doc" accept=".pdf,.jpg,.jpeg,.png">
-                <label for="verification-doc" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload Document</span>
-                </label>
-            </div>
-        </div>
-    </template>
-
-    <template id="tpl-mentor">
-        <div class="form-group">
-            <label class="form-label"><span>Company</span><span class="required">*</span></label>
-            <input type="text" name="company" value="{{ old('company') }}" required
-                placeholder="Current or most recent company">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Designation</span><span class="required">*</span></label>
-            <input type="text" name="designation" value="{{ old('designation') }}" required
-                placeholder="Your job title">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Area of Expertise</span><span class="required">*</span></label>
-            <input type="text" name="expertise" value="{{ old('expertise') }}" required
-                placeholder="e.g. Product Management">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Years of Experience</span><span class="required">*</span></label>
-            <input type="number" name="years_of_experience" value="{{ old('years_of_experience') }}" min="0"
-                required placeholder="e.g. 10">
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Availability</span></label>
-            <select name="availability">
-                <option value="">Select availability</option>
-                <option value="Weekdays" {{ old('availability') == 'Weekdays' ? 'selected' : '' }}>Weekdays</option>
-                <option value="Weekends" {{ old('availability') == 'Weekends' ? 'selected' : '' }}>Weekends</option>
-                <option value="Flexible" {{ old('availability') == 'Flexible' ? 'selected' : '' }}>Flexible</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>LinkedIn Profile</span></label>
-            <input type="url" name="linkedin" value="{{ old('linkedin') }}"
-                placeholder="https://linkedin.com/in/...">
-        </div>
-        <div class="form-group full-width">
-            <label class="form-label"><span>Short Bio</span></label>
-            <textarea name="bio" rows="3" placeholder="Tell us about your experience and mentoring philosophy...">{{ old('bio') }}</textarea>
-        </div>
-        <div class="form-group">
-            <label class="form-label"><span>Resume</span></label>
-            <div class="file-upload">
-                <input type="file" name="resume" id="resume-mentor" accept=".pdf,.doc,.docx">
-                <label for="resume-mentor" class="file-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2"
-                            fill="none" />
-                        <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" fill="none" />
-                        <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"
-                            stroke-width="2" />
-                    </svg>
-                    <span>Upload Resume</span>
-                </label>
-            </div>
-        </div>
-    </template>
-
-    <!-- Styles -->
-    <style>
-        /* Registration Section - Full Width */
-        .registration-section {
-            padding: 0;
-            background: linear-gradient(180deg, #F4F3F8 0%, #FFFFFF 100%);
-            scroll-margin-top: 20px;
-            display: none;
-            min-height: 100vh;
-        }
-
-        .registration-section.visible {
-            display: flex;
-            align-items: stretch;
-        }
-
-        .registration-wrapper-full {
-            width: 100%;
-            max-width: 100%;
-            margin: 0;
-            background: white;
-            border-radius: 0;
-            padding: 60px 80px;
-            box-shadow: none;
-            border: none;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .form-header {
-            margin-bottom: 40px;
-            padding-bottom: 30px;
-            border-bottom: 2px solid #F4F3F8;
-        }
-
-        .form-header h2 {
-            margin: 0 0 8px;
-            font-size: 32px;
-            font-weight: 800;
-            color: #2d3748;
-        }
-
-        .form-header p {
-            margin: 0;
-            font-size: 16px;
-            color: #6c757d;
-        }
-
-        /* Hero Section */
-        .hero {
-            padding: 80px 0 60px;
-            background: linear-gradient(135deg, #F8F9FC 0%, #FFFFFF 100%);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -20%;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(74, 144, 217, 0.05) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .hero-inner {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 60px;
-            align-items: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero-copy {
-            max-width: 600px;
-        }
-
-        .eyebrow {
-            display: inline-block;
-            font-size: 13px;
-            font-weight: 700;
-            color: #4A90D9;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            background: linear-gradient(90deg, rgba(74, 144, 217, 0.1), rgba(74, 144, 217, 0.05));
-            padding: 6px 16px;
-            border-radius: 50px;
-            margin-bottom: 16px;
-        }
-
-        .hero h1 {
-            font-size: 48px;
-            font-weight: 800;
-            color: #2d3748;
-            margin: 0 0 16px;
-            line-height: 1.2;
-        }
-
-        .accent-text {
-            background: linear-gradient(135deg, #4A90D9, #2d3748);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hero-sub {
-            font-size: 18px;
-            line-height: 1.7;
-            color: #6c757d;
-            margin: 0 0 24px;
-        }
-
-        .hero-badges {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            background: white;
-            border: 1px solid #E3E1EC;
-            border-radius: 50px;
-            font-size: 13px;
-            font-weight: 600;
-            color: #2d3748;
-            transition: all 0.3s ease;
-        }
-
-        .badge:hover {
-            border-color: #4A90D9;
-            box-shadow: 0 2px 8px rgba(74, 144, 217, 0.15);
-            transform: translateY(-2px);
-        }
-
-        .badge svg {
-            color: #4A90D9;
-            flex-shrink: 0;
-        }
-
-        .hero-membership {
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .membership-card {
-            background: linear-gradient(135deg, #2d3748, #1a202c);
-            border-radius: 20px;
-            padding: 40px 36px;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            max-width: 380px;
-            width: 100%;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-        }
-
-        .membership-glow {
-            position: absolute;
-            top: -50%;
-            right: -30%;
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle, rgba(74, 144, 217, 0.15), transparent 70%);
-            pointer-events: none;
-        }
-
-        .membership-badge {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #4A90D9, #357ABD);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 24px rgba(74, 144, 217, 0.3);
-            position: relative;
-            z-index: 1;
-        }
-
-        .membership-card h3 {
-            font-size: 24px;
-            font-weight: 700;
-            margin: 0 0 8px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .membership-card p {
-            font-size: 15px;
-            color: rgba(255, 255, 255, 0.7);
-            margin: 0 0 24px;
-            line-height: 1.6;
-            position: relative;
-            z-index: 1;
-        }
-
-        .membership-actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            font-family: inherit;
-            cursor: pointer;
-            border: none;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #4A90D9, #357ABD);
-            color: white;
-            box-shadow: 0 4px 16px rgba(74, 144, 217, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(74, 144, 217, 0.4);
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
-        }
-
-        .btn svg {
-            flex-shrink: 0;
-            transition: transform 0.3s ease;
-        }
-
-        .btn-primary:hover svg {
-            transform: translateX(4px);
-        }
-
-        .membership-note {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.5) !important;
-            margin: 0 !important;
-            position: relative;
-            z-index: 1;
-        }
-
-        .membership-note svg {
-            stroke: rgba(255, 255, 255, 0.3);
-            flex-shrink: 0;
-        }
-
-        /* Progress Steps */
-        .progress-steps {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 40px;
-            padding: 0 10px;
-        }
-
-        .step {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            position: relative;
-        }
-
-        .step-circle {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: white;
-            border: 2px solid #E3E1EC;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .step-number {
-            font-weight: 700;
-            color: #9891ab;
-            font-size: 14px;
-            transition: all 0.4s ease;
-        }
-
-        .step-check {
-            position: absolute;
-            opacity: 0;
-            transform: scale(0);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            color: white;
-        }
-
-        .step.active .step-circle {
-            border-color: var(--accent-color, #4A90D9);
-            background: linear-gradient(135deg, var(--accent-color, #4A90D9), #2d3748);
-            box-shadow: 0 0 0 6px rgba(74, 144, 217, 0.15);
-        }
-
-        .step.active .step-number {
-            color: white;
-        }
-
-        .step.completed .step-circle {
-            background: linear-gradient(135deg, #2ECC71, #27AE60);
-            border-color: #2ECC71;
-        }
-
-        .step.completed .step-number {
-            opacity: 0;
-            transform: scale(0);
-        }
-
-        .step.completed .step-check {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .step-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #9891ab;
-            transition: color 0.3s ease;
-            white-space: nowrap;
-        }
-
-        .step.active .step-label,
-        .step.completed .step-label {
-            color: #231932;
-        }
-
-        .step-connector {
-            width: 80px;
-            height: 2px;
-            background: #E3E1EC;
-            margin: 0 10px 24px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .step-connector::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, #2ECC71, #27AE60);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .step-connector.completed::after {
-            transform: scaleX(1);
-        }
-
-        /* Form Sections Grid */
-        .form-sections-grid {
-            display: grid;
-            gap: 30px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        /* Form Card */
-        .form-card {
-            background: white;
-            border-radius: 16px;
-            padding: 32px;
-            border: 1px solid #E3E1EC;
-            transition: all 0.3s ease;
-            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .form-card:hover {
-            border-color: #D2CEE0;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 24px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #F4F3F8;
-        }
-
-        .card-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.2);
-        }
-
-        .card-header h3 {
-            margin: 0 0 4px;
-            font-size: 20px;
-            color: #2d3748;
-            font-weight: 700;
-        }
-
-        .card-header p {
-            margin: 0;
-            font-size: 14px;
-            color: #6c757d;
-        }
-
-        /* Form Grid */
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-
-        @media (min-width: 1200px) {
-            .form-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
-
-        .form-label {
-            font-size: 14px;
-            font-weight: 600;
-            color: #2d3748;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .required {
-            color: #E74C3C;
-            font-weight: 700;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9891ab;
-            pointer-events: none;
-            transition: color 0.3s ease;
-        }
-
-        .form-group input[type="text"],
-        .form-group input[type="email"],
-        .form-group input[type="password"],
-        .form-group input[type="number"],
-        .form-group input[type="url"],
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px 12px 12px 40px;
-            border: 2px solid #E3E1EC;
-            border-radius: 10px;
-            font-size: 14px;
-            font-family: inherit;
-            color: #2d3748;
-            background: #FAFAFC;
-            transition: all 0.3s ease;
-            outline: none;
-        }
-
-        .form-group textarea {
-            padding: 12px;
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .form-group select {
-            padding: 12px;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            border-color: var(--accent-color, #4A90D9);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.1);
-        }
-
-        .form-group input:focus+.input-icon,
-        .form-group input:focus~.input-icon {
-            color: var(--accent-color, #4A90D9);
-        }
-
-        .error-message {
-            font-size: 12px;
-            color: #E74C3C;
-            margin-top: 4px;
-            animation: shake 0.4s ease;
-        }
-
-        @keyframes shake {
-
-            0%,
-            100% {
-                transform: translateX(0);
-            }
-
-            25% {
-                transform: translateX(-5px);
-            }
-
-            75% {
-                transform: translateX(5px);
-            }
-        }
-
-        /* Role Radio Grid */
-        .role-radio-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        @media (min-width: 1200px) {
-            .role-radio-grid {
-                grid-template-columns: repeat(6, 1fr);
-            }
-        }
-
-        .role-radio-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 16px 20px;
-            border: 2px solid #E3E1EC;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            background: white;
-            position: relative;
-        }
-
-        .role-radio-card:hover {
-            border-color: #D2CEE0;
-            background: #FAFAFC;
-            transform: translateY(-2px);
-        }
-
-        .role-radio-card input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        .radio-circle {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            border: 2px solid #D2CEE0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: all 0.3s ease;
-        }
-
-        .radio-circle::after {
-            content: '';
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--accent-color, #4A90D9);
-            transform: scale(0);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .role-radio-card input:checked~.radio-circle {
-            border-color: var(--accent-color, #4A90D9);
-            box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.15);
-        }
-
-        .role-radio-card input:checked~.radio-circle::after {
-            transform: scale(1);
-        }
-
-        .role-radio-card input:checked~.radio-label {
-            color: var(--accent-color, #4A90D9);
-            font-weight: 700;
-        }
-
-        .role-radio-card:has(input:checked) {
-            border-color: var(--accent-color, #4A90D9);
-            background: linear-gradient(90deg, #F0EDF7, #FFFFFF);
-            box-shadow: 0 4px 12px rgba(74, 144, 217, 0.1);
-        }
-
-        .radio-label {
-            font-size: 15px;
-            font-weight: 600;
-            color: #2d3748;
-            transition: all 0.3s ease;
-        }
-
-        /* File Upload */
-        .file-upload {
-            position: relative;
-        }
-
-        .file-upload input[type="file"] {
-            position: absolute;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        .file-label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 16px;
-            border: 2px dashed #D2CEE0;
-            border-radius: 10px;
-            background: #FAFAFC;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 14px;
-            font-weight: 500;
-            color: #6c757d;
-        }
-
-        .file-label:hover {
-            border-color: var(--accent-color, #4A90D9);
-            background: #F0EDF7;
-            color: var(--accent-color, #4A90D9);
-        }
-
-        /* Submit Card */
-        .submit-card {
-            text-align: center;
-            padding: 32px;
-            background: linear-gradient(180deg, #FAFAFC 0%, #FFFFFF 100%);
-        }
-
-        .checkbox-label {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            cursor: pointer;
-            margin-bottom: 24px;
-            text-align: left;
-        }
-
-        .checkbox-label input[type="checkbox"] {
-            display: none;
-        }
-
-        .checkbox-custom {
-            width: 20px;
-            height: 20px;
-            border: 2px solid #D2CEE0;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: all 0.3s ease;
-            margin-top: 2px;
-        }
-
-        .checkbox-custom svg {
-            opacity: 0;
-            transform: scale(0);
-            transition: all 0.3s ease;
-        }
-
-        .checkbox-label input:checked+.checkbox-custom {
-            background: var(--accent-color, #4A90D9);
-            border-color: var(--accent-color, #4A90D9);
-        }
-
-        .checkbox-label input:checked+.checkbox-custom svg {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .checkbox-text {
-            font-size: 14px;
-            color: #6c757d;
-            line-height: 1.6;
-        }
-
-        .checkbox-text a {
-            color: var(--accent-color, #4A90D9);
-            font-weight: 600;
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .checkbox-text a:hover {
-            color: #2d3748;
-            text-decoration: underline;
-        }
-
-        .submit-btn {
-            width: 100%;
-            max-width: 400px;
-            padding: 16px;
-            font-size: 16px;
-            font-weight: 700;
-            font-family: inherit;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--accent-color, #4A90D9), #2d3748);
-            color: white;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .submit-btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(74, 144, 217, 0.3);
-        }
-
-        .submit-btn:hover::before {
-            opacity: 1;
-        }
-
-        .submit-btn:active {
-            transform: translateY(0);
-        }
-
-        .submit-btn svg {
-            transition: transform 0.3s ease;
-        }
-
-        .submit-btn:hover svg {
-            transform: translateX(4px);
-        }
-
-        .signin-text {
-            margin-top: 20px;
-            font-size: 15px;
-            color: #6c757d;
-        }
-
-        .signin-text a {
-            color: var(--accent-color, #4A90D9);
-            font-weight: 700;
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .signin-text a:hover {
-            color: #2d3748;
-        }
-
-        /* Alerts */
-        .alert {
-            padding: 16px 20px;
-            border-radius: 12px;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            font-size: 14px;
-            animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .alert-success {
-            background: #E8F3EC;
-            color: #24603C;
-            border: 1px solid #BFE3CA;
-        }
-
-        .alert-error {
-            background: #FBEAEF;
-            color: #B4425C;
-            border: 1px solid #F1C6D2;
-        }
-
-        .alert svg {
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .alert ul {
-            margin: 6px 0 0;
-            padding-left: 18px;
-        }
-
-        .animate-fadeIn {
-            animation: fadeIn 0.5s ease;
-        }
-
-        .animate-shake {
-            animation: shake 0.5s ease;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
-        /* Responsive Design */
-        @media (max-width: 1400px) {
-            .registration-wrapper-full {
-                padding: 50px 60px;
-            }
-        }
-
-        @media (max-width: 1200px) {
-            .registration-wrapper-full {
-                padding: 40px 40px;
-            }
-
-            .form-sections-grid {
-                max-width: 100%;
-            }
-
-            .form-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .hero-inner {
-                gap: 40px;
-            }
-
-            .hero h1 {
-                font-size: 38px;
-            }
-        }
-
-        @media (max-width: 1024px) {
-            .registration-wrapper-full {
-                padding: 30px 30px;
-            }
-
-            .role-radio-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .hero {
-                padding: 60px 0 40px;
-            }
-
-            .hero-inner {
-                grid-template-columns: 1fr;
-                gap: 40px;
-            }
-
-            .hero-copy {
-                max-width: 100%;
-                text-align: center;
-            }
-
-            .hero h1 {
-                font-size: 32px;
-            }
-
-            .hero-badges {
-                justify-content: center;
-            }
-
-            .hero-membership {
-                justify-content: center;
-            }
-
-            .membership-card {
-                max-width: 100%;
-                padding: 32px 24px;
-            }
-
-            .membership-actions {
-                justify-content: center;
-            }
-
-            .registration-wrapper-full {
-                padding: 24px 20px;
-            }
-
-            .form-sections-grid {
-                gap: 20px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .role-radio-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .progress-steps {
-                gap: 0;
-            }
-
-            .step-connector {
-                width: 40px;
-                margin: 0 5px 24px;
-            }
-
-            .step-label {
-                font-size: 10px;
-            }
-
-            .step-circle {
-                width: 34px;
-                height: 34px;
-            }
-
-            .step-number {
-                font-size: 12px;
-            }
-
-            .form-card {
-                padding: 20px;
-            }
-
-            .card-header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .form-header h2 {
-                font-size: 24px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .hero h1 {
-                font-size: 28px;
-            }
-
-            .hero-sub {
-                font-size: 16px;
-            }
-
-            .membership-card {
-                padding: 24px 20px;
-            }
-
-            .membership-card h3 {
-                font-size: 20px;
-            }
-
-            .membership-actions {
-                flex-direction: column;
-                width: 100%;
-            }
-
-            .btn {
-                justify-content: center;
-                width: 100%;
-            }
-
-            .registration-wrapper-full {
-                padding: 16px 12px;
-            }
-
-            .role-radio-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .form-card {
-                padding: 16px;
-            }
-
-            .form-header h2 {
-                font-size: 22px;
-            }
-
-            .form-header {
-                margin-bottom: 24px;
-                padding-bottom: 20px;
-            }
-
-            .submit-btn {
-                max-width: 100%;
-            }
-        }
-
-        @media (min-width: 1600px) {
-            .registration-wrapper-full {
-                padding: 80px 120px;
-            }
-
-            .form-sections-grid {
-                max-width: 1600px;
-            }
-
-            .form-grid {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 24px;
-            }
-
-            .form-header h2 {
-                font-size: 36px;
-            }
-        }
-    </style>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const joinNowBtn = document.getElementById('joinNowBtn');
-            const registrationSection = document.getElementById('registration-section');
-
-            // Show registration section when "Join Now" is clicked
-            joinNowBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-
-                // Show the registration section
-                registrationSection.classList.add('visible');
-                registrationSection.style.display = 'flex';
-
-                // Scroll to the registration section with smooth animation
-                setTimeout(() => {
-                    registrationSection.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }, 100);
-            });
-
-            // If there are validation errors, show the form automatically
-            const hasErrors = document.querySelector('.alert-error');
-            if (hasErrors) {
-                registrationSection.classList.add('visible');
-                registrationSection.style.display = 'flex';
-            }
-
-            const roleRadios = document.querySelectorAll('.role-radio-card input[type="radio"]');
-            const dynamicFields = document.getElementById('dynamicFields');
-            const roleDescription = document.getElementById('roleDescription');
-            const roleDetailTitle = document.getElementById('roleDetailTitle');
-            const roleDetailIcon = document.getElementById('roleDetailIcon');
-            const progressSteps = document.querySelectorAll('.step');
-            const connectors = document.querySelectorAll('.step-connector');
-
-            // Password field elements - hidden/disabled for the investor role,
-            // since investor accounts are provisioned with a password by an admin.
-            const passwordFieldGroup = document.getElementById('passwordFieldGroup');
-            const passwordConfirmFieldGroup = document.getElementById('passwordConfirmFieldGroup');
-            const passwordInput = document.getElementById('passwordInput');
-            const passwordConfirmInput = document.getElementById('passwordConfirmInput');
-
-            const roleConfig = {
-                student: {
-                    title: 'Student Details',
-                    description: 'Provide your educational details to get started with internships and learning opportunities.',
-                    gradient: 'linear-gradient(135deg, #4A90D9, #357ABD)',
-                    accent: '#4A90D9'
-                },
-                employee: {
-                    title: 'Employee Details',
-                    description: 'Share your professional experience to access job switches and career growth tools.',
-                    gradient: 'linear-gradient(135deg, #2ECC71, #27AE60)',
-                    accent: '#2ECC71'
-                },
-                employer: {
-                    title: 'Employer Details',
-                    description: 'Tell us about your company to post jobs and find the right talent.',
-                    gradient: 'linear-gradient(135deg, #F39C12, #E67E22)',
-                    accent: '#F39C12'
-                },
-                freelancer: {
-                    title: 'Freelancer Details',
-                    description: 'Showcase your skills and services to connect with potential clients.',
-                    gradient: 'linear-gradient(135deg, #9B59B6, #8E44AD)',
-                    accent: '#9B59B6'
-                },
-                investor: {
-                    title: 'Investor Details',
-                    description: 'Share your investment preferences to discover promising startups.',
-                    gradient: 'linear-gradient(135deg, #E74C3C, #C0392B)',
-                    accent: '#E74C3C'
-                },
-                mentor: {
-                    title: 'Mentor Details',
-                    description: 'Tell us about your expertise to start guiding the next generation of professionals.',
-                    gradient: 'linear-gradient(135deg, #3498DB, #2980B9)',
-                    accent: '#3498DB'
-                }
-            };
-
-            function renderRoleFields(role) {
-                const template = document.getElementById('tpl-' + role);
-                if (template) {
-                    dynamicFields.innerHTML = '';
-                    const clone = template.content.cloneNode(true);
-                    dynamicFields.appendChild(clone);
-
-                    const config = roleConfig[role];
-                    roleDetailTitle.textContent = config.title;
-                    roleDescription.textContent = config.description;
-                    roleDetailIcon.style.background = config.gradient;
-
-                    document.documentElement.style.setProperty('--accent-color', config.accent);
-                }
-            }
-
-            // Toggle the password fields based on role: investors don't set their
-            // own password (it's issued by an admin after verification), so we
-            // hide the inputs, drop the "required" attribute, and clear any value.
-            function togglePasswordFields(role) {
-                const isInvestor = role === 'investor';
-
-                passwordFieldGroup.style.display = isInvestor ? 'none' : '';
-                passwordConfirmFieldGroup.style.display = isInvestor ? 'none' : '';
-
-                passwordInput.required = !isInvestor;
-                passwordConfirmInput.required = !isInvestor;
-
-                if (isInvestor) {
-                    passwordInput.value = '';
-                    passwordConfirmInput.value = '';
-                }
-            }
-
-            function updateProgress(step) {
-                progressSteps.forEach((s, index) => {
-                    const stepNum = index + 1;
-                    s.classList.remove('active', 'completed');
-                    if (stepNum < step) s.classList.add('completed');
-                    if (stepNum === step) s.classList.add('active');
-                });
-
-                connectors.forEach((connector, index) => {
-                    if (index < step - 1) {
-                        connector.classList.add('completed');
-                    } else {
-                        connector.classList.remove('completed');
-                    }
-                });
-            }
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const sectionId = entry.target.id;
-                        if (sectionId === 'step1-section') updateProgress(1);
-                        if (sectionId === 'step2-section') updateProgress(2);
-                        if (sectionId === 'step3-section') updateProgress(3);
-                    }
-                });
-            }, {
-                threshold: 0.3
-            });
-
-            document.querySelectorAll('.form-card').forEach(card => {
-                observer.observe(card);
-            });
-
-            const initialRole = document.querySelector('.role-radio-card input[type="radio"]:checked');
-            if (initialRole) {
-                renderRoleFields(initialRole.value);
-                togglePasswordFields(initialRole.value);
-                const config = roleConfig[initialRole.value];
-                document.documentElement.style.setProperty('--accent-color', config.accent);
-            }
-
-            roleRadios.forEach(radio => {
-                radio.addEventListener('change', function() {
-                    renderRoleFields(this.value);
-                    togglePasswordFields(this.value);
-
-                    setTimeout(() => {
-                        document.getElementById('step3-section').scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'center'
-                        });
-                    }, 200);
-                });
-            });
-
-            document.addEventListener('change', function(e) {
-                if (e.target.type === 'file') {
-                    const label = e.target.nextElementSibling;
-                    if (label && e.target.files.length > 0) {
-                        label.querySelector('span').textContent = e.target.files[0].name;
-                        label.style.borderColor = '#2ECC71';
-                        label.style.color = '#2ECC71';
-                        label.style.background = '#E8F3EC';
-                    }
-                }
-            });
-
-            const firstError = document.querySelector('.alert-error');
-            if (firstError) {
-                firstError.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
-                });
-                updateProgress(1);
-            }
+    {{-- ===== Role field templates with validation errors ===== --}}
+    @foreach ($fields as $role => $list)
+        <template id="tpl-{{ $role }}">
+            @foreach ($list as $f)
+               @php
+                    $fieldName = $f['n'];
+                    $fieldId = $role . '-' . $fieldName;
+                    $hasError = $errors->registration->has($fieldName);
+                    $maxLength = $characterLimits[$role][$fieldName] ?? null;
+                @endphp
+
+                <div class="rg-group {{ !empty($f['f']) ? 'full' : '' }}">
+                    <label class="rg-label" for="{{ $fieldId }}">
+                        <span>{{ $f['l'] }}</span>
+                        @if (!empty($f['r']))
+                            <span class="rg-req">*</span>
+                        @endif
+                    </label>
+
+                    @if ($f['t'] === 'select')
+                        <select
+                            id="{{ $fieldId }}"
+                            name="{{ $fieldName }}"
+                            class="{{ $hasError ? 'is-invalid' : '' }}"
+                            {{ !empty($f['r']) ? 'required' : '' }}
+                        >
+                            <option value="">{{ $f['p'] }}</option>
+
+                            @foreach ($f['o'] as $k => $label)
+                                @php $val = is_int($k) ? $label : $k; @endphp
+                                <option value="{{ $val }}" {{ old($fieldName) == $val ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                   @elseif ($f['t'] === 'textarea')
+                        <textarea
+                            id="{{ $fieldId }}"
+                            name="{{ $fieldName }}"
+                            rows="3"
+                            class="{{ $hasError ? 'is-invalid' : '' }}"
+                            {{ !empty($f['r']) ? 'required' : '' }}
+                            placeholder="{{ $f['p'] }}"
+                            @if($maxLength)
+                                maxlength="{{ $maxLength }}"
+                                data-maxlength="{{ $maxLength }}"
+                            @endif
+                        >{{ old($fieldName) }}</textarea>
+                    
+                        @if($maxLength)
+                            <small class="rg-note rg-character-count" data-for="{{ $fieldId }}">
+                                0 / {{ $maxLength }} characters
+                            </small>
+                        @endif
+
+                     @else
+                        <input
+                            id="{{ $fieldId }}"
+                            type="{{ $f['t'] }}"
+                            name="{{ $fieldName }}"
+                            value="{{ old($fieldName) }}"
+                            class="{{ $hasError ? 'is-invalid' : '' }}"
+                            {!! $f['x'] ?? '' !!}
+                            @if($maxLength)
+                                maxlength="{{ $maxLength }}"
+                                data-maxlength="{{ $maxLength }}"
+                            @endif
+                            {{ !empty($f['r']) ? 'required' : '' }}
+                            placeholder="{{ $f['p'] }}"
+                        >
+                    
+                        @if($maxLength)
+                            <small class="rg-note rg-character-count" data-for="{{ $fieldId }}">
+                                0 / {{ $maxLength }} characters
+                            </small>
+                        @endif
+                    @endif
+
+                    @error($fieldName, 'registration')
+                        <span class="rg-error">{{ $message }}</span>
+                    @enderror
+                </div>
+            @endforeach
+        </template>
+    @endforeach
+
+</div>
+
+<style>
+/* =========================================================
+   TECH LEADERS NETWORK — MEMBERSHIP & REGISTRATION PAGE
+   Scoped under .rg-page
+========================================================= */
+/* Password show/hide */
+.rg-pw {
+    position: relative;
+}
+
+.rg-pw input {
+    padding-right: 48px !important;
+}
+
+.rg-eye {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    color: #64748b;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.rg-eye:hover {
+    color: var(--accent);
+    background: rgba(37, 99, 235, 0.08);
+}
+
+.rg-eye:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+/* Character counters */
+.rg-character-count {
+    font-size: 12px;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+}
+
+.rg-character-count.at-limit {
+    color: #d97706;
+    font-weight: 600;
+}
+.rg-page {
+    --accent: #2563eb;
+    --p: #0f172a;
+    --s: #2563eb;
+    --s-dark: #1d4ed8;
+    --m: #64748b;
+    --l: #e2e8f0;
+    --ff: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    position: relative;
+    font-family: var(--ff);
+    color: #1e293b;
+    background: #f8fafc;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+}
+
+.rg-page *,
+.rg-page *::before,
+.rg-page *::after {
+    box-sizing: border-box;
+}
+
+.rg-page a {
+    text-decoration: none;
+}
+
+.rg-wrap {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 40px, 1180px);
+    margin: 0 auto;
+}
+
+/* =========================================================
+   1. LIGHT ARCHITECTURAL HERO + PASTEL BLOBS
+========================================================= */
+
+.rg-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 58px 0;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.08), transparent 44%),
+        radial-gradient(circle at 88% 14%, rgba(14, 165, 233, 0.08), transparent 40%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-bottom: 1px solid #e7edf6;
+}
+
+.rg-hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.028) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent 95%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent 95%);
+    pointer-events: none;
+}
+
+.rg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(88px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.rg-blob--blue {
+    width: 390px;
+    height: 390px;
+    top: -115px;
+    left: -80px;
+    background: rgba(147, 197, 253, 0.36);
+}
+
+.rg-blob--lavender {
+    width: 350px;
+    height: 350px;
+    bottom: -115px;
+    left: 34%;
+    background: rgba(196, 181, 253, 0.25);
+}
+
+.rg-blob--aqua {
+    width: 380px;
+    height: 380px;
+    top: -60px;
+    right: -70px;
+    background: rgba(165, 243, 252, 0.34);
+}
+
+.rg-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 44px;
+    align-items: center;
+}
+
+.rg-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 6px 14px;
+    border: 1px solid rgba(37, 99, 235, 0.20);
+    border-radius: 999px;
+    background: #eef4ff;
+    color: var(--s-dark);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.rg-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--s);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.rg-page h1 {
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: clamp(32px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    color: var(--p);
+    margin: 0 0 16px;
+}
+
+.rg-page h1 span {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 52%, #0284c7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.rg-sub {
+    font-size: 15.5px;
+    line-height: 1.72;
+    color: #475569;
+    max-width: 540px;
+    margin: 0 0 24px;
+}
+
+.rg-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rg-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--p);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.035);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rg-badge:hover {
+    transform: translateY(-2px);
+    border-color: var(--s);
+    box-shadow: 0 10px 20px -10px rgba(37, 99, 235, 0.35);
+}
+
+.rg-badge-ico {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+}
+
+.rg-badge-ico--green {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.rg-badge-ico--cyan {
+    background: #f0f9ff;
+    color: #0284c7;
+}
+
+.rg-hero-right {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.rg-mcard {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 22px;
+    padding: 30px;
+    color: #ffffff;
+    background: linear-gradient(145deg, #0f172a 0%, #172554 55%, #1e3a8a 100%);
+    box-shadow: 0 28px 56px -20px rgba(15, 23, 42, 0.45);
+}
+
+.rg-mglow {
+    position: absolute;
+    top: -85px;
+    right: -65px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+    pointer-events: none;
+}
+
+.rg-mcard-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.rg-mbadge {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.rg-mpill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e0f2fe;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.rg-mcard h3 {
+    position: relative;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 8px;
+}
+
+.rg-mcard p {
+    position: relative;
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin: 0 0 18px;
+}
+
+.rg-mchecklist {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+}
+
+.rg-mchecklist li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #f1f5f9;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.rg-mchecklist i {
+    color: #34d399;
+    font-size: 13px;
+}
+
+.rg-mactions {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 10px;
+}
+
+.rg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    font-family: var(--ff);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.rg-btn-primary {
+    background: #ffffff;
+    color: var(--p) !important;
+    box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.35);
+}
+
+.rg-btn-primary:hover {
+    background: #f1f5f9;
+    transform: translateY(-2px);
+}
+
+.rg-btn-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.rg-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   2. QUICK PORTAL TRACK SELECTOR
+========================================================= */
+
+.rg-tracks {
+    padding: 46px 0;
+    background: #ffffff;
+    border-bottom: 1px solid #eef2f8;
+}
+
+.rg-tracks-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.rg-tracks-kicker {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: var(--s);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.rg-tracks-head h2 {
+    margin: 0;
+    color: var(--p);
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.rg-tracks-head p {
+    margin: 0;
+    color: var(--m);
+    font-size: 14px;
+}
+
+.rg-track-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.rg-track-card {
+    --track-color: #2563eb;
+    --track-tint: #eff6ff;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 15px 16px;
+    border: 1px solid var(--l);
+    border-radius: 15px;
+    background: #fafcff;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.rg-track-card:hover,
+.rg-track-card.is-selected {
+    border-color: var(--track-color);
+    background: #ffffff;
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+    transform: translateY(-2px);
+}
+
+.rg-track-ico {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--track-tint);
+    color: var(--track-color);
+    font-size: 16px;
+}
+
+.rg-track-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.rg-track-copy strong {
+    display: block;
+    color: var(--p);
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.rg-track-copy span {
+    display: block;
+    margin-top: 2px;
+    color: var(--m);
+    font-size: 12px;
+}
+
+.rg-track-arrow {
+    color: var(--track-color);
+    font-size: 13px;
+    opacity: 0.78;
+    transition: transform 0.2s ease;
+}
+
+.rg-track-card:hover .rg-track-arrow {
+    transform: translateX(3px);
+    opacity: 1;
+}
+
+/* =========================================================
+   3. REGISTRATION FORM WORKSPACE
+========================================================= */
+
+.rg-reg {
+    display: none;
+    padding: 58px 0 80px;
+    background: #f8fafc;
+    scroll-margin-top: 84px;
+}
+
+.rg-reg.visible {
+    display: block;
+}
+
+.rg-panel {
+    width: min(100% - 40px, 980px);
+    margin: 0 auto;
+}
+
+.rg-formhead {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.rg-formhead-kicker {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #eef4ff;
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    color: var(--s-dark);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.rg-formhead h2 {
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: clamp(26px, 3vw, 32px);
+    font-weight: 800;
+    color: var(--p);
+    margin: 0 0 6px;
+}
+
+.rg-formhead p {
+    color: var(--m);
+    font-size: 14.5px;
+    margin: 0;
+}
+
+/* Alerts */
+.rg-alert {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.rg-alert-ok {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.rg-alert-error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Progress Steps */
+.rg-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.rg-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.rg-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 14px;
+    color: #94a3b8;
+    transition: all 0.3s ease;
+}
+
+.rg-slabel {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.rg-step.active .rg-circle {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.rg-step.completed .rg-circle {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+}
+
+.rg-step.active .rg-slabel,
+.rg-step.completed .rg-slabel {
+    color: var(--p);
+    font-weight: 700;
+}
+
+.rg-connector {
+    width: 88px;
+    height: 2px;
+    margin: 0 12px 24px;
+    background: #cbd5e1;
+    position: relative;
+    overflow: hidden;
+}
+
+.rg-connector::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #10b981;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+}
+
+.rg-connector.completed::after {
+    transform: scaleX(1);
+}
+
+/* Section Boxes */
+.rg-box {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid var(--l);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.08);
+}
+
+.rg-boxhead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.rg-bicon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: #ffffff;
+    flex: none;
+    box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.35);
+}
+
+.rg-boxhead h3 {
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p);
+    margin: 0 0 3px;
+}
+
+.rg-boxhead p {
+    font-size: 13px;
+    color: var(--m);
+    margin: 0;
+}
+
+/* Form Grid & Inputs */
+.rg-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.rg-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.rg-group.full {
+    grid-column: 1 / -1;
+}
+
+.rg-label {
+    display: flex;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--p);
+}
+
+.rg-req {
+    color: #ef4444;
+}
+
+.rg-group input[type=text],
+.rg-group input[type=tel],
+.rg-group input[type=email],
+.rg-group input[type=password],
+.rg-group input[type=number],
+.rg-group input[type=url],
+.rg-group select,
+.rg-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--l);
+    border-radius: 11px;
+    background: #f8fafc;
+    font-family: var(--ff);
+    font-size: 14px;
+    font-weight: 500;
+    color: #1e293b;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.rg-group textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.rg-group input:focus,
+.rg-group select:focus,
+.rg-group textarea:focus {
+    background: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.rg-note {
+    font-size: 12px;
+    color: var(--m);
+}
+
+.rg-file {
+    position: relative;
+}
+
+.rg-file input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.rg-flabel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 11px;
+    background: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--m);
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.rg-flabel span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rg-flabel:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #ffffff;
+}
+
+.rg-flabel.done {
+    border-color: #10b981;
+    color: #047857;
+    background: #ecfdf5;
+}
+
+/* Role Selector Cards */
+.rg-roles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.rg-role {
+    --role-color: var(--accent);
+    --role-tint: #eff6ff;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--l);
+    border-radius: 13px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rg-role:hover {
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+.rg-role input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.rg-radio {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: border-color 0.2s ease;
+}
+
+.rg-radio::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--role-color);
+    transform: scale(0);
+    transition: transform 0.2s ease;
+}
+
+.rg-role-ico {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--role-tint);
+    color: var(--role-color);
+    font-size: 13px;
+}
+
+.rg-rlabel {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--p);
+}
+
+.rg-role:has(input:checked) {
+    border-color: var(--role-color);
+    background: var(--role-tint);
+    box-shadow: 0 10px 20px -14px var(--role-color);
+}
+
+.rg-role input:checked ~ .rg-radio {
+    border-color: var(--role-color);
+}
+
+.rg-role input:checked ~ .rg-radio::after {
+    transform: scale(1);
+}
+
+.rg-role input:checked ~ .rg-rlabel {
+    color: var(--role-color);
+    font-weight: 700;
+}
+
+/* Terms & Submit */
+.rg-submit {
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.rg-check {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    margin-bottom: 22px;
+}
+
+.rg-check input {
+    display: none;
+}
+
+.rg-tick {
+    width: 21px;
+    height: 21px;
+    border: 2px solid #cbd5e1;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin-top: 2px;
+    font-size: 11px;
+    color: transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.rg-check input:checked + .rg-tick {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.rg-ctext {
+    font-size: 13.5px;
+    color: var(--m);
+    line-height: 1.6;
+}
+
+.rg-ctext a,
+.rg-signin a {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.rg-ctext a:hover,
+.rg-signin a:hover {
+    text-decoration: underline;
+}
+
+.rg-btn-submit {
+    width: 100%;
+    max-width: 390px;
+    padding: 14px 24px;
+    border: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #2563eb;
+    box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.45);
+}
+
+.rg-btn-submit:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -8px rgba(37, 99, 235, 0.55);
+}
+
+.rg-signin {
+    margin: 18px 0 0;
+    font-size: 13.5px;
+    color: var(--m);
+}
+
+/* Validation errors */
+.rg-group input.is-invalid,
+.rg-group select.is-invalid,
+.rg-group textarea.is-invalid {
+    border-color: #dc2626 !important;
+    background-color: #fef2f2 !important;
+}
+
+.rg-flabel.is-invalid {
+    border-color: #dc2626 !important;
+    color: #dc2626 !important;
+    background-color: #fef2f2 !important;
+}
+
+.rg-error {
+    display: block;
+    margin-top: 2px;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.rg-error,
+.rg-client-error {
+    display: block;
+    margin-top: 2px;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1023.98px) {
+    .rg-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .rg-hero-right {
+        justify-content: flex-start;
+    }
+
+    .rg-mcard {
+        max-width: 100%;
+    }
+
+    .rg-track-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rg-tracks-head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rg-roles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .rg-wrap,
+    .rg-panel {
+        width: calc(100% - 28px);
+    }
+
+    .rg-hero {
+        padding: 40px 0;
+    }
+
+    .rg-page h1 {
+        font-size: 29px;
+    }
+
+    .rg-mactions {
+        grid-template-columns: 1fr;
+    }
+
+    .rg-track-grid,
+    .rg-grid,
+    .rg-roles {
+        grid-template-columns: 1fr;
+    }
+
+    .rg-box {
+        padding: 20px 18px;
+        border-radius: 16px;
+    }
+
+    .rg-boxhead {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rg-connector {
+        width: 40px;
+        margin: 0 6px 24px;
+    }
+
+    .rg-slabel {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rg-page * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const page = document.querySelector('.rg-page');
+    const joinNowBtn = document.getElementById('joinNowBtn');
+    const regSection = document.getElementById('registration-section');
+    const dynamicFields = document.getElementById('dynamicFields');
+    const roleDescription = document.getElementById('roleDescription');
+    const roleDetailTitle = document.getElementById('roleDetailTitle');
+    const roleDetailIcon = document.getElementById('roleDetailIcon');
+    const steps = document.querySelectorAll('.rg-step');
+    const connectors = document.querySelectorAll('.rg-connector');
+
+const form = document.getElementById('registerForm');
+
+if (!form) return;
+
+    // Password fields are shown for all roles (including investors)
+    const pwGroup = document.getElementById('passwordFieldGroup');
+    const pwConfirmGroup = document.getElementById('passwordConfirmFieldGroup');
+    const pwInput = document.getElementById('passwordInput');
+    const pwConfirmInput = document.getElementById('passwordConfirmInput');
+
+    const roleConfig = {
+        student:    { title: 'Student Details',    description: 'Provide your educational details to get started with internships and learning opportunities.', gradient: 'linear-gradient(135deg,#2563eb,#1d4ed8)', accent: '#2563eb', icon: 'fa-user-graduate' },
+        employee:   { title: 'Employee Details',   description: 'Share your professional experience to access job switches and career growth tools.',          gradient: 'linear-gradient(135deg,#059669,#047857)', accent: '#059669', icon: 'fa-briefcase' },
+        freelancer: { title: 'Freelancer Details', description: 'Showcase your skills and services to connect with potential clients.',                        gradient: 'linear-gradient(135deg,#7c3aed,#6d28d9)', accent: '#7c3aed', icon: 'fa-laptop-code' },
+        mentor:     { title: 'Mentor Details',     description: 'Tell us about your expertise to start guiding the next generation of professionals.',        gradient: 'linear-gradient(135deg,#0284c7,#0369a1)', accent: '#0284c7', icon: 'fa-chalkboard-user' },
+        employer:   { title: 'Employer Details',   description: 'Tell us about your company to post jobs and find the right talent.',                          gradient: 'linear-gradient(135deg,#ea580c,#c2410c)', accent: '#ea580c', icon: 'fa-building' },
+        investor:   { title: 'Investor Details',   description: 'Share your investment preferences to discover promising startups.',                           gradient: 'linear-gradient(135deg,#dc2626,#b91c1c)', accent: '#dc2626', icon: 'fa-chart-line' }
+    };
+// Character limit and live counter
+function updateCharacterCount(field) {
+    const maxLength = parseInt(field.dataset.maxlength, 10);
+
+    if (!maxLength) return;
+
+    // Enforce the limit when text is pasted
+    if (field.value.length > maxLength) {
+        field.value = field.value.substring(0, maxLength);
+    }
+
+    const counter = document.querySelector(
+        '.rg-character-count[data-for="' + field.id + '"]'
+    );
+
+    if (counter) {
+        counter.textContent =
+            field.value.length + ' / ' + maxLength + ' characters';
+
+        counter.classList.toggle(
+            'at-limit',
+            field.value.length >= maxLength
+        );
+    }
+}
+
+function initializeCharacterCounters() {
+    form.querySelectorAll('[data-maxlength]').forEach(function (field) {
+        updateCharacterCount(field);
+    });
+}
+
+form.addEventListener('input', function (e) {
+    if (e.target.matches('[data-maxlength]')) {
+        updateCharacterCount(e.target);
+    }
+});
+    
+function showForm() {
+        regSection.classList.add('visible');
+        setTimeout(function () {
+            regSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+    }
+
+    if (joinNowBtn) {
+        joinNowBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            showForm();
         });
-    </script>
+    }
+
+    // Track selector cards in Step-0 banner: pick role, open form & scroll
+    const trackCards = document.querySelectorAll('.rg-track-card[data-pick-role]');
+    function syncTrackCards(role) {
+        trackCards.forEach(function (card) {
+            card.classList.toggle('is-selected', card.getAttribute('data-pick-role') === role);
+        });
+    }
+
+    trackCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+            const role = card.getAttribute('data-pick-role');
+            const radio = document.querySelector('.rg-role input[value="' + role + '"]');
+            if (radio) {
+                radio.checked = true;
+                renderRoleFields(role);
+                togglePasswordFields(role);
+            }
+            syncTrackCards(role);
+            showForm();
+        });
+    });
+
+    function renderRoleFields(role) {
+        const tpl = document.getElementById('tpl-' + role);
+        if (!tpl) return;
+
+        dynamicFields.innerHTML = '';
+        dynamicFields.appendChild(tpl.content.cloneNode(true));
+        
+        initializeCharacterCounters();
+        
+        validateEmployeeFields();
+
+        const c = roleConfig[role];
+        if (c) {
+            roleDetailTitle.textContent = c.title;
+            roleDescription.textContent = c.description;
+            roleDetailIcon.style.background = c.gradient;
+            roleDetailIcon.innerHTML = '<i class="fa-solid ' + c.icon + '" aria-hidden="true"></i>';
+            page.style.setProperty('--accent', c.accent);
+        }
+        syncTrackCards(role);
+    }
+
+    function togglePasswordFields(role) {
+        pwGroup.style.display = '';
+        pwConfirmGroup.style.display = '';
+
+        pwInput.required = true;
+        pwConfirmInput.required = true;
+
+        validatePasswords();
+    }
+// Visible inline error (separate class so server-error cleanup doesn't remove it)
+function setClientError(input, message) {
+    const group = input.closest('.rg-group');
+    if (!group) return;
+
+    let el = group.querySelector('.rg-client-error');
+
+    if (message) {
+        if (!el) {
+            el = document.createElement('span');
+            el.className = 'rg-client-error';
+            el.setAttribute('role', 'alert');
+            group.appendChild(el);
+        }
+        el.textContent = message;
+        input.classList.add('is-invalid');
+    } else {
+        if (el) el.remove();
+        input.classList.remove('is-invalid');
+    }
+}
+// Password show/hide toggle
+document.querySelectorAll('.rg-eye').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        const input = document.getElementById(this.dataset.target);
+
+        if (!input) return;
+
+        const show = input.type === 'password';
+
+        input.type = show ? 'text' : 'password';
+
+        this.setAttribute('aria-pressed', show ? 'true' : 'false');
+        this.setAttribute(
+            'aria-label',
+            show ? 'Hide password' : 'Show password'
+        );
+
+        this.innerHTML = show
+            ? '<i class="fa-regular fa-eye-slash" aria-hidden="true"></i>'
+            : '<i class="fa-regular fa-eye" aria-hidden="true"></i>';
+    });
+});
+
+// Password length and confirmation validation
+function validatePasswords() {
+    if (!pwInput.required) {
+        pwInput.setCustomValidity('');
+        pwConfirmInput.setCustomValidity('');
+        return;
+    }
+
+    pwInput.setCustomValidity(
+        pwInput.value !== '' && pwInput.value.length < 8
+            ? 'Password must be at least 8 characters.'
+            : ''
+    );
+
+    pwConfirmInput.setCustomValidity(
+        pwConfirmInput.value !== '' &&
+        pwConfirmInput.value !== pwInput.value
+            ? 'Passwords do not match.'
+            : ''
+    );
+}
+
+pwInput.addEventListener('input', validatePasswords);
+pwConfirmInput.addEventListener('input', validatePasswords);
+
+const phoneInput = document.getElementById('phoneInput');
+if (phoneInput) {
+    const phoneRegex = /^(?:\+91[\s-]?)?[6-9]\d{9}$/;
+    phoneInput.addEventListener('input', function () {
+        const cleaned = phoneInput.value.replace(/[^0-9+\-\s]/g, '');
+        if (cleaned !== phoneInput.value) {
+            phoneInput.value = cleaned;
+        }
+        if (phoneInput.value && !phoneRegex.test(phoneInput.value.trim())) {
+            phoneInput.setCustomValidity('Please enter a valid 10-digit mobile number (e.g. 9876543210 or +919876543210).');
+        } else {
+            phoneInput.setCustomValidity('');
+            setClientError(phoneInput, '');
+        }
+    });
+}
+
+    function updateProgress(step) {
+        steps.forEach(function (s, i) {
+            s.classList.remove('active', 'completed');
+            if (i + 1 < step) s.classList.add('completed');
+            if (i + 1 === step) s.classList.add('active');
+        });
+        connectors.forEach(function (c, i) {
+            c.classList.toggle('completed', i < step - 1);
+        });
+    }
+
+  function validateEmployeeFields() {
+    const fields = [
+        { id: 'employee-experience_years', max: 60,    message: 'Years of Experience cannot exceed 60 years.' },
+        { id: 'employee-current_ctc',      max: 99.99, message: 'Current CTC cannot exceed 99.99 LPA.' },
+        { id: 'employee-expected_ctc',     max: 99.99, message: 'Expected CTC cannot exceed 99.99 LPA.' },
+        { id: 'freelancer-experience',     max: 60,    message: 'Years of Experience cannot exceed 60 years.' },
+        {
+            id: 'employer-gst_number',
+            regex: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/,
+            message: 'Please enter a valid 15-character GST Number (e.g. 22ABCDE1234F1Z5).'
+        },
+        {
+            id: 'employer-pan_number',
+            regex: /^[A-Z]{5}[0-9]{4}[A-Z]$/,
+            message: 'Please enter a valid 10-character PAN Number (e.g. ABCDE1234F).'
+        }
+    ];
+
+    fields.forEach(function (item) {
+        const input = document.getElementById(item.id);
+        if (!input) return;
+
+        function check(showMessage) {
+            let value = input.value;
+            let invalid;
+
+            if (item.regex) {
+                value = value.toUpperCase().replace(/\s/g, '');
+                input.value = value;
+                invalid = value !== '' && !item.regex.test(value);
+            } else {
+                invalid = value !== '' && Number(value) > item.max;
+            }
+
+            input.setCustomValidity(invalid ? item.message : '');
+
+            if (!invalid) {
+                setClientError(input, '');
+            } else if (showMessage || input.classList.contains('is-invalid')) {
+                setClientError(input, item.message);
+            }
+        }
+
+        input.addEventListener('input',  function () { check(false); }); // updates an already-shown error
+        input.addEventListener('change', function () { check(true);  }); // shows error on blur
+    });
+}
+
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            const n = { 'step1-section': 1, 'step2-section': 2, 'step3-section': 3 }[entry.target.id];
+            if (n) updateProgress(n);
+        });
+    }, { threshold: 0.3 });
+
+    ['step1-section', 'step2-section', 'step3-section'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+    });
+
+    const initial = document.querySelector('.rg-role input:checked');
+    if (initial) {
+        renderRoleFields(initial.value);
+        togglePasswordFields(initial.value);
+    }
+
+    if (new URLSearchParams(window.location.search).has('role')) {
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                regSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 200);
+        });
+    }
+
+    document.querySelectorAll('.rg-role input').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            renderRoleFields(this.value);
+            togglePasswordFields(this.value);
+            setTimeout(function () {
+                document.getElementById('step3-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
+        });
+    });
+
+    // Show chosen file name inside the upload box
+    document.addEventListener('change', function (e) {
+        if (e.target.type !== 'file') return;
+        const label = e.target.nextElementSibling;
+        if (label && e.target.files.length) {
+            label.querySelector('span').textContent = e.target.files[0].name;
+            label.classList.add('done');
+        }
+    });
+
+    // Error navigation
+    // const form = document.getElementById('registerForm');
+
+    function errorGroups() {
+        return Array.from(form.querySelectorAll('.rg-group:has(.rg-error)'))
+            .filter(function (g) { return g.offsetParent !== null; });
+    }
+
+    function goToNextError() {
+        const group = errorGroups()[0];
+        if (!group) return false;
+
+        group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const field = group.querySelector('input:not([type=file]), select, textarea');
+        if (field) setTimeout(function () { field.focus({ preventScroll: true }); }, 400);
+
+        const section = group.closest('.rg-box');
+        const map = { 'step1-section': 1, 'step2-section': 2, 'step3-section': 3 };
+        if (section && map[section.id]) updateProgress(map[section.id]);
+
+        return true;
+    }
+
+    setTimeout(function () {
+        if (goToNextError()) return;
+        const alertBox = document.querySelector('.rg-alert-error');
+        if (alertBox) {
+            alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            updateProgress(1);
+        }
+    }, 300);
+
+    form.addEventListener('submit', function (e) {
+        const role = document.querySelector('.rg-role input:checked')?.value;
+
+        if (role === 'employer') {
+            const validations = [
+                {
+                    id: 'employer-gst_number',
+                    regex: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/,
+                    message: 'Please enter a valid GST Number.'
+                },
+                {
+                    id: 'employer-pan_number',
+                    regex: /^[A-Z]{5}[0-9]{4}[A-Z]$/,
+                    message: 'Please enter a valid PAN Number.'
+                }
+            ];
+
+            validations.forEach(function (item) {
+                const input = document.getElementById(item.id);
+                if (!input) return;
+                input.value = input.value.toUpperCase().replace(/\s/g, '');
+                const invalid = input.value !== '' && !item.regex.test(input.value);
+                input.setCustomValidity(invalid ? item.message : '');
+            });
+        }
+
+        const firstInvalid = Array.from(form.querySelectorAll('input, select, textarea')).find(function (el) {
+            return !el.disabled && !el.checkValidity();
+        });
+
+        if (firstInvalid) {
+            e.preventDefault();
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.reportValidity();
+            firstInvalid.focus({ preventScroll: true });
+            return;
+        }
+
+        if (form.dataset.submitting === '1') {
+            e.preventDefault();
+            return;
+        }
+        form.dataset.submitting = '1';
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+        }
+    });
+
+    form.addEventListener('input', function (e) {
+        const group = e.target.closest('.rg-group');
+        if (!group || !group.querySelector('.rg-error')) return;
+
+        group.querySelectorAll('.rg-error').forEach(function (el) { el.remove(); });
+        group.querySelectorAll('.is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
+        group.dataset.fixed = '1';
+    });
+
+    form.addEventListener('change', function (e) {
+        const group = e.target.closest('.rg-group');
+        if (!group || !group.dataset.fixed) return;
+
+        delete group.dataset.fixed;
+        if (e.target.value && e.target.value.trim() !== '') goToNextError();
+    });
+});
+</script>
 
 @endsection

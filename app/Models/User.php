@@ -8,12 +8,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\FreelancerService;
+
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
     /**
-    
+     * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
@@ -21,6 +23,7 @@ class User extends Authenticatable
         'name',
         'email',
         'phone',
+        'profile_image',
         'password',
         'role',
         'membership_fee',
@@ -69,6 +72,36 @@ class User extends Authenticatable
     public function employerRegistration()
     {
         return $this->hasOne(EmployerRegistration::class);
+    }
+
+    /**
+     * Resolve the user's company/organization name without ever exposing an email address.
+     */
+    public function getCompanyNameAttribute(): ?string
+    {
+        $company = $this->employerRegistration?->company_name;
+        if (is_string($company) && trim($company) !== '' && !filter_var(trim($company), FILTER_VALIDATE_EMAIL)) {
+            return trim($company);
+        }
+
+        return null;
+    }
+
+    /**
+     * Display-safe company or organization name for public/portal listings.
+     */
+    public function displayCompanyName(string $fallback = 'Company'): string
+    {
+        if ($this->company_name !== null) {
+            return $this->company_name;
+        }
+
+        $name = $this->attributes['name'] ?? null;
+        if (is_string($name) && trim($name) !== '' && !filter_var(trim($name), FILTER_VALIDATE_EMAIL)) {
+            return trim($name);
+        }
+
+        return $fallback;
     }
 
     public function freelancerRegistration()
@@ -132,36 +165,45 @@ class User extends Authenticatable
     {
         return $this->hasMany(MentorshipSession::class, 'mentor_id');
     }
+
     public function trainings()
-{
-    return $this->hasMany(\App\Models\Training::class, 'mentor_id');
-}
+    {
+        return $this->hasMany(\App\Models\Training::class, 'mentor_id');
+    }
 
+    public function sentJobInvitations()
+    {
+        return $this->hasMany(JobInvitation::class, 'employer_id');
+    }
 
-public function sentJobInvitations()
-{
-    return $this->hasMany(JobInvitation::class, 'employer_id');
-}
+    public function receivedJobInvitations()
+    {
+        return $this->hasMany(JobInvitation::class, 'candidate_id');
+    }
 
-public function receivedJobInvitations()
-{
-    return $this->hasMany(JobInvitation::class, 'candidate_id');
-}
+    public function employerPortalNotifications(): HasMany
+    {
+        return $this->hasMany(
+            EmployerPortalNotification::class,
+            'employer_id'
+        );
+    }
 
+    public function unreadEmployerPortalNotifications(): HasMany
+    {
+        return $this->hasMany(
+            EmployerPortalNotification::class,
+            'employer_id'
+        )->where('is_read', false);
+    }
 
-public function employerPortalNotifications(): HasMany
-{
-    return $this->hasMany(
-        EmployerPortalNotification::class,
-        'employer_id'
-    );
-}
+    public function services()
+    {
+        return $this->hasMany(FreelancerService::class);
+    }
 
-public function unreadEmployerPortalNotifications(): HasMany
-{
-    return $this->hasMany(
-        EmployerPortalNotification::class,
-        'employer_id'
-    )->where('is_read', false);
-}
+    public function freelancerNotifications()
+    {
+        return $this->hasMany(\App\Models\FreelancerNotification::class)->latest();
+    }
 }

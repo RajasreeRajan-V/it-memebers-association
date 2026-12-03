@@ -7,7 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TrainingResource extends Model
 {
-    protected $fillable = ['training_id', 'title', 'file_path', 'type'];
+    protected $fillable = [
+        'training_id',
+        'title',
+        'file_path',
+        'external_url',
+        'type',        // pdf | document | link | source_code
+        'visibility',  // all | enrolled
+    ];
 
     public function training(): BelongsTo
     {
