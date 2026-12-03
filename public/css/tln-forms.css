@@ -1,0 +1,245 @@
+/* ==========================================================================
+   Tech Leaders Network — Standardised Create / Edit Form System
+   ========================================================================== */
+.tln-form-page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 16px 56px;
+}
+
+.tln-form-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.tln-form-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    margin-bottom: 8px;
+}
+
+.tln-form-back:hover {
+    color: #2563eb;
+}
+
+.tln-form-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.tln-form-subtitle {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.tln-form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.tln-form-card-head {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.tln-form-card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.tln-form-card-desc {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.tln-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+
+.tln-col-full {
+    grid-column: 1 / -1;
+}
+
+.tln-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tln-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.tln-req {
+    color: #dc2626;
+    margin-left: 2px;
+}
+
+.tln-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tln-control:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.tln-control.is-invalid {
+    border-color: #dc2626;
+    background-color: #fffafa;
+}
+
+select.tln-control {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    padding-right: 38px;
+}
+
+textarea.tln-control {
+    min-height: 104px;
+    resize: vertical;
+}
+
+.tln-hint {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.45;
+}
+
+.tln-error {
+    font-size: 12px;
+    font-weight: 600;
+    color: #dc2626;
+    line-height: 1.4;
+}
+
+.tln-check-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.tln-check-wrap input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #2563eb;
+}
+
+.tln-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.tln-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.tln-btn-cancel {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+.tln-btn-cancel:hover {
+    background: #f8fafc;
+}
+
+.tln-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.tln-btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.tln-btn-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+@media (max-width: 767.98px) {
+    .tln-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tln-form-card {
+        padding: 18px 16px;
+    }
+
+    .tln-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .tln-btn {
+        width: 100%;
+    }
+}
