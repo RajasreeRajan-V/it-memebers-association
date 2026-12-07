@@ -134,7 +134,8 @@ Route::get(
 Route::get(
     '/articles/{article}',
     [ArticleController::class, 'show']
-)->name('articles.show');
+)->name('articles.show')
+ ->missing(fn () => redirect()->route('mentor.articles.index'));
 
 Route::post(
     '/articles/{article}/like',

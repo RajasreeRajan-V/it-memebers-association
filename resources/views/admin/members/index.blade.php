@@ -805,14 +805,16 @@
     }
 
     .am-view-btn {
-        padding: 7px 8px;
-        background: #edf4ff;
-        color: var(--am-blue);
-        font-size: 11px;
+        padding: 7px 12px;
+        background: var(--am-blue);
+        color: #fff;
+        font-size: 11.5px;
+        border: 1px solid var(--am-blue);
     }
 
     .am-view-btn:hover {
-        background: var(--am-blue);
+        background: var(--am-blue-dark);
+        border-color: var(--am-blue-dark);
         color: #fff;
     }
 
@@ -1161,13 +1163,13 @@
     .am-member-modal { position: fixed; inset: 0; z-index: 100000; display: none; align-items: center; justify-content: center; padding: 20px; }
     .am-member-modal.am-visible { display: flex; }
     .am-member-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .64); backdrop-filter: blur(3px); }
-    .am-member-modal-card { position: relative; z-index: 1; display: flex; flex-direction: column; width: min(920px, 100%); max-height: 91vh; overflow: hidden; border: 1px solid #e5eaf2; border-radius: 15px; background: #f8fafc; box-shadow: 0 25px 80px rgba(15, 23, 42, .28); animation: amMemberModalIn .18s ease-out; }
-    .am-member-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex: 0 0 auto; padding: 18px 22px; border-bottom: 1px solid #e7ebf2; background: #fff; }
-    .am-member-modal-header h2 { margin: 0 0 4px; color: #172033; font-size: 18px; font-weight: 600; }
-    .am-member-modal-header p { margin: 0; color: #7b8798; font-size: 12px; }
-    .am-member-modal-close { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 37px; height: 37px; border: 1px solid #e1e7f0; border-radius: 9px; background: #fff; color: #475569; font-size: 26px; line-height: 1; cursor: pointer; }
-    .am-member-modal-close:hover { background: #f1f5f9; color: #172033; }
-    .am-member-modal-content { min-height: 180px; overflow: auto; padding: 14px; }
+    .am-member-modal-card { position: relative; z-index: 1; display: flex; flex-direction: column; width: min(920px, 100%); max-height: 91vh; overflow: hidden; border: 1px solid #dbeafe; border-radius: 16px; background: #f8fafc; box-shadow: 0 25px 80px rgba(15, 23, 42, .28); animation: amMemberModalIn .18s ease-out; }
+    .am-member-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex: 0 0 auto; padding: 18px 24px; border-bottom: 1px solid #dbeafe; background: linear-gradient(135deg, #2563eb 0%, #3376f2 100%); }
+    .am-member-modal-header h2 { margin: 0 0 3px; color: #ffffff; font-size: 18px; font-weight: 600; }
+    .am-member-modal-header p { margin: 0; color: #dbeafe; font-size: 12px; }
+    .am-member-modal-close { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.35); border-radius: 9px; background: rgba(255,255,255,.15); color: #ffffff; font-size: 24px; line-height: 1; cursor: pointer; }
+    .am-member-modal-close:hover { background: rgba(255,255,255,.28); color: #ffffff; }
+    .am-member-modal-content { min-height: 180px; overflow: auto; padding: 20px; background: #ffffff; }
     .am-member-modal-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 160px; color: #64748b; font-size: 13px; }
     .am-member-modal-error { padding: 30px 18px; color: #b4232f; text-align: center; }
     .am-member-modal-error i { display: block; margin-bottom: 10px; font-size: 25px; }

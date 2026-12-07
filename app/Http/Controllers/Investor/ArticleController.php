@@ -159,6 +159,9 @@ class ArticleController extends Controller
      */
     public function show(Request $request, Article $article)
     {
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return redirect()->route('investor.articles.index');
+        }
         // Only approved articles can be opened (and counted as views).
         abort_unless(Article::approved()->whereKey($article->getKey())->exists(), 404);
 
@@ -195,9 +198,10 @@ class ArticleController extends Controller
             'likes_count'    => $article->likes_count,
             'comments_count' => $article->comments_count,
             'comments'       => $article->comments->map(fn ($c) => [
-                'id'         => $c->id,
-                'user_name'  => $c->user->name ?? 'Unknown User',
-                'created_at' => $c->created_at->diffForHumans(),
+                'id'            => $c->id,
+                'user_name'     => $c->user->name ?? 'Unknown User',
+                'profile_image' => $c->user?->profilePhotoUrl(),
+                'created_at'    => $c->created_at->diffForHumans(),
                 'body'       => $c->body,
                 // Used by the UI to show the delete icon on the user's own comments
                 'is_owner'   => $currentUserId !== null && $c->user_id === $currentUserId,

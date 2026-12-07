@@ -51,7 +51,20 @@ class InvestorNotificationController extends Controller
             $notification->update(['read_at' => now()]);
         }
 
-        return redirect($notification->url ?: route('investor.notifications.index'));
+        $raw = trim((string) ($notification->url ?? ''));
+        $raw = preg_replace('#^/it-memebers-association(?:/public)?#i', '', $raw);
+        $raw = preg_replace('#^/investor/investor/#i', '/investor/', $raw);
+
+        if ($raw !== '') {
+            try {
+                app('router')->getRoutes()->match(\Illuminate\Http\Request::create($raw, 'GET'));
+                return redirect($raw);
+            } catch (\Throwable $e) {
+                // Fall back to notifications index if stored URL no longer resolves
+            }
+        }
+
+        return redirect()->route('investor.notifications.index');
     }
 
     public function markRead(EmployeeNotification $notification)

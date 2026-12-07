@@ -433,6 +433,11 @@
                                         type="text"
                                         id="mp_name"
                                         name="name"
+                                        required
+                                        minlength="2"
+                                        maxlength="100"
+                                        pattern="^[A-Za-z\s.'-]{2,100}$"
+                                        title="Enter a valid full name (letters, spaces, dots, hyphens, 2-100 characters)."
                                         value="{{ old('name', $user->name) }}"
                                         minlength="2"
                                         maxlength="100"
@@ -463,6 +468,11 @@
                                         type="text"
                                         id="mp_phone"
                                         name="phone"
+                                        required
+                                        inputmode="tel"
+                                        maxlength="14"
+                                        pattern="^(?:\+91[\s-]?)?[6-9]\d{9}$"
+                                        title="Enter a valid 10-digit mobile number (e.g. 9876543210 or +919876543210)."
                                         value="{{ old('phone', $user->phone) }}"
                                         inputmode="tel"
                                         required

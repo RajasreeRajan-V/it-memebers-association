@@ -1469,8 +1469,10 @@
         (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('mentor'))
     );
 
-    $imgUrl = function ($path) {
-        return tln_media_url($path) ?? '';
+    $imgUrl = function ($path) {
+
+        return tln_media_url($path) ?? '';
+
     };
 @endphp
 
@@ -3126,13 +3128,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         return `
                             <div class="art-comment-item">
 
-                                <div class="art-comment-avatar">
-                                    ${escapeHtml(
-                                        (
-                                            comment.user_name ||
-                                            'U'
-                                        ).charAt(0)
-                                    ).toUpperCase()}
+                                <div class="art-comment-avatar" style="overflow:hidden;padding:0;">
+                                    ${comment.profile_image
+                                        ? `<img src="${escapeHtml(comment.profile_image)}" alt="${escapeHtml(comment.user_name || 'Member')}" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" onerror="this.remove();">`
+                                        : escapeHtml((comment.user_name || 'U').charAt(0)).toUpperCase()}
                                 </div>
 
                                 <div class="art-comment-body">
@@ -3450,13 +3449,10 @@ document.addEventListener('DOMContentLoaded', function () {
                             `
                                 <div class="art-inline-comment">
 
-                                    <div class="art-inline-comment-avatar">
-                                        ${escapeHtml(
-                                            (
-                                                data.user_name ||
-                                                'Y'
-                                            ).charAt(0)
-                                        ).toUpperCase()}
+                                    <div class="art-inline-comment-avatar" style="overflow:hidden;padding:0;">
+                                        ${data.profile_image
+                                            ? `<img src="${escapeHtml(data.profile_image)}" alt="${escapeHtml(data.user_name || 'Member')}" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" onerror="this.remove();">`
+                                            : escapeHtml((data.user_name || 'Y').charAt(0)).toUpperCase()}
                                     </div>
 
                                     <div class="art-inline-comment-content">

@@ -75,6 +75,44 @@ class User extends Authenticatable
     }
 
     /**
+     * Relations needed to resolve any role's profile photo without N+1 queries.
+     */
+    public const AVATAR_RELATIONS = [
+        'studentRegistration',
+        'employeeRegistration',
+        'employerRegistration',
+        'freelancerRegistration',
+        'investorRegistration',
+        'mentorRegistration',
+    ];
+
+    /**
+     * Resolve this user's own profile photo URL across all 6 roles, or null if none.
+     */
+    public function profilePhotoUrl(): ?string
+    {
+        $role = strtolower((string) ($this->role ?? ''));
+
+        $rolePhoto = match ($role) {
+            'student'    => $this->studentRegistration?->profile_photo,
+            'employee'   => $this->employeeRegistration?->profile_photo,
+            'freelancer' => $this->freelancerRegistration?->profile_photo,
+            'employer'   => $this->employerRegistration?->company_logo ?? ($this->employerRegistration?->profile_photo ?? null),
+            'investor'   => $this->investorRegistration?->profile_photo ?? null,
+            'mentor'     => $this->mentorRegistration?->profile_photo ?? null,
+            default      => null,
+        };
+
+        $raw = !empty($rolePhoto) ? $rolePhoto : ($this->avatar ?? null);
+
+        if (empty($raw)) {
+            return null;
+        }
+
+        return function_exists('tln_media_url') ? tln_media_url($raw) : asset('storage/' . ltrim($raw, '/'));
+    }
+
+    /**
      * Resolve the user's company/organization name without ever exposing an email address.
      */
     public function getCompanyNameAttribute(): ?string

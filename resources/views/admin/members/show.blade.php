@@ -129,7 +129,7 @@
     .amd-heading p { margin: 0; color: var(--amd-muted); font-size: 13px; }
     .amd-back { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; padding: 8px 11px; border: 1px solid var(--amd-border); border-radius: 6px; color: #475569; background: #fff; text-decoration: none; font-size: 12px; }
     .amd-back:hover { color: var(--amd-blue); border-color: #cbd8ef; }
-    .amd-profile { display: flex; align-items: center; gap: 13px; padding: 0 0 17px; margin: 0 0 20px; border-bottom: 1px solid var(--amd-border); }
+    .amd-profile { display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin: 0 0 22px; border: 1px solid #dbeafe; border-radius: 12px; background: #f8fbff; }
     .amd-avatar { display: flex; align-items: center; justify-content: center; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%; background: #edf3ff; color: #3268cf; font-size: 19px; font-weight: 600; }
     .amd-profile-info { flex: 1; min-width: 0; }
     .amd-profile-info h2 { margin: 0 0 3px; color: #1b2638; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
@@ -139,14 +139,14 @@
     .amd-profile-id span { color: var(--amd-muted); font-size: 11px; }
     .amd-profile-id strong { color: #303c4f; font-size: 13px; font-weight: 600; }
     .amd-section { margin: 0 0 22px; }
-    .amd-section-title { margin: 0 0 4px; padding: 0 0 9px; border-bottom: 1px solid var(--amd-border); color: #202b3c; font-size: 15px; font-weight: 600; }
+    .amd-section-title { margin: 0 0 8px; padding: 0 0 9px; border-bottom: 2px solid #edf2ff; color: #1e3a8a; font-size: 15px; font-weight: 600; }
     /* Compact label/value rows: no individual cards or large empty gaps */
     .amd-fields { display: block; width: 100%; }
     .amd-field { display: grid; grid-template-columns: minmax(130px, 32%) minmax(0, 1fr); align-items: start; gap: 16px; width: 100%; min-width: 0; padding: 10px 0; border-bottom: 1px solid #f0f2f5; }
     .amd-field > span { margin: 0; color: var(--amd-muted); font-size: 12px; font-weight: 400; }
     .amd-field strong { display: block; max-width: 100%; margin: 0; color: #2b3749; font-size: 13px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
-    .amd-document-link { display: inline-flex; align-items: center; gap: 6px; color: var(--amd-blue); text-decoration: none; }
-    .amd-document-link:hover { text-decoration: underline; }
+    .amd-document-link { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: var(--amd-blue); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .amd-document-link:hover { background: var(--amd-blue); border-color: var(--amd-blue); color: #fff; text-decoration: none; }
     .amd-no-profile { margin: 10px 0; color: var(--amd-muted); font-size: 13px; line-height: 1.5; }
     /* Guard against styles inherited by the popup container */
     .amd-page .amd-field > strong { text-align: left; }

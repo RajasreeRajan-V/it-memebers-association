@@ -21,7 +21,7 @@
 
     {{-- TOP BAR --}}
     <div class="wz-topbar">
-        <a href="{{ url('mentor/mentor/webinars') }}" class="wz-btn wz-btn-primary">
+        <a href="{{ route('mentor.webinars.index') }}" class="wz-btn wz-btn-primary">
             <i class="bi bi-arrow-left"></i>
             Back to webinars
         </a>
@@ -60,6 +60,7 @@
 
 </div>
 
+@push('styles')
 <style>
 /* =========================================================
    WEBINAR FORM PAGES — SHARED STYLES
@@ -420,5 +421,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     }
 }
 </style>
+@endpush
 
 @endsection

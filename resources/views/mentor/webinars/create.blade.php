@@ -8,7 +8,7 @@
 
     {{-- TOP BAR --}}
     <div class="wz-topbar">
-        <a href="{{ url('mentor/mentor/webinars') }}" class="wz-btn wz-btn-primary">
+        <a href="{{ route('mentor.webinars.index') }}" class="wz-btn wz-btn-primary">
             <i class="bi bi-arrow-left"></i>
             Back to webinars
         </a>
@@ -39,6 +39,7 @@
 
 </div>
 
+@push('styles')
 <style>
 /* =========================================================
    WEBINAR FORM PAGES — SHARED STYLES
@@ -63,8 +64,14 @@
     width:100%;
     max-width:1080px;
     margin:0 auto;
-    padding:60px 24px 64px;
+    padding:120px 24px 64px;
     color:var(--wz-text);
+}
+
+@media (max-width: 767.98px) {
+    .wz-page {
+        padding:96px 16px 48px;
+    }
 }
 
 .wz-page *, .wz-page *::before, .wz-page *::after { box-sizing:border-box; min-width:0; }
@@ -399,5 +406,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     }
 }
 </style>
+@endpush
 
 @endsection

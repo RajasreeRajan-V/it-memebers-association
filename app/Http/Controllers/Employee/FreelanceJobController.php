@@ -241,6 +241,8 @@ class FreelanceJobController extends Controller
             }
         }
 
+        $employeeApplications = $employeeApplications ?? collect();
+
         $hiredApplications = $employeeApplications->filter(function ($application) {
             $status = str_replace([' ', '-'], '_', strtolower(trim((string) ($application->status ?? ''))));
 

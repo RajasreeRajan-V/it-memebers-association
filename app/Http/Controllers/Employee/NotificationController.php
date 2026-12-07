@@ -72,7 +72,12 @@ class NotificationController extends Controller
 
         $targetUrl = $this->resolveTargetUrl($notification);
 
-        return redirect($targetUrl);
+        try {
+            app('router')->getRoutes()->match(\Illuminate\Http\Request::create($targetUrl, 'GET'));
+            return redirect($targetUrl);
+        } catch (\Throwable $e) {
+            return redirect()->route('employee.notifications.index');
+        }
     }
 
     /**

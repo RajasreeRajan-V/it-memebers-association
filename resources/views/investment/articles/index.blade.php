@@ -537,9 +537,7 @@
                             <div class="comment-list space-y-3">
                                 @foreach ($article->comments as $comment)
                                     <div class="flex gap-2.5" data-comment-id="{{ $comment->id }}">
-                                        <span class="w-7 h-7 rounded-full bg-slate-200 inline-flex items-center justify-center text-xs font-bold text-slate-500 shrink-0">
-                                            {{ strtoupper(substr($comment->user->name ?? 'U', 0, 1)) }}
-                                        </span>
+                                        <x-comment-avatar :user="$comment->user" size-class="w-7 h-7 text-xs" />
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-2">
                                                 <p class="text-sm font-semibold text-slate-700">{{ $comment->user->name ?? 'Unknown User' }}</p>
@@ -765,7 +763,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const avatar = document.createElement('span');
         avatar.className = 'w-7 h-7 rounded-full bg-slate-200 inline-flex items-center justify-center text-xs font-semibold text-slate-500 shrink-0';
-        avatar.textContent = c.user_name.charAt(0).toUpperCase();
+        if (c.profile_image) {
+            avatar.innerHTML = '';
+            const avImg = document.createElement('img');
+            avImg.src = c.profile_image;
+            avImg.alt = c.user_name || 'Member';
+            avImg.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:9999px;';
+            avImg.onerror = function () { avatar.textContent = c.user_name.charAt(0).toUpperCase(); };
+            avatar.appendChild(avImg);
+        } else {
+            avatar.textContent = c.user_name.charAt(0).toUpperCase();
+        }
 
         const wrap = document.createElement('div');
         wrap.className = 'min-w-0 flex-1';

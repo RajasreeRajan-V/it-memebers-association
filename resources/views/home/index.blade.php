@@ -5451,7 +5451,7 @@
                     Ready to Get Started
                 </span>
 
-                <h2>
+                <h2 style="font-size: clamp(20px, 2.5vw, 28px); line-height: 1.3;">
                     Join thousands of professionals and
                     start your journey with Tech Leaders Network today!
                 </h2>

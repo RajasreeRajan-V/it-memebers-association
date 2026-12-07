@@ -93,9 +93,9 @@ class ProfileService
             'employee' => [
                 'company_name' => 'nullable|string|max:255',
                 'designation' => 'nullable|string|max:255',
-                'experience_years' => 'nullable|integer|min:0',
-                'current_ctc' => 'nullable|numeric|min:0',
-                'expected_ctc' => 'nullable|numeric|min:0',
+                'experience_years' => 'nullable|integer|min:0|max:60',
+                'current_ctc' => 'nullable|numeric|min:0|max:99.99',
+                'expected_ctc' => 'nullable|numeric|min:0|max:99.99',
                 'linkedin' => 'nullable|url|max:255',
                 'skills' => 'nullable|string|max:1000',
                 'resume' => 'nullable|file|mimes:pdf,doc,docx|max:1024',
@@ -114,7 +114,7 @@ class ProfileService
             ],
             'freelancer' => [
                 'specialization' => 'nullable|string|max:255',
-                'experience' => 'nullable|integer|min:0',
+                'experience' => 'nullable|integer|min:0|max:60',
                 'hourly_rate' => 'nullable|numeric|min:0',
                 'availability' => 'nullable|string|max:50',
                 'portfolio_link' => 'nullable|url|max:255',
@@ -158,7 +158,7 @@ class ProfileService
 
         $avatarImage = $registration && $registration->profile_photo
             ? $registration->profile_photo
-            : null;
+            : ($user->avatar ?? null);
 
         $coverImage = $registration && $registration->cover_photo
             ? $registration->cover_photo
@@ -252,16 +252,25 @@ class ProfileService
             ]);
         }
 
-        $registration = $this->registrationFor($user, $role)
-            ?? $this->newRegistration($user, $role);
+        $registration = $this->registrationFor($user, $role);
 
-        if ($registration->profile_photo) {
+        if ($registration && $registration->profile_photo) {
             \App\Services\ImageOptimizer::deletePublicFile($registration->profile_photo);
+        } elseif ($user->avatar) {
+            \App\Services\ImageOptimizer::deletePublicFile($user->avatar);
         }
 
         $path = \App\Services\ImageOptimizer::storeOptimized($request->file('profile_photo'), 'avatars', 'public');
-        $registration->profile_photo = $path;
-        $registration->save();
+
+        if ($registration) {
+            $registration->profile_photo = $path;
+            $registration->save();
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'avatar')) {
+            $user->avatar = $path;
+            $user->save();
+        }
     }
 
     /**
@@ -272,9 +281,9 @@ class ProfileService
         $user = Auth::user();
 
         $validated = $request->validate([
-            'name' => 'nullable|string|max:255',
-            'email' => 'nullable|email|max:255|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
+            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[A-Za-z\s.\'-]+$/'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email,' . $user->id],
+            'phone' => ['required', 'string', 'max:14', 'regex:/^(?:\+91[\s-]?)?[6-9]\d{9}$/'],
         ]);
 
         $user->update($validated);

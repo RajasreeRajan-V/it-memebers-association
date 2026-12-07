@@ -171,3 +171,46 @@ select.form-select {
         padding: 20px 12px 44px;
     }
 }
+
+/* ==========================================================================
+   Global Cross-Portal Style Glitch Safeguards
+   ========================================================================== */
+.card,
+.tln-notif-card,
+.detail-card,
+.auth-card {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+    .d-flex.justify-content-between,
+    .flex.justify-between {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    table {
+        max-width: 100%;
+    }
+}
+
+/* ==========================================================================
+   Global Box Alignment & Card Consistency Across All Portals
+   ========================================================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+.row > [class*="col-"] {
+    min-width: 0;
+}
+
+.card,
+.tln-form-card,
+.tln-notif-card,
+.tln-notif-stat {
+    width: 100%;
+    min-width: 0;
+}

@@ -175,6 +175,9 @@ class ArticleController extends Controller
      */
     public function show(Request $request, Article $article)
     {
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return redirect()->route('employer.articles.index');
+        }
         abort_unless($article->status === 'approved', 404);
 
         $article->increment('views_count');
@@ -213,10 +216,11 @@ class ArticleController extends Controller
             'likes_count'    => $article->likes_count,
             'comments_count' => $article->comments_count,
             'comments'       => $article->comments->map(fn ($c) => [
-                'id'         => $c->id,
-                'article_id' => $article->id,
-                'user_name'  => $c->user->name ?? 'Unknown User',
-                'created_at' => $c->created_at->diffForHumans(),
+                'id'            => $c->id,
+                'article_id'    => $article->id,
+                'user_name'     => $c->user->name ?? 'Unknown User',
+                'profile_image' => $c->user?->profilePhotoUrl(),
+                'created_at'    => $c->created_at->diffForHumans(),
                 'body'       => $c->body,
                 // only the comment's author sees the delete button
                 'is_owner'   => $request->user() && (int) $c->user_id === (int) $request->user()->id,

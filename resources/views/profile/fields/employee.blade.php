@@ -12,19 +12,19 @@
 
 <div class="form-group">
     <label class="form-label" for="experience_years">Experience (Years)</label>
-    <input type="number" min="0" class="form-control" id="experience_years" name="experience_years"
+    <input type="number" min="0" max="60" step="1" class="form-control" id="experience_years" name="experience_years"
            value="{{ $val('experience_years') }}">
 </div>
 
 <div class="form-group">
     <label class="form-label" for="current_ctc">Current CTC</label>
-    <input type="number" step="0.01" min="0" class="form-control" id="current_ctc" name="current_ctc"
+    <input type="number" step="0.01" min="0" max="99.99" class="form-control" id="current_ctc" name="current_ctc"
            value="{{ $val('current_ctc') }}">
 </div>
 
 <div class="form-group">
     <label class="form-label" for="expected_ctc">Expected CTC</label>
-    <input type="number" step="0.01" min="0" class="form-control" id="expected_ctc" name="expected_ctc"
+    <input type="number" step="0.01" min="0" max="99.99" class="form-control" id="expected_ctc" name="expected_ctc"
            value="{{ $val('expected_ctc') }}">
 </div>
 

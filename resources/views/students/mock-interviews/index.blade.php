@@ -140,7 +140,7 @@
         display: flex;
         flex-direction: row;
         align-items: center;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 12px;
     }
 
@@ -1136,26 +1136,26 @@
 
     @media (max-width: 640px) {
 
-        /* Stack hero buttons cleanly full-width on mobile */
+        /* Keep hero buttons in the same row on mobile */
         .mi-hero-actions {
-            flex-direction: column;
+            flex-direction: row;
             flex-wrap: nowrap;
-            align-items: stretch;
+            align-items: center;
             width: 100%;
-            gap: 10px;
+            gap: 8px;
         }
 
         .mi-hero-btn {
-            display: flex;
-            width: 100%;
-            flex: none;
+            display: inline-flex;
+            width: auto;
+            flex: 1 1 0;
             min-width: 0;
-            padding: 13px 18px;
-            gap: 8px;
-            font-size: 13.5px;
+            padding: 11px 10px;
+            gap: 6px;
+            font-size: 12px;
             text-align: center;
             justify-content: center;
-            white-space: normal;
+            white-space: nowrap;
             border-radius: 12px;
         }
 

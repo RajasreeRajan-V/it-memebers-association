@@ -305,6 +305,9 @@ class ArticleController extends Controller
         Request $request,
         Article $article
     ) {
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return redirect()->route('mentor.articles.index');
+        }
 
         if (
             isset($article->status) &&
@@ -775,6 +778,9 @@ class ArticleController extends Controller
             'user_name' =>
                 $comment->user->name
                 ?? 'Unknown User',
+
+            'profile_image' =>
+                $comment->user?->profilePhotoUrl(),
 
             'created_at' =>
                 $comment->created_at

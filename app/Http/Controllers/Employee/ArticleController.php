@@ -504,6 +504,9 @@ class ArticleController extends Controller
      */
     public function show(Request $request, Article $article)
     {
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return redirect()->route('employee.articles.index');
+        }
         /*
         |--------------------------------------------------------------------------
         | Only approved articles can be opened
